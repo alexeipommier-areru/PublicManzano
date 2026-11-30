@@ -40,7 +40,7 @@ class SettingsActivity : Activity() {
         val scroll = ScrollView(this).apply { setBackgroundColor(Color.rgb(0x14, 0x1A, 0x3D)); addView(root) }
 
         root.addView(TextView(this).apply { text = "Neige d'accueil"; textSize = 26f; setTextColor(Color.WHITE); typeface = android.graphics.Typeface.DEFAULT_BOLD })
-        root.addView(note("La neige, les lutins et le sapin de NeigeDeBureau, en fond d'écran animé. Tapote un lutin pour le faire sauter."))
+        root.addView(note("La neige, les lutins et le sapin de NeigeDeBureau, en fond d'écran animé. Tapote un lutin pour le faire sauter. (version " + Updater.installed(this) + ")"))
 
         // aperçu animé, aux proportions de l'écran
         val dm = resources.displayMetrics

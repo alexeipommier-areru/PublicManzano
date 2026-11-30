@@ -1,2 +1,2 @@
-1.6
-Fond animé par saison, décors sur les icônes, widget de gestion, mise à jour intégrée.
+1.6.1
+Petite mise à jour de test : la version s'affiche en haut des réglages.
