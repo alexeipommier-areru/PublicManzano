@@ -28,7 +28,7 @@ Fichier à installer : `NeigeDAccueil.apk` (0,9 Mo), version 1.4.
 ## Nouveautés v1.6 : mise à jour depuis GitHub
 
 Dans l'appli, section *Mise à jour* : au lancement (si tu es en ligne) elle regarde la dernière version publiée sur GitHub (dépôt `alexeipommier-areru/neige-d-accueil`, **public**). S'il y en a une plus récente, un bouton « Mettre à jour » télécharge l'APK et lance l'installation par-dessus (réglages gardés). La première fois, Android demande d'autoriser l'appli à installer des applis. Le bouton « Vérifier les mises à jour » force la vérification.
-Pour publier une version : compiler, puis créer une *release* GitHub dont le tag est `neige-v` + la version (par ex. `neige-v1.7`) avec `NeigeDAccueil.apk` attaché. La clé de signature (`outils/debug.keystore`) n'est pas dans le dépôt : sans elle Android refuse la mise à jour.
+Pour publier une version : compiler, puis dans le dépôt, dossier `neige-d-accueil/update/`, remplacer `NeigeDAccueil.apk` et mettre dans `version.txt` le numéro de version (1re ligne) puis les nouveautés. L'appli lit ces deux fichiers directement (pas de « release » GitHub nécessaire). La clé de signature (`outils/debug.keystore`) n'est pas dans le dépôt : sans elle Android refuse la mise à jour.
 
 ## Nouveautés v1.5 : fond animé par saison, décors sur les icônes, widget
 

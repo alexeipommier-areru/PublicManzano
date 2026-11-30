@@ -1,0 +1,2 @@
+1.6
+Fond animé par saison, décors sur les icônes, widget de gestion, mise à jour intégrée.

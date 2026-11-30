@@ -17,14 +17,14 @@ import java.net.URL
 class UpdateInfo(val version: String, val apkUrl: String, val notes: String)
 
 /**
- * Mise à jour depuis GitHub : on lit la dernière « release » du dépôt (publique), on compare avec la version installée,
+ * Mise à jour depuis GitHub : on lit le fichier version.txt du dépôt (public), on compare avec la version installée,
  * et si elle est plus récente on télécharge l'APK et on laisse Android l'installer (par-dessus, réglages gardés).
  */
 object Updater {
     /** Dépôt GitHub public où sont publiées les versions (fichier NeigeDAccueil.apk attaché à chaque release). */
     const val REPO = "alexeipommier-areru/PublicManzano"
-    /** Le dépôt peut contenir d'autres projets : nos releases ont un tag « neige-v1.7 ». */
-    const val TAG_PREFIX = "neige-v"
+    /** Dossier du dépôt où se trouvent version.txt (1re ligne = version, le reste = nouveautés) et NeigeDAccueil.apk. */
+    const val BASE = "https://raw.githubusercontent.com/$REPO/main/neige-d-accueil/update/"
     const val ACTION = "fr.neigedebureau.android.INSTALL_RESULT"
     private val main = Handler(Looper.getMainLooper())
 
@@ -53,16 +53,12 @@ object Updater {
         Thread {
             var info: UpdateInfo? = null; var err: String? = null
             try {
-                val cn = open("https://api.github.com/repos/$REPO/releases?per_page=30")
-                if (cn.responseCode != 200) err = if (cn.responseCode == 404) "Aucune version publiée (dépôt introuvable ou privé)." else "GitHub a répondu " + cn.responseCode
+                val cn = open(BASE + "version.txt")
+                if (cn.responseCode != 200) err = if (cn.responseCode == 404) "Aucune version publiée pour l'instant." else "GitHub a répondu " + cn.responseCode
                 else {
-                    val arr = org.json.JSONArray(cn.inputStream.bufferedReader().readText())
-                    var j: JSONObject? = null
-                    for (k in 0 until arr.length()) { val r = arr.getJSONObject(k); if (!r.optBoolean("draft") && !r.optBoolean("prerelease") && r.optString("tag_name").startsWith(TAG_PREFIX)) { j = r; break } }
-                    val tag = j?.optString("tag_name", "")?.removePrefix(TAG_PREFIX) ?: ""
-                    val assets = j?.optJSONArray("assets"); var url = ""
-                    if (assets != null) for (i in 0 until assets.length()) { val a = assets.getJSONObject(i); if (a.optString("name").endsWith(".apk")) url = a.optString("browser_download_url") }
-                    if (tag.isNotEmpty() && url.isNotEmpty() && newer(tag, installed(app))) info = UpdateInfo(tag, url, j?.optString("body", "") ?: "")
+                    val txt = cn.inputStream.bufferedReader().readText().trim()
+                    val tag = txt.lineSequence().first().trim()
+                    if (tag.isNotEmpty() && newer(tag, installed(app))) info = UpdateInfo(tag, BASE + "NeigeDAccueil.apk", txt.substringAfter('\n', "").trim())
                 }
             } catch (e: Throwable) { err = "Pas de connexion ?" }
             val i2 = info; val e2 = err
