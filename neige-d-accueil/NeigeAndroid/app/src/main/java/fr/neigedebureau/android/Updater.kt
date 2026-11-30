@@ -1,13 +1,9 @@
 package fr.neigedebureau.android
 
-import android.app.PendingIntent
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageInstaller
 import android.os.Handler
 import android.os.Looper
-import android.widget.Toast
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
@@ -79,36 +75,33 @@ object Updater {
                 val total = cn.contentLength.toLong(); var done = 0L
                 cn.inputStream.use { ins -> f.outputStream().use { o -> val buf = ByteArray(32768); var n = ins.read(buf); var lastP = -1
                     while (n > 0) { o.write(buf, 0, n); done += n; if (total > 0) { val p = (done * 100 / total).toInt(); if (p != lastP) { lastP = p; main.post { progress(p) } } }; n = ins.read(buf) } } }
-                val pi = app.packageManager.packageInstaller
-                val s = pi.createSession(PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL))
-                val sess = pi.openSession(s)
-                f.inputStream().use { ins -> sess.openWrite("maj", 0, f.length()).use { o -> ins.copyTo(o); sess.fsync(o) } }
-                val flags = PendingIntent.FLAG_UPDATE_CURRENT or 0x02000000   // FLAG_MUTABLE : Android doit y ajouter son intention
-                val pend = PendingIntent.getBroadcast(app, 77, Intent(ACTION).setPackage(app.packageName), flags)
-                main.post { status?.invoke("Téléchargé. Installation demandée à Android…") }
-                sess.commit(pend.intentSender)
-                sess.close()
+                main.post {
+                    status?.invoke("Téléchargé. Ouverture de l'installation…")
+                    try {
+                        val v = Intent(Intent.ACTION_VIEW).setDataAndType(android.net.Uri.parse("content://" + UpdateProvider.AUTH + "/maj.apk"), "application/vnd.android.package-archive")
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                        val a = host
+                        if (a != null) a.startActivity(v) else app.startActivity(v)
+                    } catch (e: Throwable) { fail("Impossible d'ouvrir l'installation : " + (e.message ?: e.javaClass.simpleName)) }
+                }
             } catch (e: Throwable) { main.post { fail("Échec du téléchargement : " + (e.message ?: e.javaClass.simpleName)) } }
         }.start()
     }
 }
 
-/** Reçoit la réponse du programme d'installation d'Android (demande de confirmation, réussite, échec). */
-class UpdateReceiver : BroadcastReceiver() {
-    override fun onReceive(c: Context, i: Intent) {
-        val st = i.getIntExtra(PackageInstaller.EXTRA_STATUS, -99)
-        val msg = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: ""
-        if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) {
-            @Suppress("DEPRECATION") val confirm = i.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
-            if (confirm == null) { Toast.makeText(c, "Android n'a pas donné d'écran de confirmation", Toast.LENGTH_LONG).show(); return }
-            val a = Updater.host
-            try {
-                if (a != null) a.startActivity(confirm) else c.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                Updater.status?.invoke("Confirme l'installation dans la fenêtre d'Android.")
-            } catch (e: Throwable) { Toast.makeText(c, "Impossible d'ouvrir l'installation : " + e.message, Toast.LENGTH_LONG).show(); Updater.status?.invoke("Impossible d'ouvrir l'installation : " + e.message) }
-        } else if (st != PackageInstaller.STATUS_SUCCESS) {
-            val t = "Installation refusée (code $st) : " + msg
-            Toast.makeText(c, t, Toast.LENGTH_LONG).show(); Updater.status?.invoke(t)
-        }
+/** Donne au programme d'installation d'Android le droit de lire l'APK téléchargé (dans le cache de l'appli). */
+class UpdateProvider : android.content.ContentProvider() {
+    companion object { const val AUTH = "fr.neigedebureau.android.maj" }
+    override fun onCreate() = true
+    override fun getType(uri: android.net.Uri) = "application/vnd.android.package-archive"
+    override fun openFile(uri: android.net.Uri, mode: String): android.os.ParcelFileDescriptor =
+        android.os.ParcelFileDescriptor.open(File(context!!.cacheDir, "maj.apk"), android.os.ParcelFileDescriptor.MODE_READ_ONLY)
+    override fun query(uri: android.net.Uri, p: Array<String>?, s: String?, a: Array<String>?, o: String?): android.database.Cursor {
+        val c = android.database.MatrixCursor(arrayOf(android.provider.OpenableColumns.DISPLAY_NAME, android.provider.OpenableColumns.SIZE))
+        c.addRow(arrayOf<Any>("NeigeDAccueil.apk", File(context!!.cacheDir, "maj.apk").length()))
+        return c
     }
+    override fun insert(uri: android.net.Uri, v: android.content.ContentValues?): android.net.Uri? = null
+    override fun delete(uri: android.net.Uri, s: String?, a: Array<String>?) = 0
+    override fun update(uri: android.net.Uri, v: android.content.ContentValues?, s: String?, a: Array<String>?) = 0
 }

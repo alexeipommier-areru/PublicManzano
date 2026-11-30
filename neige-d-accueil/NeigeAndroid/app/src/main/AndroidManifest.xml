@@ -54,7 +54,7 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/neige_widget" />
         </receiver>
 
-        <receiver android:name=".UpdateReceiver" android:exported="false" />
+        <provider android:name=".UpdateProvider" android:authorities="fr.neigedebureau.android.maj" android:exported="false" android:grantUriPermissions="true" />
 
         <service
             android:name=".NeigeService"
