@@ -27,6 +27,9 @@ object Updater {
     const val BASE = "https://raw.githubusercontent.com/$REPO/main/neige-d-accueil/update/"
     const val ACTION = "fr.neigedebureau.android.INSTALL_RESULT"
     private val main = Handler(Looper.getMainLooper())
+    /** Écran de réglages ouvert (pour lancer la confirmation d'Android depuis un écran visible) et son zone de message. */
+    var host: android.app.Activity? = null
+    var status: ((String) -> Unit)? = null
 
     fun installed(c: Context): String = try { c.packageManager.getPackageInfo(c.packageName, 0).versionName ?: "0" } catch (e: Exception) { "0" }
 
@@ -82,6 +85,7 @@ object Updater {
                 f.inputStream().use { ins -> sess.openWrite("maj", 0, f.length()).use { o -> ins.copyTo(o); sess.fsync(o) } }
                 val flags = PendingIntent.FLAG_UPDATE_CURRENT or 0x02000000   // FLAG_MUTABLE : Android doit y ajouter son intention
                 val pend = PendingIntent.getBroadcast(app, 77, Intent(ACTION).setPackage(app.packageName), flags)
+                main.post { status?.invoke("Téléchargé. Installation demandée à Android…") }
                 sess.commit(pend.intentSender)
                 sess.close()
             } catch (e: Throwable) { main.post { fail("Échec du téléchargement : " + (e.message ?: e.javaClass.simpleName)) } }
@@ -93,11 +97,18 @@ object Updater {
 class UpdateReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         val st = i.getIntExtra(PackageInstaller.EXTRA_STATUS, -99)
+        val msg = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: ""
         if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) {
             @Suppress("DEPRECATION") val confirm = i.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
-            if (confirm != null) try { c.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
+            if (confirm == null) { Toast.makeText(c, "Android n'a pas donné d'écran de confirmation", Toast.LENGTH_LONG).show(); return }
+            val a = Updater.host
+            try {
+                if (a != null) a.startActivity(confirm) else c.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                Updater.status?.invoke("Confirme l'installation dans la fenêtre d'Android.")
+            } catch (e: Throwable) { Toast.makeText(c, "Impossible d'ouvrir l'installation : " + e.message, Toast.LENGTH_LONG).show(); Updater.status?.invoke("Impossible d'ouvrir l'installation : " + e.message) }
         } else if (st != PackageInstaller.STATUS_SUCCESS) {
-            Toast.makeText(c, "Installation impossible : " + (i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "autorisation refusée ?"), Toast.LENGTH_LONG).show()
+            val t = "Installation refusée (code $st) : " + msg
+            Toast.makeText(c, t, Toast.LENGTH_LONG).show(); Updater.status?.invoke(t)
         }
     }
 }

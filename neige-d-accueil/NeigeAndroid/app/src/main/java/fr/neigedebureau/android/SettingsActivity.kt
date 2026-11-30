@@ -119,6 +119,9 @@ class SettingsActivity : Activity() {
         setContentView(scroll)
     }
 
+    override fun onResume() { super.onResume(); Updater.host = this; Updater.status = { m -> updateInfo?.text = m } }
+    override fun onPause() { super.onPause(); if (Updater.host === this) { Updater.host = null } }
+
     private var updateBox: LinearLayout? = null
     private var updateInfo: TextView? = null
 

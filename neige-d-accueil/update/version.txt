@@ -1,2 +1,2 @@
-1.6.1
-Petite mise à jour de test : la version s'affiche en haut des réglages.
+1.6.2
+Corrige l'installation après téléchargement : messages d'état et confirmation lancée depuis l'écran de réglages.
