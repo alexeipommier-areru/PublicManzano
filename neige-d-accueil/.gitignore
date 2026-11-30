@@ -5,3 +5,4 @@ build/
 *.idsig
 outils/debug.keystore
 erreur.txt
+!update/*.apk
