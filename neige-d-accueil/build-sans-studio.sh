@@ -19,7 +19,7 @@ STDLIB="$OUT/kotlin-stdlib.jar"; cp "$STDLIB0" "$STDLIB"; chmod u+w "$STDLIB"; z
 dalvik-exchange --dex --min-sdk-version=26 --output="$OUT/classes.dex" "$OUT/classes" "$STDLIB"
 
 # 3. ressources + manifeste (aapt v1 a besoin de l'attribut package)
-sed 's|<manifest |<manifest package="fr.neigedebureau.android" android:versionCode="9" android:versionName="1.6.2" |' "$SRC/AndroidManifest.xml" > "$OUT/AndroidManifest.xml"
+sed 's|<manifest |<manifest package="fr.neigedebureau.android" android:versionCode="10" android:versionName="1.6.3" |' "$SRC/AndroidManifest.xml" > "$OUT/AndroidManifest.xml"
 aapt package -f -M "$OUT/AndroidManifest.xml" -S "$SRC/res" -I "$JAR" --min-sdk-version 26 --target-sdk-version 34 -F "$OUT/app.unsigned.apk"
 (cd "$OUT" && zip -q app.unsigned.apk classes.dex)
 

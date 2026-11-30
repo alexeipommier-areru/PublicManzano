@@ -1,2 +1,2 @@
-1.6.2
-Corrige l'installation après téléchargement : messages d'état et confirmation lancée depuis l'écran de réglages.
+1.6.3
+Version de test de la mise à jour intégrée.
