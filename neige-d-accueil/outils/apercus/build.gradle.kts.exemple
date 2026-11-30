@@ -1,0 +1,14 @@
+plugins { kotlin("jvm") version "1.9.24"; application }
+application { mainClass.set("ShotsKt") }
+repositories { mavenCentral() }
+val androidJar = files("/usr/lib/android-sdk/platforms/android-23/android.jar")
+sourceSets["main"].kotlin.srcDir("/home/claude/neige-android/NeigeAndroid/app/src/main/java")
+dependencies {
+  compileOnly(androidJar)
+}
+kotlin { jvmToolchain(21) }
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+  compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8) }
+}
+tasks.withType<JavaCompile>().configureEach { options.release.set(8) }
+tasks.named<JavaExec>("run") { systemProperty("shots.dir", "/home/claude/shots"); System.getProperty("photo")?.let { systemProperty("photo", it) }; jvmArgs("-Djava.awt.headless=true") }

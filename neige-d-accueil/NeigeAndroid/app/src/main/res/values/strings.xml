@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Neige d\'accueil</string>
+    <string name="wallpaper_desc">Neige, lutins, sapin et yeti sur ton écran d\'accueil</string>
+    <string name="widget_desc">Batterie, consommation de Neige d\'accueil et commandes (pause, éco, saison…)</string>
+</resources>

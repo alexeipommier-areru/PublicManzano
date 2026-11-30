@@ -1,0 +1,7 @@
+_build/
+build/
+.gradle/
+*.apk
+*.idsig
+outils/debug.keystore
+erreur.txt
