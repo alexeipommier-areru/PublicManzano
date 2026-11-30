@@ -1,2 +1,2 @@
-1.6.4
-Installation de la mise à jour par le programme d'installation classique d'Android.
+1.6.5
+Version de test de la mise à jour intégrée.

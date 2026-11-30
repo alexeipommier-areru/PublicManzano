@@ -10,8 +10,8 @@ android {
         applicationId = "fr.neigedebureau.android"
         minSdk = 26
         targetSdk = 34
-        versionCode = 11
-        versionName = "1.6.4"
+        versionCode = 12
+        versionName = "1.6.5"
     }
     buildTypes {
         release { isMinifyEnabled = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt")) }
