@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le coin d'Alexei</title>
+<meta name="description" content="Les petits projets d'Alexei : des jeux à jouer dans le navigateur et une appli Android.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jersey+15&display=swap" rel="stylesheet">
+<style>
+/* chiffres pixel 5x7 maison, comme dans Ligne de Tir */
+@font-face{font-family:"Jersey 15";font-weight:400;unicode-range:U+0030-0039;src:url(data:font/ttf;base64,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) format("truetype")}
+:root{
+  --bg:#0c1320;--panel:#16223a;--panel2:#1b2a46;--line:#263756;
+  --fg:#eaf0f8;--muted:#8b9cb8;--accent:#ffd23f;--snow:#f3f7fc;
+  --c-u:#5fd39a;--c-r:#4fb4ff;--c-e:#b57bff;
+  --p:3px;
+  --font:"Jersey 15","Courier New",monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--fg);font-family:var(--font);font-size:19px;line-height:1.3;letter-spacing:.02em;
+  background-color:var(--bg);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' shape-rendering='crispEdges'%3E%3Cg fill='%23ffffff'%3E%3Crect x='12' y='18' width='3' height='3' opacity='.5'/%3E%3Crect x='60' y='6' width='3' height='3' opacity='.3'/%3E%3Crect x='81' y='51' width='3' height='3' opacity='.45'/%3E%3Crect x='33' y='72' width='3' height='3' opacity='.25'/%3E%3Crect x='3' y='87' width='3' height='3' opacity='.35'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(#142341 0 120px,#12203b 120px 240px,#101c33 240px 360px,#0e182b 360px 480px,var(--bg) 480px);
+  background-repeat:repeat,no-repeat;image-rendering:pixelated}
+a{color:inherit}
+.wrap{max-width:920px;margin:0 auto;padding:28px 16px 48px}
+.px{background:var(--panel);
+  box-shadow:0 calc(-1*var(--p)) 0 0 var(--line),0 var(--p) 0 0 var(--line),calc(-1*var(--p)) 0 0 0 var(--line),var(--p) 0 0 0 var(--line),
+    inset 0 var(--p) 0 0 rgba(255,255,255,.07),inset 0 calc(-1*var(--p)) 0 0 rgba(0,0,0,.28),
+    calc(3*var(--p)) calc(3*var(--p)) 0 0 rgba(0,0,0,.4)}
+header{display:flex;gap:22px;align-items:center;padding:22px;margin:6px 0 34px}
+header svg{flex:none;width:96px;height:96px}
+.eyebrow{color:var(--accent);font-size:17px;text-transform:uppercase;letter-spacing:.12em}
+h1{margin:2px 0 6px;font-size:46px;line-height:1;font-weight:400}
+h2{margin:0 0 14px;font-size:30px;font-weight:400;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:12px;height:12px;background:var(--accent);box-shadow:3px 3px 0 0 rgba(0,0,0,.4)}
+h3{margin:0;font-size:28px;font-weight:400}
+p{margin:0 0 8px}
+.muted{color:var(--muted)}
+section{margin:0 0 38px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+.proj{padding:18px;display:flex;flex-direction:column;gap:10px}
+.proj .top{display:flex;gap:14px;align-items:center}
+.proj .top svg{flex:none;width:48px;height:48px}
+.tag{display:inline-block;font-size:15px;padding:1px 8px;margin-right:6px;background:var(--panel2);color:var(--muted);
+  box-shadow:0 -2px 0 0 var(--line),0 2px 0 0 var(--line),-2px 0 0 0 var(--line),2px 0 0 0 var(--line)}
+.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-size:21px;padding:6px 16px;
+  background:var(--accent);color:#1a1300;
+  box-shadow:0 calc(-1*var(--p)) 0 0 #8a6d00,0 var(--p) 0 0 #8a6d00,calc(-1*var(--p)) 0 0 0 #8a6d00,var(--p) 0 0 0 #8a6d00,
+    inset 0 calc(-1*var(--p)) 0 0 rgba(0,0,0,.25),calc(2*var(--p)) calc(2*var(--p)) 0 0 rgba(0,0,0,.45)}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translate(var(--p),var(--p));box-shadow:0 calc(-1*var(--p)) 0 0 #8a6d00,0 var(--p) 0 0 #8a6d00,calc(-1*var(--p)) 0 0 0 #8a6d00,var(--p) 0 0 0 #8a6d00}
+.btn.alt{background:var(--panel2);color:var(--fg);
+  box-shadow:0 calc(-1*var(--p)) 0 0 var(--line),0 var(--p) 0 0 var(--line),calc(-1*var(--p)) 0 0 0 var(--line),var(--p) 0 0 0 var(--line),calc(2*var(--p)) calc(2*var(--p)) 0 0 rgba(0,0,0,.45)}
+.btn:focus-visible,.mini:focus-visible{outline:3px solid var(--snow);outline-offset:5px}
+.row{display:flex;flex-wrap:wrap;gap:14px;margin-top:auto;padding-top:6px}
+.minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:4px}
+.mini{display:block;text-decoration:none;padding:10px 12px;background:var(--panel2);
+  box-shadow:0 -2px 0 0 var(--line),0 2px 0 0 var(--line),-2px 0 0 0 var(--line),2px 0 0 0 var(--line)}
+.mini b{display:block;font-weight:400;font-size:21px;color:var(--accent)}
+.mini span{font-size:16px;color:var(--muted)}
+.mini:hover{background:#22355a}
+.feature{padding:20px}
+.feature .head{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.feature .head svg{flex:none;width:64px;height:64px}
+.tree{font-size:18px;padding:16px 20px;margin:0;list-style:none}
+.tree li{padding:4px 0;display:grid;grid-template-columns:190px 1fr;gap:12px}
+.tree code{font-family:inherit;color:var(--accent)}
+footer{color:var(--muted);font-size:17px;text-align:center}
+@media (max-width:560px){
+  header{flex-direction:column;align-items:flex-start;padding:18px}
+  header svg{width:72px;height:72px}
+  h1{font-size:38px}
+  .tree li{grid-template-columns:1fr;gap:0;padding:6px 0}
+}
+@media (prefers-reduced-motion:no-preference){
+  .flake{animation:fall 6s steps(24) infinite}
+  @keyframes fall{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="px">
+  <!-- petit bonhomme en bonnet, dessiné en pixels -->
+  <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+    <rect width="16" height="16" fill="#101c33"/>
+    <rect x="5" y="1" width="6" height="1" fill="#ffd23f"/><rect x="4" y="2" width="8" height="2" fill="#e84b4b"/>
+    <rect x="3" y="4" width="10" height="1" fill="#f3f7fc"/><rect x="7" y="0" width="2" height="1" fill="#f3f7fc"/>
+    <rect x="4" y="5" width="8" height="5" fill="#f1c49b"/>
+    <rect x="5" y="6" width="2" height="2" fill="#0c1320"/><rect x="9" y="6" width="2" height="2" fill="#0c1320"/>
+    <rect x="6" y="8" width="4" height="1" fill="#b5795a"/>
+    <rect x="3" y="10" width="10" height="2" fill="#4fb4ff"/><rect x="2" y="12" width="12" height="4" fill="#2b6fc2"/>
+    <rect x="7" y="12" width="2" height="4" fill="#ffd23f"/>
+    <rect class="flake" x="1" y="3" width="1" height="1" fill="#f3f7fc"/><rect class="flake" x="14" y="7" width="1" height="1" fill="#f3f7fc"/>
+  </svg>
+  <div>
+    <div class="eyebrow">Bienvenue</div>
+    <h1>Salut, moi c'est Alexei</h1>
+    <p>J'aime fabriquer des petits jeux et des applis pour le plaisir. Je range ici tout ce que je veux partager : des jeux à lancer directement dans le navigateur et une appli Android.</p>
+    <p class="muted">Sur GitHub : <a href="https://github.com/alexeipommier-areru">alexeipommier-areru</a></p>
+  </div>
+</header>
+
+<section>
+  <h2>Ligne de Tir</h2>
+  <div class="px feature">
+    <div class="head">
+      <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+        <rect width="16" height="16" fill="#0a0d12"/>
+        <rect x="3" y="2" width="10" height="12" fill="#f3f7fc"/><rect x="2" y="3" width="12" height="10" fill="#f3f7fc"/>
+        <rect x="5" y="4" width="6" height="8" fill="#0a0d12"/><rect x="4" y="5" width="8" height="6" fill="#0a0d12"/>
+        <rect x="7" y="7" width="2" height="2" fill="#ffd23f"/>
+      </svg>
+      <div style="flex:1;min-width:220px">
+        <h3>Le jeu de cartes du biathlon</h3>
+        <p><span class="tag">Jeu de cartes</span><span class="tag">Pixel art</span><span class="tag">Navigateur</span></p>
+      </div>
+      <a class="btn" href="ligne-de-tir/">▶ Jouer</a>
+    </div>
+    <p style="margin-top:12px">Ouvre des paquets, collectionne les biathlètes et les pays avec leurs finitions rares, remplis l'album et relève les quêtes. Les mini-jeux font gagner des cartouches pour acheter de nouveaux paquets. Ta progression reste enregistrée dans ton navigateur.</p>
+    <p class="muted">Ou va directement à une page :</p>
+    <div class="minis">
+      <a class="mini" href="ligne-de-tir/#shop"><b>Boutique</b><span>Ouvrir des paquets</span></a>
+      <a class="mini" href="ligne-de-tir/#album"><b>Album</b><span>Ta collection</span></a>
+      <a class="mini" href="ligne-de-tir/#quests"><b>Quêtes</b><span>Défis et succès</span></a>
+      <a class="mini" href="ligne-de-tir/#range/tir"><b>Stand de tir</b><span>5 balles, 5 cibles</span></a>
+      <a class="mini" href="ligne-de-tir/#range/ski"><b>Ski</b><span>Slalom entre les portes</span></a>
+      <a class="mini" href="ligne-de-tir/#range/quiz"><b>Quiz</b><span>Questions de biathlon</span></a>
+      <a class="mini" href="ligne-de-tir/#range/combo"><b>Combos</b><span>Joue des mains de cartes</span></a>
+      <a class="mini" href="ligne-de-tir/#range/sol"><b>Solitaire</b><span>Avec tes propres cartes</span></a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Les autres projets</h2>
+  <div class="grid">
+    <article class="px proj">
+      <div class="top">
+        <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <rect width="16" height="16" fill="#1d4f8a"/><rect y="12" width="16" height="4" fill="#123a69"/>
+          <rect x="7" y="2" width="1" height="9" fill="#f3f7fc"/><rect x="8" y="3" width="4" height="7" fill="#f3f7fc"/>
+          <rect x="3" y="5" width="4" height="5" fill="#ffd23f"/><rect x="3" y="11" width="10" height="2" fill="#e84b4b"/>
+        </svg>
+        <div><h3>Cap sur Le Havre</h3><span class="tag">Jeu</span><span class="tag">Navigateur</span></div>
+      </div>
+      <p>Un jeu pour apprendre la voile à bord de BiWi, au départ du Havre : le vent, le balisage, les manœuvres et un quiz.</p>
+      <div class="row"><a class="btn" href="cap-sur-le-havre/">▶ Jouer</a></div>
+    </article>
+    <article class="px proj">
+      <div class="top">
+        <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <rect width="16" height="16" fill="#142341"/>
+          <rect x="7" y="2" width="2" height="12" fill="#f3f7fc"/><rect x="2" y="7" width="12" height="2" fill="#f3f7fc"/>
+          <rect x="4" y="4" width="2" height="2" fill="#f3f7fc"/><rect x="10" y="4" width="2" height="2" fill="#f3f7fc"/>
+          <rect x="4" y="10" width="2" height="2" fill="#f3f7fc"/><rect x="10" y="10" width="2" height="2" fill="#f3f7fc"/>
+          <rect x="7" y="7" width="2" height="2" fill="#4fb4ff"/>
+        </svg>
+        <div><h3>Neige d'accueil</h3><span class="tag">Appli Android</span></div>
+      </div>
+      <p>Un fond d'écran animé pour Android : de la neige derrière les icônes, des lutins, des décors qui changent avec les saisons et un widget.</p>
+      <div class="row">
+        <a class="btn" href="https://github.com/alexeipommier-areru/PublicManzano/raw/main/neige-d-accueil/update/NeigeDAccueil.apk">⬇ L'APK</a>
+        <a class="btn alt" href="https://github.com/alexeipommier-areru/PublicManzano/tree/main/neige-d-accueil">Le code</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section>
+  <h2>Ce qu'il y a dans le dépôt</h2>
+  <ul class="px tree">
+    <li><code>index.html</code><span>Cette page d'accueil.</span></li>
+    <li><code>ligne-de-tir/</code><span>Le jeu de cartes du biathlon : le jeu prêt à jouer, sa source (src.html et parts/) et le script build.py qui les assemble.</span></li>
+    <li><code>cap-sur-le-havre/</code><span>Le jeu de voile, en HTML et JavaScript.</span></li>
+    <li><code>neige-d-accueil/</code><span>L'appli Android en Kotlin, ses captures d'écran et l'APK à installer.</span></li>
+  </ul>
+  <p class="muted" style="margin-top:14px">Tout le code est public : <a href="https://github.com/alexeipommier-areru/PublicManzano">voir le dépôt sur GitHub</a>.</p>
+</section>
+
+<footer>Fait par Alexei · hébergé sur GitHub Pages</footer>
+</div>
+</body>
+</html>

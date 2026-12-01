@@ -1,0 +1,1189 @@
+{
+"Johannes Thingnes Bø": {
+"skin": "#f4cdb0",
+"hair": "#e2c06a",
+"style": "short",
+"hat": "band",
+"hatC": [
+"#1c2b5a",
+"#1c2b5a",
+"#ffffff"
+],
+"glasses": true,
+"lens": [
+"#3a3f4a",
+"#6b7488"
+],
+"smile": true,
+"eye": "#3d6fb0"
+},
+"Justine Braisaz-Bouchet": {
+"skin": "#eec09c",
+"hair": "#4a2f20",
+"style": "long",
+"hat": "bonnet",
+"hatC": [
+"#1c2230",
+"#1c2230",
+"#ffffff"
+],
+"pompom": false,
+"glasses": false,
+"smile": false
+},
+"Quentin Fillon Maillet": {
+"skin": "#eec09c",
+"hair": "#3e2a1e",
+"style": "short",
+"hat": "none",
+"glasses": false,
+"specs": "#e0302a",
+"smile": false
+},
+"Julia Simon": {
+"skin": "#eec09c",
+"hair": "#6b4428",
+"style": "pony",
+"hat": "band",
+"hatC": [
+"#1f2f8a",
+"#1f2f8a",
+"#f2c230"
+],
+"glasses": true,
+"lens": [
+"#4a6fd6",
+"#f2c230"
+],
+"smile": true
+},
+"Sturla Holm Lægreid": {
+"skin": "#eec09c",
+"hair": "#5a3a24",
+"style": "short",
+"hat": "band",
+"hatC": [
+"#1c2b5a",
+"#1c2b5a",
+"#ffffff"
+],
+"glasses": true,
+"lens": [
+"#8a95a8",
+"#d6dde8"
+],
+"beard": "stubble",
+"smile": false
+},
+"Sebastian Samuelsson": {
+"skin": "#f2c8a8",
+"hair": "#c9a060",
+"style": "short",
+"hat": "bonnet",
+"hatC": [
+"#1e63b5",
+"#1e63b5",
+"#f6cf2a"
+],
+"pompom": false,
+"glasses": true,
+"lens": [
+"#2a3550",
+"#4a6fd6"
+],
+"smile": false
+},
+"Lisa Vittozzi": {
+"skin": "#eec09c",
+"hair": "#5a3a24",
+"style": "long",
+"hat": "band",
+"hatC": [
+"#3a9ad9",
+"#3a9ad9",
+"#ffffff"
+],
+"glasses": true,
+"smile": true
+},
+"Denise Herrmann-Wick": {
+"skin": "#f2c8a8",
+"hair": "#dcb870",
+"style": "long",
+"hat": "none",
+"glasses": false,
+"smile": true
+},
+"Émilien Jacquelin": {
+"skin": "#eec09c",
+"hair": "#3e2a1e",
+"style": "short",
+"hat": "bonnet",
+"hatC": [
+"#1a2350",
+"#1a2350",
+"#e1262d"
+],
+"pompom": false,
+"glasses": true,
+"lens": [
+"#3a3f4a",
+"#6b7488"
+],
+"beard": "stubble",
+"smile": false,
+"eye": "#4a6a8a"
+},
+"Tarjei Bø": {
+"skin": "#f2c8a8",
+"hair": "#6b4428",
+"style": "short",
+"hat": "bonnet",
+"hatC": [
+"#1c2b5a",
+"#1c2b5a",
+"#ffffff"
+],
+"pompom": false,
+"glasses": true,
+"lens": [
+"#f2c230",
+"#ff9a3a"
+],
+"smile": true
+},
+"Franziska Preuß": {
+"skin": "#f2c8a8",
+"hair": "#7a5232",
+"style": "pony",
+"hat": "band",
+"hatC": [
+"#2d4fb0",
+"#2d4fb0",
+"#ffffff"
+],
+"glasses": true,
+"smile": false
+},
+"Dorothea Wierer": {
+"skin": "#eec09c",
+"hair": "#6b4428",
+"style": "bun",
+"hat": "band",
+"hatC": [
+"#22307a",
+"#22307a",
+"#e1262d"
+],
+"glasses": true,
+"smile": false
+},
+"Lou Jeanmonnot": {
+"skin": "#f2c8a8",
+"hair": "#5a3a24",
+"style": "bun",
+"hat": "band",
+"hatC": [
+"#f4f6fa",
+"#f4f6fa",
+"#1f4fbf"
+],
+"glasses": true,
+"lens": [
+"#d6e83a",
+"#a0e0f0"
+],
+"eye": "#4a7ab0",
+"smile": false
+},
+"Vetle Sjåstad Christiansen": {
+"skin": "#f2c8a8",
+"hair": "#c9a060",
+"style": "short",
+"hat": "bonnet",
+"hatC": [
+"#1c2b5a",
+"#1c2b5a",
+"#ffffff"
+],
+"pompom": false,
+"glasses": true,
+"lens": [
+"#ff5a2a",
+"#ffb02a"
+],
+"smile": false
+},
+"Éric Perrot": {
+"skin": "#eec09c",
+"hair": "#3e2a1e",
+"style": "short",
+"hat": "band",
+"hatC": [
+"#f4f6fa",
+"#f4f6fa",
+"#2a7a3a"
+],
+"glasses": false,
+"smile": false
+},
+"Hanna Öberg": {
+"skin": "#f2c8a8",
+"hair": "#8a5232",
+"style": "pony",
+"hat": "bonnet",
+"hatC": [
+"#1c2b5a",
+"#1c2b5a",
+"#f6cf2a"
+],
+"pompom": false,
+"glasses": true,
+"lens": [
+"#4a8ad6",
+"#f6cf2a"
+],
+"smile": true
+},
+"Benedikt Doll": {
+"skin": "#eec09c",
+"hair": "#6b4428",
+"style": "short",
+"hat": "band",
+"hatC": [
+"#d22a2a",
+"#d22a2a",
+"#ffffff"
+],
+"glasses": true,
+"lens": [
+"#5a3a6a",
+"#c03a4a"
+],
+"beard": "stubble",
+"smile": false
+},
+"Tommaso Giacomel": {
+"skin": "#e8b890",
+"hair": "#3e2a1e",
+"style": "short",
+"hat": "band",
+"hatC": [
+"#3a9ad9",
+"#3a9ad9",
+"#ffffff"
+],
+"glasses": true,
+"lens": [
+"#1c2130",
+"#3a6fd6"
+],
+"smile": true
+},
+"Jakov Fak": {
+"skin": "#d9a07a",
+"hair": "#3e2a1e",
+"style": "short",
+"hat": "bonnet",
+"hatC": [
+"#e8702a",
+"#e8702a",
+"#ffffff"
+],
+"pompom": false,
+"glasses": true,
+"lens": [
+"#ff5a2a",
+"#ffb02a"
+],
+"beard": "beard",
+"smile": false
+},
+"Simon Eder": {
+"skin": "#eec09c",
+"hair": "#c9a060",
+"style": "short",
+"hat": "bonnet",
+"hatC": [
+"#1b1b1f",
+"#1b1b1f",
+"#f2c230"
+],
+"pompom": false,
+"glasses": false,
+"beard": "stubble",
+"smile": false
+},
+"Niklas Hartweg": {
+"skin": "#f2c8a8",
+"hair": "#5a3a24",
+"style": "short",
+"hat": "bonnet",
+"hatC": [
+"#8a1f30",
+"#8a1f30",
+"#ffffff"
+],
+"pompom": false,
+"glasses": true,
+"lens": [
+"#3a8ad6",
+"#7af0ff"
+],
+"smile": true
+},
+"Markéta Davidová": {
+"skin": "#f4cdb0",
+"hair": "#e2c06a",
+"style": "pony",
+"hat": "bonnet",
+"hatC": [
+"#f4f6fa",
+"#d7262e",
+"#1b4ea0"
+],
+"pompom": false,
+"glasses": true,
+"lens": [
+"#8a7ad6",
+"#c0a0f0"
+],
+"smile": false
+},
+"Tero Seppälä": {
+"skin": "#eec09c",
+"hair": "#5a3a24",
+"style": "short",
+"hat": "band",
+"hatC": [
+"#f4f6fa",
+"#f4f6fa",
+"#123e8a"
+],
+"glasses": true,
+"lens": [
+"#d6b02a",
+"#f0e08a"
+],
+"smile": false
+},
+"Lena Häcki-Groß": {
+"skin": "#d9a07a",
+"hair": "#6b4428",
+"style": "braid",
+"hat": "band",
+"hatC": [
+"#2a2a2a",
+"#2a2a2a",
+"#ffffff"
+],
+"glasses": true,
+"lens": [
+"#8a5ad6",
+"#d06ad0"
+],
+"smile": false
+},
+"Lisa Hauser": {
+"skin": "#f2c8a8",
+"hair": "#dcb870",
+"style": "long",
+"hat": "bonnet",
+"hatC": [
+"#2a5fb0",
+"#2a5fb0",
+"#ffffff"
+],
+"pompom": false,
+"glasses": true,
+"lens": [
+"#6aa0e0",
+"#f0f0f0"
+],
+"smile": true
+},
+"Sean Doherty": {
+"skin": "#f2c8a8",
+"hair": "#c9a060",
+"style": "short",
+"hat": "band",
+"hatC": [
+"#f4f6fa",
+"#f4f6fa",
+"#14285a"
+],
+"glasses": false,
+"smile": false
+},
+"Deedra Irwin": {
+"skin": "#eec09c",
+"hair": "#8a6038",
+"style": "bun",
+"hat": "none",
+"glasses": false,
+"specs": "#1c2130",
+"smile": false
+},
+"Adam Runnalls": {
+"skin": "#eec09c",
+"hair": "#6b4428",
+"style": "short",
+"hat": "band",
+"hatC": [
+"#f4f6fa",
+"#f4f6fa",
+"#d3202f"
+],
+"glasses": false,
+"specs": "#e05a7a",
+"beard": "mustache",
+"smile": false
+},
+"Polona Klemenčič": {
+"skin": "#f2c8a8",
+"hair": "#c9a060",
+"style": "pony",
+"hat": "band",
+"hatC": [
+"#e8702a",
+"#e8702a",
+"#ffffff"
+],
+"glasses": false,
+"smile": false
+},
+"Endre Strømsheim": {
+"skin": "#eec09c",
+"hair": "#c9a060",
+"style": "short",
+"hat": "band",
+"hatC": [
+"#1c2b5a",
+"#c8102e",
+"#ffffff"
+],
+"glasses": true,
+"lens": [
+"#c0c8d0",
+"#f0f0f0"
+],
+"smile": false
+},
+"Johan-Olav Botn": {
+"skin": "#eec09c",
+"hair": "#8a6038",
+"style": "short",
+"hat": "bonnet",
+"hatC": [
+"#1c2130",
+"#1c2130",
+"#ffffff"
+],
+"pompom": false,
+"glasses": false,
+"smile": false
+},
+"Ingrid Landmark Tandrevold": {
+"skin": "#f2c8a8",
+"hair": "#dcb870",
+"style": "bun",
+"hat": "band",
+"hatC": [
+"#f4f6fa",
+"#f4f6fa",
+"#c8102e"
+],
+"glasses": false,
+"specs": "#b8c0cc",
+"smile": false
+},
+"Ragnhild Femsteinevik": {
+"skin": "#f2c8a8",
+"hair": "#dcb870",
+"style": "bun",
+"hat": "band",
+"hatC": [
+"#1c2b5a",
+"#1c2b5a",
+"#ffffff"
+],
+"glasses": true,
+"lens": [
+"#ff5a2a",
+"#ffb02a"
+],
+"smile": false
+},
+"Marte Olsbu Røiseland": {
+"skin": "#f2c8a8",
+"hair": "#dcb870",
+"style": "long",
+"hat": "bonnet",
+"hatC": [
+"#1d6a4a",
+"#1d6a4a",
+"#c8102e"
+],
+"pompom": false,
+"glasses": true,
+"lens": [
+"#c03a4a",
+"#ff7a5a"
+],
+"smile": true
+},
+"Fabien Claude": {
+"skin": "#eec09c",
+"hair": "#8a6038",
+"style": "short",
+"hat": "band",
+"hatC": [
+"#f4f6fa",
+"#f4f6fa",
+"#1f4fbf"
+],
+"glasses": false,
+"smile": false
+},
+"Océane Michelon": {
+"skin": "#f4cdb0",
+"hair": "#b98a4e",
+"style": "long",
+"hat": "bonnet",
+"hatC": [
+"#1a2350",
+"#1a2350",
+"#ffffff"
+],
+"pompom": false,
+"glasses": false,
+"smile": false
+},
+"Elvira Öberg": {
+"skin": "#f2c8a8",
+"hair": "#c9a060",
+"style": "pony",
+"hat": "bonnet",
+"glasses": true,
+"smile": true,
+"hatC": [
+"#1c2b5a",
+"#1c2b5a",
+"#f6cf2a"
+],
+"lens": [
+"#4a8ad6",
+"#f6cf2a"
+],
+"pompom": false
+},
+"Oscar Lombardot": {
+"skin": "#eec09c",
+"hair": "#3e2a1e",
+"style": "short",
+"hat": "band",
+"glasses": true,
+"smile": false,
+"hatC": [
+"#2a4fb0",
+"#2a4fb0",
+"#e1262d"
+],
+"lens": [
+"#ff5a2a",
+"#ffb02a"
+]
+},
+"Antonin Guigonnat": {
+"skin": "#f2c8a8",
+"hair": "#dcb870",
+"style": "short",
+"hat": "band",
+"glasses": false,
+"smile": false,
+"hatC": [
+"#2a4fb0",
+"#2a4fb0",
+"#ffffff"
+],
+"specs": "#1c2130",
+"beard": "beard"
+},
+"Roman Rees": {
+"skin": "#f2c8a8",
+"hair": "#dcb870",
+"style": "short",
+"hat": "cap",
+"glasses": false,
+"smile": true,
+"hatC": [
+"#1c2130",
+"#1c2130",
+"#ffffff"
+]
+},
+"Philipp Nawrath": {
+"skin": "#eec09c",
+"hair": "#6b4428",
+"style": "short",
+"hat": "band",
+"glasses": true,
+"smile": false,
+"hatC": [
+"#d22a2a",
+"#d22a2a",
+"#ffffff"
+],
+"lens": [
+"#ff5a2a",
+"#ffb02a"
+]
+},
+"Justus Strelow": {
+"skin": "#f2c8a8",
+"hair": "#6b4428",
+"style": "short",
+"hat": "bonnet",
+"glasses": true,
+"smile": true,
+"hatC": [
+"#1b1b1f",
+"#1b1b1f",
+"#ffffff"
+],
+"lens": [
+"#c03a4a",
+"#ff7a5a"
+],
+"pompom": false
+},
+"Vanessa Voigt": {
+"skin": "#f2c8a8",
+"hair": "#6b4428",
+"style": "pony",
+"hat": "bonnet",
+"glasses": true,
+"smile": false,
+"hatC": [
+"#d22a2a",
+"#d22a2a",
+"#ffffff"
+],
+"lens": [
+"#ff5a2a",
+"#ffb02a"
+],
+"pompom": false
+},
+"Sophia Schneider": {
+"skin": "#f2c8a8",
+"hair": "#8a6038",
+"style": "pony",
+"hat": "bonnet",
+"glasses": false,
+"smile": false,
+"hatC": [
+"#d22a2a",
+"#d22a2a",
+"#ffffff"
+],
+"pompom": false
+},
+"Martin Ponsiluoma": {
+"skin": "#eec09c",
+"hair": "#6b4428",
+"style": "short",
+"hat": "bonnet",
+"glasses": false,
+"smile": true,
+"hatC": [
+"#1c2b5a",
+"#1c2b5a",
+"#f6cf2a"
+],
+"pompom": false
+},
+"Jesper Nelin": {
+"skin": "#eec09c",
+"hair": "#6b4428",
+"style": "short",
+"hat": "bonnet",
+"glasses": false,
+"smile": false,
+"hatC": [
+"#1e4fb5",
+"#1e4fb5",
+"#f6cf2a"
+],
+"pompom": false,
+"specs": "#e8e83a",
+"beard": "stubble"
+},
+"Anna Magnusson": {
+"skin": "#f2c8a8",
+"hair": "#6b4428",
+"style": "bun",
+"hat": "band",
+"glasses": false,
+"smile": false,
+"hatC": [
+"#1c2b5a",
+"#1c2b5a",
+"#f6cf2a"
+],
+"specs": "#d05a7a"
+},
+"Mona Brorsson": {
+"skin": "#f4cdb0",
+"hair": "#9a5232",
+"style": "pony",
+"hat": "none",
+"glasses": false,
+"smile": false
+},
+"Lukas Hofer": {
+"skin": "#f2c8a8",
+"hair": "#c9a060",
+"style": "short",
+"hat": "bonnet",
+"glasses": true,
+"smile": true,
+"hatC": [
+"#1e5fb5",
+"#1e5fb5",
+"#ffffff"
+],
+"lens": [
+"#c03a4a",
+"#4a8ad6"
+],
+"pompom": false
+},
+"Didier Bionaz": {
+"skin": "#e8b890",
+"hair": "#3e2a1e",
+"style": "short",
+"hat": "band",
+"glasses": true,
+"smile": false,
+"hatC": [
+"#3a9ad9",
+"#3a9ad9",
+"#ffffff"
+],
+"lens": [
+"#1c2130",
+"#3a6fd6"
+]
+},
+"Hannah Auchentaller": {
+"skin": "#eec09c",
+"hair": "#c9a060",
+"style": "long",
+"hat": "bonnet",
+"glasses": true,
+"smile": false,
+"hatC": [
+"#2a2f3a",
+"#2a2f3a",
+"#ffffff"
+],
+"lens": [
+"#8a95a8",
+"#d6dde8"
+],
+"pompom": false
+},
+"Samuela Comola": {
+"skin": "#eec09c",
+"hair": "#c9a060",
+"style": "pony",
+"hat": "band",
+"glasses": false,
+"smile": false,
+"hatC": [
+"#2a6fd6",
+"#2a6fd6",
+"#ffffff"
+],
+"specs": "#d05a9a"
+},
+"Felix Leitner": {
+"skin": "#eec09c",
+"hair": "#6b4428",
+"style": "short",
+"hat": "band",
+"glasses": true,
+"smile": false,
+"hatC": [
+"#f4f6fa",
+"#d42e3a",
+"#d42e3a"
+],
+"lens": [
+"#1c2130",
+"#6b7488"
+]
+},
+"Dunja Zdouc": {
+"skin": "#eec09c",
+"hair": "#3e2a1e",
+"style": "pony",
+"hat": "band",
+"glasses": true,
+"smile": false,
+"hatC": [
+"#7ac0e0",
+"#7ac0e0",
+"#ffffff"
+],
+"lens": [
+"#c03a4a",
+"#ff9a5a"
+]
+},
+"Michal Krčmář": {
+"skin": "#eec09c",
+"hair": "#3e2a1e",
+"style": "short",
+"hat": "none",
+"glasses": false,
+"smile": true,
+"beard": "stubble",
+"eye": "#3d6fb0"
+},
+"Tereza Voborníková": {
+"skin": "#f4cdb0",
+"hair": "#dcb870",
+"style": "pony",
+"hat": "band",
+"glasses": true,
+"smile": false,
+"hatC": [
+"#f4f6fa",
+"#f4f6fa",
+"#d7262e"
+],
+"lens": [
+"#7ad0b0",
+"#c08a5a"
+]
+},
+"Suvi Minkkinen": {
+"skin": "#f2c8a8",
+"hair": "#c9a060",
+"style": "pony",
+"hat": "band",
+"glasses": false,
+"smile": false,
+"hatC": [
+"#f4f6fa",
+"#f4f6fa",
+"#123e8a"
+],
+"specs": "#e05a9a"
+},
+"Sarah Beaudry": {
+"skin": "#f2c8a8",
+"hair": "#c05a2a",
+"style": "pony",
+"hat": "band",
+"glasses": true,
+"smile": false,
+"hatC": [
+"#f4f6fa",
+"#f4f6fa",
+"#d3202f"
+],
+"lens": [
+"#ff5a2a",
+"#ffb02a"
+]
+},
+"Campbell Wright": {
+"skin": "#f2c8a8",
+"hair": "#c9a060",
+"style": "short",
+"hat": "bonnet",
+"glasses": false,
+"smile": false,
+"hatC": [
+"#1c2b5a",
+"#1c2b5a",
+"#ffffff"
+],
+"pompom": false,
+"specs": "#1c2130"
+},
+"Martin Fourcade": {
+"skin": "#e8b890",
+"hair": "#2a1c16",
+"style": "short",
+"hat": "none",
+"glasses": false,
+"smile": true,
+"beard": "stubble"
+},
+"Ole Einar Bjørndalen": {
+"skin": "#eec09c",
+"hair": "#6b4428",
+"style": "short",
+"hat": "bonnet",
+"glasses": true,
+"smile": true,
+"hatC": [
+"#1c2b5a",
+"#1c2b5a",
+"#c8102e"
+],
+"lens": [
+"#3a3f4a",
+"#6b7488"
+],
+"pompom": false
+},
+"Magdalena Neuner": {
+"skin": "#f2c8a8",
+"hair": "#e2c06a",
+"style": "long",
+"hat": "none",
+"glasses": false,
+"smile": true
+},
+"Tora Berger": {
+"skin": "#f2c8a8",
+"hair": "#c9a060",
+"style": "pony",
+"hat": "bonnet",
+"glasses": false,
+"smile": false,
+"hatC": [
+"#f4f6fa",
+"#f4f6fa",
+"#c8102e"
+],
+"pompom": false
+},
+"Kaisa Mäkäräinen": {
+"skin": "#f4cdb0",
+"hair": "#e8d890",
+"style": "pony",
+"hat": "band",
+"glasses": false,
+"smile": true,
+"hatC": [
+"#f4f6fa",
+"#f4f6fa",
+"#123e8a"
+]
+},
+"Raphaël Poirée": {
+"skin": "#e8b890",
+"hair": "#6b4428",
+"style": "short",
+"hat": "cap",
+"glasses": false,
+"smile": false,
+"hatC": [
+"#f4f6fa",
+"#f4f6fa",
+"#e1262d"
+],
+"specs": "#3a3f4a"
+},
+"Marie Dorin Habert": {
+"skin": "#eec09c",
+"hair": "#8a6038",
+"style": "pony",
+"hat": "bonnet",
+"glasses": true,
+"smile": true,
+"hatC": [
+"#1b1b1f",
+"#1b1b1f",
+"#1f4fbf"
+],
+"lens": [
+"#ff9a2a",
+"#ffd02a"
+],
+"pompom": false
+},
+"Anaïs Bescond": {
+"skin": "#eec09c",
+"hair": "#6b4428",
+"style": "pony",
+"hat": "band",
+"glasses": true,
+"smile": false,
+"hatC": [
+"#f4f6fa",
+"#f4f6fa",
+"#2a7a3a"
+],
+"lens": [
+"#d6e83a",
+"#a0e0f0"
+]
+},
+"Simon Desthieux": {
+"skin": "#e8b890",
+"hair": "#3e2a1e",
+"style": "short",
+"hat": "band",
+"glasses": true,
+"smile": false,
+"hatC": [
+"#2a4fb0",
+"#2a4fb0",
+"#ffffff"
+],
+"lens": [
+"#3a8ad6",
+"#7af0ff"
+],
+"beard": "stubble"
+},
+"Simon Fourcade": {
+"skin": "#d9a07a",
+"hair": "#2a1c16",
+"style": "short",
+"hat": "band",
+"glasses": false,
+"smile": false,
+"hatC": [
+"#f2e23a",
+"#f2e23a",
+"#e1262d"
+],
+"specs": "#e0302a",
+"beard": "stubble"
+},
+"Vincent Jay": {
+"skin": "#eec09c",
+"hair": "#8a6038",
+"style": "short",
+"hat": "cap",
+"glasses": false,
+"smile": false,
+"hatC": [
+"#f4f6fa",
+"#f4f6fa",
+"#1f4fbf"
+],
+"specs": "#1c2130"
+},
+"Emil Hegle Svendsen": {
+"skin": "#e8b890",
+"hair": "#c9a060",
+"style": "short",
+"hat": "none",
+"glasses": false,
+"smile": true
+},
+"Tiril Eckhoff": {
+"skin": "#f2c8a8",
+"hair": "#e2c06a",
+"style": "pony",
+"hat": "bonnet",
+"glasses": true,
+"smile": false,
+"hatC": [
+"#f4f6fa",
+"#f4f6fa",
+"#c8102e"
+],
+"lens": [
+"#c03a4a",
+"#ff7a5a"
+],
+"pompom": false
+},
+"Laura Dahlmeier": {
+"skin": "#f2c8a8",
+"hair": "#8a6038",
+"style": "long",
+"hat": "none",
+"glasses": false,
+"smile": false
+},
+"Arnd Peiffer": {
+"skin": "#eec09c",
+"hair": "#3e2a1e",
+"style": "short",
+"hat": "bonnet",
+"glasses": false,
+"smile": false,
+"hatC": [
+"#d22a2a",
+"#d22a2a",
+"#ffffff"
+],
+"pompom": false,
+"beard": "stubble"
+},
+"Simon Schempp": {
+"skin": "#eec09c",
+"hair": "#3e2a1e",
+"style": "short",
+"hat": "none",
+"glasses": false,
+"smile": false,
+"beard": "stubble"
+},
+"Dominik Landertinger": {
+"skin": "#f2c8a8",
+"hair": "#c9a060",
+"style": "short",
+"hat": "none",
+"glasses": false,
+"smile": true
+},
+"Fredrik Lindström": {
+"skin": "#f2c8a8",
+"hair": "#dcb870",
+"style": "short",
+"hat": "bonnet",
+"glasses": false,
+"smile": false,
+"hatC": [
+"#1c2b5a",
+"#1c2b5a",
+"#f6cf2a"
+],
+"pompom": false
+},
+"Ondřej Moravec": {
+"skin": "#eec09c",
+"hair": "#8a6038",
+"style": "short",
+"hat": "bonnet",
+"glasses": true,
+"smile": false,
+"hatC": [
+"#d22a2a",
+"#d22a2a",
+"#ffffff"
+],
+"pompom": false,
+"beard": "stubble",
+"lens": [
+"#c03a4a",
+"#ff7a5a"
+]
+},
+"Gabriela Koukalová": {
+"skin": "#f2c8a8",
+"hair": "#c07a40",
+"style": "long",
+"hat": "bonnet",
+"glasses": false,
+"smile": false,
+"hatC": [
+"#d8a0a8",
+"#d8a0a8",
+"#ffffff"
+],
+"pompom": false
+}
+}
