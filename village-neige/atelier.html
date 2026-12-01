@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L&#x27;atelier des lutins · le village d'Alexei</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#eef4ff;font-family:"Trebuchet MS",system-ui,sans-serif;line-height:1.5;
+ background:linear-gradient(#0d1740,#1d2d6b 38%,#3a4b8f)}
+main{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:22px 16px 60px}
+a{color:inherit}
+.back{display:inline-block;margin:0 0 14px;text-decoration:none;font-weight:700;background:rgba(255,255,255,.12);padding:6px 14px;border-radius:999px}
+.back:hover,.back:focus-visible{background:#ffd23f;color:#3a2308;outline:none}
+.hero{padding:22px 26px;border-radius:22px;background:linear-gradient(180deg,rgba(26,40,92,.96),rgba(17,28,70,.96));box-shadow:0 8px 0 rgba(0,0,0,.28),0 18px 40px rgba(0,0,0,.35);margin-bottom:26px;border-top:6px solid var(--c)}
+.hero small{color:var(--c);font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:.78rem;filter:brightness(1.5)}
+h1{margin:4px 0 8px;font-size:clamp(28px,5vw,44px);line-height:1.05}
+.hero p{margin:0;max-width:62ch;color:#cfd9f5}
+.card{padding:20px 24px;border-radius:20px;background:linear-gradient(180deg,rgba(30,46,104,.96),rgba(20,32,78,.96));box-shadow:0 7px 0 rgba(0,0,0,.28),0 14px 30px rgba(0,0,0,.3);margin:0 0 24px;border-top:5px solid var(--c)}
+h2{margin:0 0 6px;font-size:1.55rem}
+.tag{display:inline-block;margin:0 6px 6px 0;padding:1px 10px;border-radius:999px;background:rgba(255,255,255,.12);font-size:.8rem;font-weight:700}
+.note{color:#a9b8e0;font-size:.9rem}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{display:inline-block;text-decoration:none;font-weight:800;padding:9px 18px;border-radius:999px;color:#3a2308;background:linear-gradient(#ffe066,#f2a81a);box-shadow:0 4px 0 #a56a00,0 8px 14px rgba(0,0,0,.3)}
+.btn.alt{color:#eef4ff;background:linear-gradient(#4f64a8,#364a88);box-shadow:0 4px 0 #1f2c5a,0 8px 14px rgba(0,0,0,.3)}
+.btn:hover,.btn:focus-visible{filter:brightness(1.1);outline:none}.btn:active{transform:translateY(3px)}
+.minis{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.minis a{font-size:.88rem;text-decoration:none;padding:4px 12px;border-radius:12px;background:rgba(255,255,255,.1)}.minis a:hover{background:rgba(255,255,255,.25)}
+footer{margin-top:30px;color:#a9b8e0;font-size:.85rem}
+</style>
+</head>
+<body style="--c:#2f8f5a">
+<main>
+<a class="back" href="./">← Retour au village</a>
+<header class="hero px"><small>Fait main, avec de la neige dedans</small><h1>L&#x27;atelier des lutins</h1><p>Les lutins fabriquent des cadeaux, et aussi les fonds d&#x27;écran. Passe voir leur atelier : l&#x27;appli Android et sa version web.</p></header>
+<section class="card px"><h2>Neige d&#x27;accueil</h2><div><span class="tag">Appli Android</span><span class="tag">Kotlin</span></div><p>Un fond d&#x27;écran animé pour Android : de la neige derrière les icônes, des lutins qui se promènent, des décors qui changent avec les saisons et un widget. Les lutins de ce village sont ses cousins.</p><p class="note">Installe l&#x27;APK sur Android (autorise les sources inconnues). Mise à jour intégrée.</p><div class="row"><a class="btn" href="https://github.com/alexeipommier-areru/PublicManzano/raw/main/neige-d-accueil/update/NeigeDAccueil.apk">⬇ L'APK Android</a><a class="btn alt" href="telechargements/neige-d-accueil.zip" download>Télécharger les sources (4.5 Mo)</a><a class="btn alt" href="https://github.com/alexeipommier-areru/PublicManzano/tree/main/neige-d-accueil">Le code</a></div></section>
+<section class="card px"><h2>Le fond animé web</h2><div><span class="tag">Web</span><span class="tag">Kotlin/JS</span></div><p>La scène de Neige d&#x27;accueil compilée en JavaScript : c&#x27;est le fond de neige de la page en liste, avec son panneau de réglages (saison, flocons, lutins…).</p><div class="row"><a class="btn" href="../liste.html">▶ Voir en action</a><a class="btn alt" href="telechargements/fond-neige.zip" download>Télécharger les sources (1.2 Mo)</a><a class="btn alt" href="https://github.com/alexeipommier-areru/PublicManzano/tree/main/fond-neige">Le code</a></div></section>
+<footer>Les lutins sont ceux de <a href="../neige-d-accueil/">Neige d'accueil</a> · <a href="https://github.com/alexeipommier-areru/PublicManzano">le code sur GitHub</a></footer>
+</main>
+<script src="../fond-neige/neige.js"></script>
+<script src="../fond-neige/fond.js"></script>
+</body>
+</html>
