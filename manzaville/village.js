@@ -1,4 +1,4 @@
-/* Le village des projets : scène 2.5D (projection isométrique 2:1) dessinée au canvas, dans le style « dessin animé »
+/* Manzaville : scène 2.5D (projection isométrique 2:1) dessinée au canvas, dans le style « dessin animé »
    des lutins de Neige d'accueil. Tout est du dessin vectoriel : dégradés, ombres douces, personnages ronds. */
 (function(){
 "use strict";

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Génère les pages des installations du village (garage.html, sport.html, …) et les archives .zip de la médiathèque.
-Usage : python3 village-neige/build_pages.py   (depuis la racine du dépôt)"""
-import os, zipfile, html
+Usage : python3 manzaville/build_pages.py   (depuis la racine du dépôt ; ajouter --zips pour refaire les archives)"""
+import os, sys, zipfile, html
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.dirname(os.path.abspath(__file__))
@@ -99,6 +99,8 @@ def zipdir(pid, p):
     src = os.path.join(ROOT, dossier)
     dst = os.path.join(OUT, "telechargements", dossier + ".zip")
     os.makedirs(os.path.dirname(dst), exist_ok=True)
+    if os.path.exists(dst) and "--zips" not in sys.argv:
+        return os.path.getsize(dst)
     skip = {".git", ".gradle", "build", "node_modules"}
     with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for base, dirs, files in os.walk(src):
@@ -121,12 +123,12 @@ def head(titre, couleur, extra_css=""):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{e(titre)} · le village d'Alexei</title>
+<title>{e(titre)} · Manzaville</title>
 <style>{CSS}{extra_css}</style>
 </head>
 <body style="--c:{couleur}">
 <main>
-<a class="back" href="./">← Retour au village</a>
+<a class="back" href="./">← Retour à Manzaville</a>
 """
 
 TAIL = """<footer>Les lutins sont ceux de <a href="../neige-d-accueil/">Neige d'accueil</a> · <a href="https://github.com/alexeipommier-areru/PublicManzano">le code sur GitHub</a></footer>
