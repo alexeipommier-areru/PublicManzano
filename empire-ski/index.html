@@ -1,0 +1,1266 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ski Empire Idle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=IBM+Plex+Mono:wght@500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Style : affiche de station des années 60, aplats, angles droits, panneaux de piste */
+:root{
+  --paper:#efe6d2; --paper2:#e6dbc2; --card:#f7f1e3; --ink:#1d2430; --muted:#5b5f63; --line:#1d2430;
+  --red:#c8341f; --blue:#1f4f8f; --green:#2e7a3c; --black:#1d2430; --yellow:#e2a72e;
+  --ok:#2e7a3c; --warn:#c8341f; --gold:#e2a72e; --accent:#c8341f;
+  --sky:#8fb8d8; --mount:#f7f1e3; --mount2:#3f6f9e; --shadow:#1d2430;
+  --f-head:"Oswald","Arial Narrow",Impact,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,monospace; --f-body:"IBM Plex Sans",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#151a22; --paper2:#1d2430; --card:#1b212b; --ink:#efe6d2; --muted:#a39d8f; --line:#efe6d2;
+    --red:#e2553d; --blue:#5e8fd0; --green:#55a764; --black:#efe6d2; --yellow:#f0b93f;
+    --ok:#55a764; --warn:#e2553d; --gold:#f0b93f; --accent:#e2553d; --mount:#e9e0cb; --mount2:#2c4c70; --shadow:#000;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#151a22; --paper2:#1d2430; --card:#1b212b; --ink:#efe6d2; --muted:#a39d8f; --line:#efe6d2;
+  --red:#e2553d; --blue:#5e8fd0; --green:#55a764; --black:#efe6d2; --yellow:#f0b93f;
+  --ok:#55a764; --warn:#e2553d; --gold:#f0b93f; --accent:#e2553d; --mount:#e9e0cb; --mount2:#2c4c70; --shadow:#000;
+}
+*{box-sizing:border-box;border-radius:0}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 var(--f-body)}
+button,input,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr) minmax(290px,360px);grid-template-areas:"left map right" "left tabs right";grid-template-rows:auto 1fr;gap:16px;padding:16px;max-width:1600px;margin:0 auto;min-height:100vh;align-items:start}
+.col-left{grid-area:left}.col-right{grid-area:right}.col-map{grid-area:map;min-width:0}.col-mid{grid-area:tabs}
+@media (max-width:1100px){.app{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"map map" "left right" "tabs tabs"}}
+@media (max-width:700px){.app{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "map" "left" "right" "tabs";padding:12px 16px;gap:12px}.app .col-left{display:contents}.app .headcard{grid-area:head}.app .boxcard{grid-area:left}}
+.card.boxcard{border:none;padding:0;background:none;display:flex;flex-direction:column;gap:12px}
+.boxcard>div:empty{display:none}
+.boxcard .box{margin-top:0}
+.boxcard .box{background:var(--card)}
+.boxcard .news{border:2px solid var(--line);background:var(--card);padding:8px 10px}
+.boxcard .box:first-child{margin-top:0}
+.card{background:var(--card);border:2px solid var(--line);padding:14px}
+h1{font:700 30px/1 var(--f-head);text-transform:uppercase;letter-spacing:.5px;margin:0;cursor:pointer;user-select:none}
+h1 .lbl{display:inline-block;background:var(--red);color:#f7f1e3;padding:2px 8px 4px;margin-right:6px}
+h2{font:700 15px/1.2 var(--f-head);margin:0 0 10px;text-transform:uppercase;letter-spacing:1.5px;border-bottom:2px solid var(--line);padding-bottom:6px}
+h3{font:700 14px/1.2 var(--f-head);text-transform:uppercase;letter-spacing:1px;margin:0}
+.company{font-size:13px;color:var(--muted);cursor:pointer;margin-top:6px}
+.company:hover{text-decoration:underline}
+.era{font:500 12px var(--f-mono);text-transform:uppercase;letter-spacing:1px;color:var(--red);margin-top:2px}
+.money{font:700 30px/1.1 var(--f-mono);margin-top:10px;word-break:break-word}
+.cps{font:500 13px var(--f-mono);color:var(--muted)}
+.mapcard{padding:0;position:relative}
+.scene{position:relative;overflow:hidden;aspect-ratio:600/420;background:var(--sky)}
+.scene canvas{display:block;width:100%;height:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.scene canvas:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+.maphint{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:2px solid var(--line);padding:6px 10px;font:500 12px var(--f-mono);color:var(--muted)}
+.scene svg.mnt{position:absolute;left:0;right:0;bottom:0;width:100%;height:62%}
+.stars{position:absolute;inset:0;opacity:0;transition:opacity 2s;background-image:linear-gradient(#fff,#fff),linear-gradient(#fff,#fff),linear-gradient(#fff,#fff),linear-gradient(#fff,#fff),linear-gradient(#fff,#fff),linear-gradient(#fff,#fff);background-size:2px 2px;background-repeat:no-repeat;background-position:20% 30%,70% 18%,40% 12%,85% 42%,10% 55%,55% 38%}
+.planet{position:absolute;right:22px;top:20px;width:46px;height:46px;border-radius:50%;background:var(--yellow);transition:background 1.5s}
+.clicker{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:150px;height:118px;background:var(--card);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .05s,box-shadow .05s}
+.clicker svg{width:82px;height:62px}
+.clicker span{font:700 13px var(--f-head);text-transform:uppercase;letter-spacing:1.5px}
+.clicker:active{transform:translate(calc(-50% + 4px),calc(-50% + 4px));box-shadow:2px 2px 0 var(--shadow)}
+.clicker:focus-visible{outline:3px solid var(--red);outline-offset:4px}
+.clickhint{text-align:center;color:var(--muted);font:500 12px var(--f-mono);margin-top:8px}
+.float{position:absolute;pointer-events:none;font:700 13px var(--f-mono);background:var(--ink);color:var(--paper);padding:0 4px;animation:up .9s steps(6) forwards;white-space:nowrap}
+@keyframes up{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-60px)}}
+.flake{position:absolute;top:-6px;width:4px;height:4px;background:#fff;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(290px)}}
+.effects{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.effect{background:var(--yellow);color:#1d2430;padding:1px 8px;font:700 11px var(--f-mono);text-transform:uppercase;border:2px solid var(--ink)}
+.news{margin-top:12px;font-size:13px;min-height:38px;border-top:2px solid var(--line);padding-top:8px}
+.news b{font:700 12px var(--f-head);text-transform:uppercase;letter-spacing:1px;background:var(--ink);color:var(--paper);padding:0 6px;margin-right:4px}
+.col-left,.col-mid,.col-right{display:flex;flex-direction:column;gap:16px;min-width:0}
+.tabs{display:flex;flex-wrap:wrap;margin-bottom:12px;border-bottom:2px solid var(--line)}
+.tab{border:2px solid var(--line);border-bottom:none;background:transparent;padding:6px 12px;cursor:pointer;font:700 13px var(--f-head);text-transform:uppercase;letter-spacing:1px;margin:0 -2px -0px 0}
+.tab.on{background:var(--ink);color:var(--paper)}
+.tab .dot{display:inline-block;min-width:16px;padding:0 4px;background:var(--red);color:#f7f1e3;font:700 11px var(--f-mono);margin-left:6px;text-align:center}
+.qty{display:flex;margin-bottom:10px;border:2px solid var(--line)}
+.qty button{flex:1;border:none;border-right:2px solid var(--line);background:transparent;padding:5px;cursor:pointer;font:700 13px var(--f-mono)}
+.qty button:last-child{border-right:none}
+.qty button.on{background:var(--ink);color:var(--paper)}
+.bld{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:8px;border:2px solid var(--line);background:var(--card);margin-bottom:-2px;cursor:pointer;user-select:none}
+.bld .ic{display:flex;align-items:center;justify-content:center}
+.sign{width:34px;height:34px;display:flex;align-items:center;justify-content:center;font:700 13px var(--f-mono);color:#f7f1e3;border:2px solid var(--ink)}
+.sign.t0{background:var(--green)}.sign.t1{background:var(--blue)}.sign.t2{background:var(--red)}.sign.t3{background:#1d2430;color:#f7f1e3;border-color:#efe6d2;outline:2px solid var(--ink)}
+.bld .nm{font:700 15px/1.15 var(--f-head);text-transform:uppercase;letter-spacing:.4px}
+.bld .sub{font-size:12px;color:var(--muted)}
+.bld .cnt{font:700 24px var(--f-mono)}
+.bld.no{opacity:.6;cursor:default}
+.bld.locked{opacity:.4;cursor:default}
+.bld:not(.no):not(.locked):hover{background:var(--paper2)}
+.price{font:700 12px var(--f-mono)}
+.price.ok{color:var(--ok)} .price.ko{color:var(--warn)}
+.sell{font-size:11px;border:none;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0}
+.upgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0;border-left:2px solid var(--line);border-top:2px solid var(--line)}
+.up{border:none;border-right:2px solid var(--line);border-bottom:2px solid var(--line);background:var(--card);padding:9px;cursor:pointer;text-align:left}
+.up .t{font:700 14px/1.15 var(--f-head);text-transform:uppercase;letter-spacing:.3px}
+.up .e{font:600 12px var(--f-body);color:var(--blue);margin-top:2px}
+.up .d{font-size:12px;color:var(--muted);font-style:italic;margin-top:3px}
+.up.no{opacity:.55;cursor:default}
+.up:not(.no):not(.bought):hover{background:var(--paper2)}
+.up.bought{opacity:.65;cursor:default;background:var(--paper)}
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));border-left:2px solid var(--line);border-top:2px solid var(--line)}
+.a{border-right:2px solid var(--line);border-bottom:2px solid var(--line);padding:8px;font-size:12px;background:var(--card)}
+.a.got{background:var(--yellow);color:#1d2430}
+.a.got .muted{color:#3d3a33}
+.a .t{font:700 13px/1.15 var(--f-head);text-transform:uppercase}
+.a.lock{opacity:.5}
+.stat{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:5px 0;font-size:13px}
+.stat span:last-child{font:700 13px var(--f-mono);text-align:right}
+.btn{border:2px solid var(--ink);background:var(--card);padding:6px 12px;cursor:pointer;margin:3px 3px 3px 0;font:700 13px var(--f-head);text-transform:uppercase;letter-spacing:.8px;box-shadow:3px 3px 0 var(--shadow)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
+.btn.primary{background:var(--red);color:#f7f1e3}
+.btn.danger{color:var(--red)}
+.btn:disabled{opacity:.45;cursor:default;box-shadow:none;transform:none}
+.muted{color:var(--muted);font-size:13px}
+.big{font:700 24px var(--f-mono)}
+textarea{width:100%;min-height:70px;background:var(--paper);border:2px solid var(--line);font:12px var(--f-mono)}
+.toasts{pointer-events:none;position:fixed;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px;z-index:50;max-width:min(340px,calc(100vw - 32px))}
+.toast{background:var(--card);border:2px solid var(--ink);border-left:10px solid var(--red);padding:8px 12px;box-shadow:4px 4px 0 var(--shadow);animation:tin .2s steps(3);font-size:13px}
+.toast .t{font:700 14px var(--f-head);text-transform:uppercase;letter-spacing:.5px}
+.toast .k{font:700 10px var(--f-mono);text-transform:uppercase;letter-spacing:1px;color:var(--red)}
+@keyframes tin{from{transform:translateX(30px);opacity:0}}
+.modal{position:fixed;inset:0;background:rgba(29,36,48,.55);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}
+.modal .card{max-width:440px;width:100%;box-shadow:8px 8px 0 var(--shadow)}
+.progress{height:10px;background:var(--paper);border:2px solid var(--line)}
+.progress div{height:100%;background:var(--red)}
+.tip{position:fixed;z-index:70;max-width:300px;background:var(--card);border:2px solid var(--ink);padding:8px 10px;font-size:12px;box-shadow:4px 4px 0 var(--shadow);pointer-events:none}
+.gauge{height:14px;background:var(--paper);border:2px solid var(--line);margin:4px 0}
+.gauge div{height:100%}
+.box{margin-top:12px;border:2px solid var(--line);padding:10px;background:var(--paper);font-size:13px}
+.box h3{margin:0 0 4px}
+.evt{border-color:var(--red);border-width:3px;animation:tin .2s steps(3)}
+.evt h3{color:var(--red)}
+.evt .choices{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+input[type=range]{width:100%;accent-color:var(--red)}
+.inter{position:fixed;inset:0;z-index:55;background:var(--paper);overflow:auto;padding:16px}
+.inter .wrap{max-width:900px;margin:0 auto}
+.proj .cost{font-size:12px;font-weight:700}
+.pill{display:inline-block;padding:0 6px;font:700 11px var(--f-mono);background:var(--ink);color:var(--paper)}
+.race canvas{display:block;width:100%;max-width:320px;margin:8px auto;border:2px solid var(--ink);background:#f7f1e3;touch-action:none}
+details summary{cursor:pointer}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="col-left">
+    <div class="card headcard">
+      <h1 id="title"><span class="lbl">Ski</span>Empire Idle</h1>
+      <div class="company" id="company" title="Renommer l'entreprise">Boutique « Chez Alexei »</div>
+      <div class="era" id="era"></div>
+      <div class="money" id="money">0 €</div>
+      <div class="cps" id="cps">0 € / s</div>
+            <div class="effects" id="effects"></div>
+    </div>
+    <div class="card boxcard">
+      <div id="eventbox"></div>
+      <div id="stationbox"></div>
+      <div id="racebox"></div>
+      <div id="snowbox"></div>
+      <div id="marmotbox"></div>
+      <div class="news" id="news"></div>
+    </div>
+  </div>
+  <div class="col-map">
+    <div class="card mapcard">
+      <div class="scene" id="scene"><canvas id="clicker" width="600" height="420" tabindex="0" role="button" aria-label="Plan de la station : clique pour vendre une paire de skis"></canvas></div>
+      <div class="maphint"><span id="clickhint">Clique sur la station pour vendre une paire de skis</span><span id="mapstat"></span></div>
+    </div>
+  </div>
+  <div class="col-mid">
+    <div class="card">
+      <div class="tabs" id="tabs"></div>
+      <div id="panel"></div>
+    </div>
+  </div>
+  <div class="col-right">
+    <div class="card">
+      <h2>Investissements</h2>
+      <div class="qty" id="qty"></div>
+      <div id="buildings"></div>
+    </div>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+<div id="tipbox" class="tip hidden"></div>
+<script>
+const UPTXT = {"buildings": {"moniteur": [{"name": "Schuss-moi si tu peux", "desc": "Il dévale la piste en sifflant, sans avoir jamais vu un seul virage de sa vie."}, {"name": "Pente douce en chanson", "desc": "Il chante du Sardou dans le télésiège. Personne ne lui a rien demandé, personne n'ose descendre."}, {"name": "Stage de tarte-flippe", "desc": "Cours à midi, juste après la première part de tartiflette. Les élèves roulent plus qu'ils ne skient."}, {"name": "Le diplôme à l'envers", "desc": "Il n'est valable que lu à l'envers. Comme personne ne sait lire à l'envers, tout le monde réussit."}, {"name": "Les Bronzés des pistes", "desc": "Il est bronzé en plein janvier. Personne ne sait comment il fait, lui non plus, il s'en fiche."}, {"name": "Statue du moniteur au sommet", "desc": "Au Pic Nord, décorée de fientes de pigeons et de flocons pas très nets. Les touristes la croient guide."}], "farteur": [{"name": "Fromagière de la semelle", "desc": "Il fart les skis au fromage. Les skieurs sentent bon, mais ils collent à la piste."}, {"name": "Fart qui fait la lumière", "desc": "Des paillettes néon et une traînée fluo. On se repère même de nuit, et on se fait repérer aussi."}, {"name": "Fart bettera-vite", "desc": "Les skis glissent mieux, mais il faut les garder au frais pour éviter qu'ils ne saignent."}, {"name": "Fart qui cristallise", "desc": "Une pierre précieuse dissoute dans la cire. Très glissant, très cher, très bling-bling."}, {"name": "Huile de coude, vinaigre de piste", "desc": "Une recette de la vallée. Les skis sont acidulés, et les skieurs aussi."}, {"name": "Fart de la tonte au sommet", "desc": "Une cire obtenue en tondant un mouton qui a suivi toute l'étape du Tour de France."}], "location": [{"name": "Skis qui cartonnent", "desc": "Ils se désintègrent doucement dès la première descente. L'écologie est respectée, la pente un peu moins."}, {"name": "Garantie sous croûte", "desc": "Vous rendez les skis, on garde votre reblochon jusqu'au printemps. Il sent déjà le printemps."}, {"name": "Chausse-trappes à deux pointures", "desc": "Elles ne vous vont pas, mais l'équilibre, c'est à vous de le garder."}, {"name": "Location tous risques", "desc": "Inclut casque, lunettes, cape de super-héros et un avis de recherche. Pour les audacieux."}, {"name": "Location à la pleine lune", "desc": "Les skis sont à vous jusqu'à la prochaine pleine lune. Le loueur, lui, compte les lunes."}, {"name": "Loueur de pingouins endettés", "desc": "On loue des skis aux pingouins qui doivent encore des cadeaux au Père Noël. Le frigo est ouvert en permanence."}], "teleski": [{"name": "Perche qui mord la main", "desc": "Elle vous tire sur la pente avec la politesse d'un chien de traîneau très pressé."}, {"name": "Perche pour deux, arrivée pour un", "desc": "Deux perches pour deux personnes, mais une seule arrive vraiment en haut. Elle a des excuses."}, {"name": "Téléski pédale douce", "desc": "Il faut pédaler pour le faire avancer. Les moniteurs fournissent les mollets."}, {"name": "Téléski-ment chantant", "desc": "Il fredonne un air d'accordéon à chaque perche. Le refrain reste dans la tête jusqu'à l'été."}, {"name": "Tire-fesses de luxe", "desc": "Il rebondit comme une limousine. Les skieurs se sentent importants, et demandent un chauffeur."}, {"name": "Tire-fesses ou face", "desc": "On tire à pile ou face pour savoir qui monte avec la perche. Le perdant porte aussi les skis."}], "ecole": [{"name": "Chute en chasse-neige", "desc": "Les élèves apprennent la chute en chasse-neige avant le virage parallèle. Le parallèle est optionnel."}, {"name": "Diplôme fondant", "desc": "Imprimé sur un flocon. Il fond dès qu'on le présente au secrétariat, qui le garde par gourmandise."}, {"name": "Ski à deux, à deux vitesses", "desc": "Deux élèves, un moniteur, une seule paire de skis. Bonne chance à tous, surtout au moniteur."}, {"name": "L'art de la chute, chute de l'art", "desc": "Notée par un jury de pingouins, qui ne savent pas skier mais adorent les chutes."}, {"name": "Campus en altitude, idées en fonte", "desc": "À quatre mille mètres, on respire mal et on réfléchit peu, mais on mange beaucoup de fondue."}, {"name": "Doctorat en fonte des neiges", "desc": "Un professeur soutient sa thèse sur les flocons. Personne n'a encore réussi à la lire jusqu'au bout."}], "telesiege": [{"name": "Sièges en peluche, tout doux", "desc": "Ils sont si confortables qu'on oublie de descendre à l'arrivée. Un skieur est reparti pour Lyon."}, {"name": "Parasols en double sens", "desc": "Un parasol pour le soleil, un pour la neige, un pour les bisous. Le quatrième est pour le moniteur."}, {"name": "Montée viticole, descente aux vins", "desc": "Le verre est servi à la montée. La descente est donc facultative, mais recommandée."}, {"name": "Karaoké sur la remontée", "desc": "Les passagers chantent pour faire avancer le siège. Le refrain de Balavoine est obligatoire."}, {"name": "Fondue enchaînée", "desc": "Chaque siège a son caquelon, servi au-dessus du vide. C'est très sportif, et très collant."}, {"name": "Au-dessus du lot", "desc": "Il décolle au-dessus des nuages. Le skieur voit enfin le paradis, et le moniteur aussi."}], "resto": [{"name": "Tartiflette en haut de l'échelle", "desc": "Servie sur le toit du massif, avec une vue imprenable et un vent de dix mètres par seconde."}, {"name": "Raclette-toi la gorge", "desc": "Chaque client reçoit une fourchette de plus, pour lutter contre les gourmands du massif voisin."}, {"name": "Menu fondue sans fin", "desc": "Le fromage coule sans arrêt, et le serveur aussi. Il court partout et il est déjà en nage."}, {"name": "Chef étoilé, zéro frite", "desc": "Trois étoiles au guide, zéro frite. Il ne parle que de neige et de sel de Guérande."}, {"name": "Le restaurant qui plane", "desc": "Le chalet flotte au-dessus des pistes. Les clients commandent à voix haute, et le serveur plane."}, {"name": "Restaurant à la marmotte", "desc": "Service suisse, précis à la seconde. Puis les marmottes s'endorment après chaque plat."}], "canon": [{"name": "Canon grippé, neige enrhumée", "desc": "Il crache de la neige comme un vieux monsieur qui éternue en gare de Chamonix."}, {"name": "Canon à pois, sans poids", "desc": "La neige sort en ronds colorés. Les skieurs ressemblent à des bonbons en descente."}, {"name": "Canon râpé au reblochon", "desc": "Il produit du fromage râpé. Les pistes deviennent orange et très sentimentales."}, {"name": "Canon en mi-neur", "desc": "Chaque flocon vient avec une note de piano. Le massif entier se met à chanter du Chopin."}, {"name": "Le canon à la pelle", "desc": "Il pousse la neige jusqu'à la gare, avec un bruit de char d'assaut. Les trains l'évitent."}, {"name": "Canon à larmes de crocodile", "desc": "Il pleure de la neige quand on le regarde trop longtemps. Un peu théâtral, mais très poétique."}], "telecabine": [{"name": "Cabine à poule position", "desc": "Une poule par cabine, qui pond au gré des virages. Le petit-déjeuner est inclus."}, {"name": "Cabine qui fait des bulles", "desc": "Des bulles flottent sous la cabine. Les enfants y voient des montagnes, les parents des factures."}, {"name": "Cabine à jacuzzi, skis en peignoir", "desc": "Le ski se pratique désormais en peignoir, et la pente en pantoufles."}, {"name": "Cabine Cendrillon, pied de nez", "desc": "Le moniteur n'y entre pas, il préfère la chaussure. Il y dort depuis le mois dernier."}, {"name": "Cabine qui tourne en rond", "desc": "Le manège est gratuit, le vertige aussi. Personne ne sait plus dans quel sens il monte."}, {"name": "Aigle-ment vôtre", "desc": "Les aigles ont été dressés à coups de baguette. Ils ont la tête un peu dans les nuages."}], "station": [{"name": "Béton, chalet et chaos", "desc": "Un béton pour la solidité, un chalet en plastique pour la modernité. Les deux se détestent."}, {"name": "Tourisme à tous les étages", "desc": "Chaque étage vend des forfaits différents. Le sous-sol ne vend que des cartes postales."}, {"name": "Hôtel pain d'épices, ça pique", "desc": "L'hôtel est comestible, les clients aussi. D'où le règlement strict sur les morsures."}, {"name": "Tour Eiffel en mélèze, Paris pleure", "desc": "Une réplique en bois de mélèze, plus lourde et plus authentique. Les Parisiens la regardent de travers."}, {"name": "Navette fluo, freins en option", "desc": "Elles klaxonnent en yodel et n'ont pas de freins, mais beaucoup de classe."}, {"name": "Le conseil miaou-nicipal", "desc": "Un chaton de quinze kilos préside le conseil. Il s'est déjà endormi trois fois sur les pistes."}], "domaine": [{"name": "Remontées à la ficelle", "desc": "Des ficelles tendues entre les stations. Les skieurs se tiennent par la main, c'est convivial."}, {"name": "Pont suspendu, sans suspense", "desc": "Il relie deux vallées. Une partie est en travaux depuis des décennies, mais l'ambiance est bonne."}, {"name": "Domaine au feutre, pistes à l'essai", "desc": "Les pistes sont dessinées au feutre sur la carte. La neige s'arrange toute seule."}, {"name": "Tunnel de frites, croustillant", "desc": "Un tunnel qui relie les stations. Les skieurs le traversent en frites, très croustillants."}, {"name": "Autoroute tapis-roulant", "desc": "Quatre-vingts kilomètres de tapis. Les touristes le prennent pour une autoroute, et y restent coincés."}, {"name": "Domaine chaussette, pied de nez", "desc": "Tout le domaine est tricoté par une grand-mère qui n'a jamais chaussé de skis."}], "massif": [{"name": "Massif en peluche, ça ronronne", "desc": "On le caresse en descente, il ronronne. Personne n'a vérifié s'il est vivant."}, {"name": "Sommet en macaron, bon-bon", "desc": "Les skieurs adorent, les pigeons aussi, la douane beaucoup moins."}, {"name": "Massif pliable, bien plié", "desc": "On le plie pour le ranger dans la valise. Il revient tout seul en place quand on l'oublie."}, {"name": "Massif à tartiner, pente sucrée", "desc": "Les pentes sont douces et sucrées. Le moniteur doit racler les bords de temps en temps."}, {"name": "Syndicat des rochers, en grève", "desc": "Le massif est représenté par un syndicat de rochers, qui organise des grèves de glace."}, {"name": "Massif en pilote automatique", "desc": "Il descend les pistes à la place des touristes, et se plaint de la neige qu'il doit porter."}], "pays": [{"name": "Drapeau en flocons, sans vent", "desc": "Il disparaît au moindre coup de vent. C'est un symbole, mais un symbole fragile."}, {"name": "Hymne yodel-ment long", "desc": "Il dure douze heures et se chante en yodel. Il faut s'arrêter régulièrement pour respirer."}, {"name": "Douane-tartine", "desc": "Les douaniers trempent leurs tartines avant de tamponner les passeports. C'est la tradition."}, {"name": "Monnaie en forfaits de ski", "desc": "La monnaie nationale est le forfait journée. Les prix changent selon l'humeur du ministre des pistes."}, {"name": "Parlement en chaussettes", "desc": "Les débats se tiennent en chaussettes, et les décisions sont prises juste après l'après-ski."}, {"name": "Pays-piste, sans sortie", "desc": "Le pays entier est une piste. Les habitants ne marchent plus, ils glissent jusqu'au travail."}], "planete": [{"name": "Pôle Nord, pôle payant", "desc": "La banquise coûte un bras et deux pingouins. Le Père Noël a demandé une remise."}, {"name": "Océans en slalom, vague à l'âme", "desc": "Les bateaux sont tous équipés de piquets, et les marins de vagues à l'âme."}, {"name": "Continents en redevance", "desc": "Chaque continent paie une redevance annuelle à la compagnie des remontées. Le voisin paie aussi."}, {"name": "Gravité en pente douce, ça tombe", "desc": "Réglée à trente degrés. Les tombés sont désormais très élégants."}, {"name": "Flocons salariés en grève", "desc": "Ils réclament des congés payés en juillet et une prime pour les jours de neige."}, {"name": "Terre-rible, marmotte au pouvoir", "desc": "La planète entière est dirigée par une marmotte. Le président porte des lunettes de soleil et ne voit rien."}], "lune": [{"name": "Cratère-ment bonne poudreuse", "desc": "Les astronautes glissent en apesanteur. C'est un bonheur, même si personne ne sait où il va."}, {"name": "Descente au fond du trou", "desc": "La piste fait quatre-vingts kilomètres de profondeur. On y arrive en fusée et on repart à la rame."}, {"name": "Galette des rois, fève du moniteur", "desc": "Les skieurs se disputent la fève, qui est en fait le moniteur. Il n'a pas de couronne, juste un sifflet."}, {"name": "Téléski en orbite, ça décolle", "desc": "Un satellite fait office de téléski. Il tire les skieurs par leur antenne GPS, et leur donne le cap."}, {"name": "Chalet en poussière, vent de lune", "desc": "Les habitués se plaignent des courants d'air. Sans gravité, la moindre porte devient un ouragan."}, {"name": "Chèvres lunaires, primes de risque", "desc": "Elles broutent les crevasses et réclament une prime de risque, payée en bisous."}], "mars": [{"name": "Canon rouge, neige de mars", "desc": "Les canons crachent une poudreuse orangée. Les skieurs ont l'air de sortir d'un film de science-fiction."}, {"name": "Neige rouillée, fer de lance", "desc": "La poudreuse se transforme en ferraille dès la troisième descente. Les skieurs aussi."}, {"name": "Dôme martien, ski sous cloche", "desc": "Il protège les pistes des tempêtes de sable. On y skie en cape anti-poussière, comme un vampire en vacances."}, {"name": "Télé-navette, cap sur le haut", "desc": "Une navette fait office de télécabine. Les passagers reçoivent un casque pour respirer, et un café."}, {"name": "Cratères rouges, pistes rouge-gorge", "desc": "Les pistes suivent les cratères. Les moniteurs portent des lunettes à double verre, pour voir double."}, {"name": "Chef du personnel en scaphandre", "desc": "Il pilote un chasse-neige rouge et distribue les forfaits à coups de pattes, sous sa visière."}], "saturne": [{"name": "Le Seigneur des Anneaux de Saturne", "desc": "Un anneau à porter, un anneau à skier. Le troisième est en option, pour le hors-piste."}, {"name": "Anneau en trottinette, ça roule", "desc": "Les anneaux sont parfaits pour la trottinette. Les skieurs se font doubler par les glaçons."}, {"name": "Glaçons en cubes, pas de rocher", "desc": "Chaque anneau est un glaçon de la taille d'un massif. Parfait pour les cocktails spatiaux."}, {"name": "Descente en boucle", "desc": "La piste fait un tour complet de la planète. On rentre par la même pente, un an plus tard."}, {"name": "Tapis en anneau, sans fin", "desc": "Le tapis tourne autour de Saturne. Les touristes perdent le cap à la deuxième boucle."}, {"name": "Saturne en boule à neige", "desc": "On la secoue, les anneaux tombent, les skieurs crient. Le souvenir touristique est en stock."}], "galaxie": [{"name": "Téléski en spirale, sans pépin", "desc": "Le cap est donné par une étoile de mer, qui n'a pas de boussole mais beaucoup d'avis."}, {"name": "Trou de ver, en vers et contre tout", "desc": "Un trou de ver sert de sortie de secours. Les passagers arrivent en retard, mais sans rides."}, {"name": "Étoiles en panneaux, ça brille", "desc": "Les étoiles servent de balises de piste. Les skieurs rentrent en suivant leur éclat, pas leur carte."}, {"name": "Voie lactée, forfait laiteux", "desc": "Une galaxie entière à mille euros la journée. Les touristes ne reviennent jamais de l'ascenseur."}, {"name": "Astéroïdes en bosses, ça bosse", "desc": "Les astéroïdes forment des bosses sur les pistes. Les skieurs les évitent à la chaîne."}, {"name": "Tricoteur de comètes, aux commandes", "desc": "Il relie les galaxies en tricotant des ficelles de comète. Personne n'ose lui demander pourquoi."}], "trounoir": [{"name": "Poudreuse bye-bye", "desc": "Les skieurs y plongent, la poudreuse les avale. Ils ressortent avec du thé chaud, on ne sait comment."}, {"name": "Aspirateur à skieurs, sans sac", "desc": "L'horizon des événements est une pente de poudreuse. Les skieurs reviennent en version compacte."}, {"name": "Piste de la dernière chance", "desc": "Une fois qu'on y entre, on ne peut plus remonter. Les moniteurs s'y rendent par pure charité."}, {"name": "Trou noir à la fondue, sans fond", "desc": "Il fait fondre tout ce qui passe. Les skieurs ressortent en raclette, c'est meilleur."}, {"name": "Discothèque du trou, sans sortie", "desc": "Le trou noir sert de discothèque. Les lumières ne sortent jamais, c'est très pratique."}, {"name": "Garde-chaussettes du trou", "desc": "Il range les chaussettes perdues du massif dans un autre univers, et les trie par couleur."}], "multivers": [{"name": "Station multi-univers, multi-tarif", "desc": "Il existe une version dans chaque univers. Certaines sont plus moches, toutes sont chères."}, {"name": "Forfait universel, rupture de stock", "desc": "Valable dans tous les univers, sauf le nôtre, où il est en rupture de stock."}, {"name": "Piste dimensionnée, pente dérapante", "desc": "Chaque piste a une version différente. Les skieurs se perdent dans les versions de leur propre vie."}, {"name": "Concurrence, à l'univers voisin", "desc": "Une autre station, dans un autre univers, vend des skis plus chers. On ne peut rien y faire, sauf rire."}, {"name": "Moniteur en double, double bronzé", "desc": "Il existe dix mille versions du moniteur. Toutes sont bronzées et toutes veulent votre argent."}, {"name": "Conseil universel, tiré au sort", "desc": "Les dirigeants de tous les univers se réunissent. La décision finale se prend à pile ou face."}]}, "click": [{"name": "Vendeur qui voit double", "desc": "Il ne voit pas la différence entre un ski et une baguette, mais il vend quand même."}, {"name": "Pancarte « Skis à vendre »", "desc": "Écrite à la main, sa calligraphie fait fuir les clients honnêtes. Les autres lisent « Skier à vendre »."}, {"name": "Cri de vendeur, vent de face", "desc": "Un cri qui porte jusqu'au sommet. Les clients redescendent avec un caddie plein de skis."}, {"name": "Pub-licité en slalom", "desc": "Elles se faufilent entre les clients sur des échasses. Elles ne tombent jamais, sauf en vente."}, {"name": "Vente au fromage, clients collés", "desc": "La table est couverte de reblochon. Les clients collent et achètent par réflexe."}, {"name": "Skis en promo, ça brille", "desc": "Les paires sont couvertes de néon. On les voit depuis le parking de Lyon, et les Lyonnais aussi."}, {"name": "Vendeur bronzé, vend du soleil", "desc": "Il est bronzé même en hiver. Sa crème solaire se vend mieux que les skis."}, {"name": "Carte de fidélité, point par point", "desc": "Chaque achat donne un point. La carte couvre déjà un mètre de piste, en laine."}, {"name": "Télé de démo, démo-ralisante", "desc": "Elle diffuse en boucle une descente filmée avec un casque de moto. Les clients repartent en freinant."}, {"name": "Gilet-papillon, à paillettes", "desc": "Il attire les clients comme une lampe attire les papillons. Le papillon, c'est vous."}, {"name": "Dégustation de skis, sans sel", "desc": "On goûte les skis avant de les acheter. Les clients les mangent quand même, ce qui n'est pas très bon."}, {"name": "Caissier en pantoufles", "desc": "Il rend la monnaie en flocons, qui fondent dans la main. La caisse, elle, ne fond pas."}], "global": [{"name": "Chaussettes chauffantes", "desc": "Elles chauffent si fort qu'elles font fondre la neige sous les skieurs. Ça glisse mieux, c'est chaud."}, {"name": "Yodel intensif, la voix porte", "desc": "Tout le monde chante en yodel en même temps. La production s'en trouve très motivée."}, {"name": "Pompon géant, voile de bonnet", "desc": "Le pompon sert de voile. Les skieurs partent plus vite, et plus haut, sans savoir où ils vont."}, {"name": "Vin chaud, pente à boire", "desc": "Le vin chaud est servi à volonté. La descente devient plus glissante, et le moniteur se met à chanter."}, {"name": "Combinaisons fluo-rescentes", "desc": "Ça motive les troupes, ça aveugle les marmottes. Les combinaisons ont la mode d'avant-hier."}, {"name": "Goldman en boucle", "desc": "Un DJ diffuse Jean-Jacques Goldman en boucle. Les skieurs dévalent les pentes en chantant, sans s'arrêter."}, {"name": "Tapis rouge, remontées de luxe", "desc": "Chaque remontée est accueillie par un tapis rouge et une fanfare. Même le tire-fesses se sent chic."}, {"name": "Renne au nez rouge, renne-forcement", "desc": "Sa gloire attire les investisseurs, qui s'accrochent à ses bois. Il ne sait pas dire non."}, {"name": "Ballet des chasse-neige", "desc": "Ils dansent une chorégraphie synchronisée. Tout glisse mieux quand on danse, même la neige."}, {"name": "Remontées en cuivre, tout conduit", "desc": "Les câbles sont en cuivre. Il paraît que ça conduit la richesse jusqu'au sommet."}, {"name": "Brouillard myrtille, on y voit bleu", "desc": "Un brouillard parfumé flotte dans la vallée. Les skieurs se sentent portés par l'air, et un peu collants."}, {"name": "Réserve de reblochon, grand cru", "desc": "La réserve est gigantesque. On mange en descente, ça donne des ailes, surtout au fromage."}, {"name": "Hélico-journal, nouvelles en chute", "desc": "Il survole les pistes en distribuant le journal. La presse est enthousiaste, surtout pour elle-même."}, {"name": "Thor, dieu de la glisse", "desc": "Il passe bénir les pistes chaque semaine. Il exige une tartiflette et qu'on ne touche pas à son marteau."}, {"name": "Feux d'artifice, fête d'hiver", "desc": "Chaque chalet tire des fusées à la moindre bonne nouvelle. Plus besoin de lampadaires."}, {"name": "Renfort d'univers, sans gravité", "desc": "Des univers entiers viennent prêter leurs skieurs. Tout le monde est content, sauf la gravité."}], "neige": [{"name": "Canon en mode turbo", "desc": "Un coup de pied bien placé et il crache deux fois plus de neige. Le mode d'emploi dit « ne pas secouer »."}, {"name": "Crème solaire pour neige", "desc": "La neige a enfin son indice de protection. Elle fond moins vite, et rougit un peu moins."}, {"name": "Camions à rallonge", "desc": "Chaque camion a une benne en plus, montée sur un coin de table à la station-service."}, {"name": "Canon à neige atomique", "desc": "Il n'a pas de bouton arrêt, juste un bouton « oups ». Le moniteur l'a laissé en vacances."}, {"name": "Neige au carré", "desc": "On la range au congélateur de la station, à côté des pizzas oubliées. Elle est carrée, c'est le principe."}, {"name": "Poudreuse à la louche", "desc": "Elle est si épaisse qu'on la sert à la louche, et les skieurs la mangent à la cuillère."}], "prestige": [{"name": "Pelle à flocons en or", "desc": "Une pelle en or pour déblayer les flocons trop lourds. Elle brille même sous les nuages."}, {"name": "Sieste sur les pistes", "desc": "Pendant que vous dormez, les pistes continuent de rapporter. Les skis, eux, ronflent."}, {"name": "Double clic, double poudre", "desc": "Chaque clic compte double. Les doigts fatiguent, pas les clients."}, {"name": "Réserve de neige à rallonge", "desc": "Les camions déversent deux fois plus vite. La station n'a plus peur de l'avalanche de commandes."}, {"name": "Rentrée avec le personnel", "desc": "Chaque saison commence avec dix moniteurs et cinq ateliers, déjà bronzés et déjà en retard."}, {"name": "Crédit à la station, sans caution", "desc": "Les investissements sont moins chers, et le banquier ne vous regarde plus de travers."}, {"name": "Glisse de luxe, sans frein", "desc": "La production monte, les freins sont en option. Vos skieurs ne freinent plus, ils planent."}, {"name": "Station qui ne dort jamais", "desc": "Les remontées tournent même pendant votre sommeil. Vos rêves, eux, sont facturés au tarif réduit."}, {"name": "Flocon d'or, valeur refuge", "desc": "Chaque flocon d'or rapporte davantage. Le marché de la neige est en pleine forme."}, {"name": "Soldes de janvier, neige en promo", "desc": "Les améliorations sont moins chères, comme les skis en fin de saison. Les prix dégringolent."}, {"name": "Le forfait qui fait tout", "desc": "Un seul forfait pour toutes les remontées, tous les jours, tous les étages. Même le ski de fond est inclus."}, {"name": "Brainstorm en télésiège", "desc": "Les idées arrivent deux fois plus vite, surtout en montée. C'est là qu'on en a besoin."}, {"name": "Glisse-toi dans l'or", "desc": "La station tourne deux fois plus fort. Les touristes ne savent plus s'ils skient ou s'ils ont gagné au loto."}, {"name": "Le roi de la poudreuse", "desc": "La production triple. Les flocons votent des lois, et l'intersaison n'existe plus."}]};
+const TXT = {"achievements": {"earned": [{"name": "Forfait accompli", "desc": "Mille euros encaissés. Ton portefeuille, lui, a fait une chute de trois mètres."}, {"name": "Millionnaire du télésiège", "desc": "Un million ! Tu peux enfin lire la carte des vins sans pleurer."}, {"name": "Milliardaire des pistes", "desc": "Un milliard ! Le chasse-neige te salue comme un roi, et réclame un pourboire."}, {"name": "Billionnaire en combinaison fluo", "desc": "Mille milliards ! On te voit depuis la Lune, et les marmottes ont peur de toi."}, {"name": "Billiardaire du génépi", "desc": "Mille billions ! Ta cave à génépi a désormais son propre refuge et son téléski."}, {"name": "Trillionnaire du domaine skiable", "desc": "Un trillion ! Les moniteurs ESF te font la révérence, en espérant un pourboire."}, {"name": "Sextillionnaire des remontées", "desc": "Un sextillion ! Tu possèdes toutes les files d’attente. Elles avancent toujours aussi peu."}, {"name": "Septillionnaire de la neige", "desc": "Tu possèdes la neige, la glace et le vent froid. Le ciel te doit une facture."}, {"name": "Octillionnaire du forfait XXL", "desc": "Ton forfait saison couvre désormais toute une galaxie. Prélèvement automatique, bien sûr."}, {"name": "Nonillionnaire des tartiflettes", "desc": "Tu nourris une planète au reblochon. Les vaches t’envoient des cartes de remerciement."}, {"name": "Décillionnaire du multivers", "desc": "Tu as acheté les pistes de tous les univers. Oui, même celui où tu fais du surf."}, {"name": "Roi absolu de la glisse infinie", "desc": "Plus rien n’existe hors de ta station. Même le soleil a pris un forfait."}], "clicks": [{"name": "Doigt qui chauffe", "desc": "100 clics. Tu n’as pas encore besoin de gants en mousse."}, {"name": "Pouce de moniteur", "desc": "1 000 clics. Ton index ressemble à une perche de téléski, en plus raide."}, {"name": "Tendinite de la carte bleue", "desc": "5 000 clics. Ton kiné te conseille les pistes vertes, ta carte bleue aussi."}, {"name": "Clic de compétition", "desc": "20 000 clics. Tu cliques plus vite que le télésiège ne monte, et ça se voit."}, {"name": "Doigt de champion olympique", "desc": "100 000 clics. La FFS t’offre une médaille en chocolat, qui fondra avant la finale."}], "cps": [{"name": "Luge en plastique rentable", "desc": "10 €/s. Ta luge en plastique rapporte enfin plus qu’un bobo au genou."}, {"name": "Peaux de phoque premium", "desc": "1 000 €/s. Tu montes à pied pour économiser le forfait. Ça te coûte quand même cher."}, {"name": "Chasse-neige privé", "desc": "100 000 €/s. Tu déneiges la moitié du massif. L’autre moitié s’en plaint."}, {"name": "Télésiège avec champagne", "desc": "10 millions €/s. Un salon, une carte des vins, et un sommelier qui ne skie pas."}, {"name": "Station avec code postal", "desc": "1 milliard €/s. Ta station a son code postal, son maire, et déjà une pile de réclamations."}, {"name": "Massif en franchise", "desc": "1 billion €/s. Les Alpes cherchent qui les gère. Indice : c’est toi, à franchise élevée."}, {"name": "Forfait planétaire", "desc": "1 billiard €/s. Le forfait journée vaut le PIB d’un petit pays. Il neige en option."}, {"name": "Empire de la glisse", "desc": "1 trillion €/s. Même la marmotte a déclaré ses revenus au fisc, en tremblant."}], "prestige": [{"name": "Première Nouvelle saison", "desc": "Tu repars de zéro, mais avec le sourire et deux paires de skis en plus."}, {"name": "Trois saisons, toujours fauché", "desc": "Troisième Nouvelle saison. Le banquier t’a vu arriver et a fermé la piste."}, {"name": "Dix saisons de tartiflette", "desc": "Dix Nouvelles saisons. Tu connais le menu de chaque refuge, reblochon compris."}, {"name": "Vingt-cinq saisons, vraie légende", "desc": "Vingt-cinq Nouvelles saisons. Le domaine a baptisé une télécabine à ton nom."}], "projets": [{"name": "Premier projet livré", "desc": "Un projet terminé ! Le chef de chantier a déjà sorti la tartiflette."}, {"name": "Dix projets, pelle au poing", "desc": "Dix projets finis. Tes pelles réclament une prime de fin de saison."}, {"name": "Vingt-cinq projets, sans pause", "desc": "Vingt-cinq projets terminés. Le conseil municipal veut te faire maire."}, {"name": "Tous les projets bouclés", "desc": "Tous les projets sont terminés. Il ne reste plus qu’à en inventer d’autres."}], "owned": [{"name": "Premier achat : {b}", "desc": "Tu en possèdes déjà ! Plus qu’à trouver une place de parking."}, {"name": "Cinquantaine de {b}", "desc": "Cinquante exemplaires. Ton garage ressemble à un hangar, ta voiture dort dehors."}, {"name": "Armée de {b}", "desc": "Cent cinquante exemplaires. Le voisinage a déposé une plainte pour bruit et pour ennui."}], "secret": [{"id": "click_logo", "name": "Le logo a un bouton ?", "desc": "Quinze clics sur le titre. Le logo a demandé un arrêt maladie. Diagnostic : pouce surmené."}, {"id": "rename", "name": "Nom de baptême", "desc": "Tu as renommé ton entreprise. Le registre du commerce rougit, la concurrence rit."}, {"id": "night", "name": "Ski de nuit", "desc": "Tu joues entre minuit et cinq heures. Les pistes ferment, mais pas ta lampe frontale."}, {"id": "fast_click", "name": "Doigt de sprinter", "desc": "Quinze clics en une seconde. Ton pouce réclame une licence de sportif de haut niveau."}, {"id": "idle", "name": "Sieste sur la piste", "desc": "Dix minutes sans rien faire. Une marmotte a pris ta place à la caisse, et s’y plaît."}, {"id": "broke", "name": "Plus un sou à la station", "desc": "Tu as touché 1 000 € puis tout claqué. Le tire-fesses t’a lâché au milieu de la pente."}, {"id": "sell", "name": "Vente au déballage", "desc": "Tu as revendu un bâtiment. Le brocanteur de la vallée te doit une raclette."}, {"id": "offline", "name": "Retour de vacances", "desc": "Absent plus d’une heure. Le chasse-neige a bossé sans toi, sans même une pause fondue."}]}, "news": {"boutique": ["Un vendeur vend des bonnets à 90 € : « C’est du mérinos premium », affirme-t-il sans rougir", "Nouvelle boutique au centre-ville : le fartage est offert à qui achète un vin chaud", "Le fabricant de gants chauffants annonce qu’ils ne chauffent qu’en cas de soleil, donc jamais", "Une cliente rapporte des skis loués en 1994 : « Bon état, juste un peu de rouille »", "Lancement de la gamme « Schuss-moi si tu peux » : des skis qui font plus peur que les prix", "Un client essaie vingt paires de chaussures et repart en tennis, sans un mot ni un regard", "Combinaisons fluo en vitrine : on vous repère depuis le sommet, même sous la tempête", "Rupture de bonnets à pompon : les sapins ont tout raflé pour leur réveillon"], "station": ["Quarante minutes d’attente au télésiège pour deux minutes de descente : la station est fière", "Le maire inaugure un parking payant à 25 € la journée : « La neige est gratuite, pas la place »", "Une tartiflette de 300 kg servie au pied des pistes : le reblochon réclame un statut de vedette", "Les moniteurs de l’ESF révèlent leur bronzage : « Il vient de la lampe, ne posez pas de questions »", "Un skieur prend le télésiège à contresens et atterrit au sommet : il a l’esprit de descente", "Forfait accompli : la piste verte ferme après qu’un débutant a dépassé la vitesse de la luge", "Le forfait journée passe la barre des 70 € : les marmottes envisagent une grève, pour le principe", "Tire-fesses ou face : la remontée tombe en panne, et la pièce reste coincée sur la tranche"], "domaine": ["Le domaine agrandit ses pistes : une nouvelle piste bleue traverse désormais le salon des voisins", "Un sapin élu meilleur moniteur de l’année : il tient droit, ne bouge jamais et ne prend pas de pause", "Le domaine installe des canons à neige en forme de licorne pour attirer les touristes, en vain", "Un Parisien en doudoune demande le wifi au sommet : il pensait la montagne raccordée à la fibre", "Le domaine lance son appli « Sky-pass » : elle vous géolocalise jusqu’au fond de votre cave à génépi", "Le téléski tombe en panne : les skieurs font la queue sous la neige et suivent un cours de patience", "Le domaine recrute des pisteurs : candidature acceptée si vous ressemblez à un bonhomme de neige", "La luge en plastique prend la tête du classement des sports extrêmes du domaine, devant le ski"], "massif": ["Le massif est classé « réserve naturelle des chamois à lunettes de soleil »", "Une avalanche de bulletins de forfait saison arrive dans la boîte aux lettres des randonneurs", "Le massif envisage de se déplacer de cent mètres pour éviter les files d’attente, à pied bien sûr", "Les sommets se mettent en grève : ils réclament plus de neige, moins de bouchons et du vin chaud", "Un géologue découvre que le massif est une énorme raclette qui fond au soleil, et ça se sent", "Il neige des cordes sur le massif : les randonneurs descendent en tyrolienne, gratuitement", "Troisième label « plus haute montagne de la vallée » pour le massif : la vallée proteste", "Un glacier rend des skis perdus en 1982 : le propriétaire est toujours en file d’attente"], "pays": ["Vacances au ski obligatoires pour les députés : le Parlement vote, pour le bien du pays", "La France gagne le championnat du monde de raclette, les Suisses demandent un recomptage", "Un ministre présente son plan neige : la neige sera importée, mais uniquement en fromage", "La douane saisit cent kilos de génépi cachés dans une peluche en forme de bonhomme de neige", "Un pays voisin conteste la frontière : le col du Galibier ne serait, selon lui, qu’une grosse côte", "Forfait national à 1 € : les remontées réclament un procès pour atteinte à la pente", "Un député en combinaison fluo est aperçu au conseil des ministres, « pour la sécurité », dit-il", "Le vin chaud classé matière première stratégique : l’armée achète des chaudrons"], "planete": ["Pour la première fois, la Terre atteint le sommet de l’Everest sans passer par la file d’attente", "Les océans gèlent suite à un bug de la station : les dauphins font du hors-piste sans demander", "Le réchauffement annulé faute de neige : les pingouins ouvrent une boutique de ski, en smoking", "La planète découvre son premier télésiège et réclame un abonnement à l’année, sans engagement", "Les continents se déplacent vers les stations les plus proches pour trouver du bon fromage", "Un astéroïde évite la Terre de justesse : il voulait juste skier la face nord, en pleine poudreuse", "La Terre annonce ses nouveaux horaires : ouverte le week-end, fermée au printemps, sans préavis", "L’ozone réclame un forfait de groupe pour sa sortie annuelle : il tient à protéger ses couches"], "lune": ["La Lune se lance dans le ski de fond : le relais de crevasses est un succès, la Terre applaudit", "Un astronaute ramène un bonnet à pompon perdu en 1969 : il appartenait à une marmotte de l’espace", "La Lune lance un forfait skieur : pas de neige, vue sur la Terre, marmottes de l’espace incluses", "Des marcheurs lunaires râlent : pas de remontées dans la mer de la Tranquillité, trop calme", "Chasse-neige coincé au fond d’un cratère lunaire : des marmottes de l’espace ont fermé la sortie", "Cratères alignés en piste noire : trop raides pour les astronautes, les marmottes se marrent", "Un chocolat chaud vendu 9 € au cratère Tycho, mousse de poussière lunaire incluse", "Panne de fart sur le module lunaire : les contrôleurs fouillent la Lune, sans succès"], "mars": ["Mars découvre la neige rouge : les skieurs martiens se plaignent du sable dans les chaussures", "Un rover arrive en retard à la remontée, bloqué par une tempête de poussière", "Les Martiens ouvrent une station avec vue sur le mont Olympus, plus haut que tous vos forfaits", "« Mars attaque la poudreuse » : un astronaute tente la piste rouge et revient en poussière", "Une colonie martienne ouvre sa boutique : bonnets rouges, gants en acier, marmottes en vitrine", "La NASA annonce de la glace sous le sol : ESF crie victoire, les marmottes grimacent", "Mars propose un forfait à vie, à condition de ne jamais revenir sur Terre", "Les Martiens trouvent la raclette trop fade et exigent de la tartiflette au méthane"], "saturne": ["« Le Seigneur des Anneaux de Saturne » : trilogie tournée en luge, sur anneaux de glace", "Saturne a des anneaux de glace : les skieurs demandent où sont les remontées, et le parking", "Un pilote de navette descend les anneaux de Saturne en luge : record du monde, ça glisse", "Saturne propose une piste bleue de 40 000 kilomètres, vue sur ses lunes, et l’addition", "Les glaçons des anneaux sont vendus comme glaçons de génépi premium, 40 € le cube", "Un astronaute réchauffe une tartiflette congelée depuis 1992 : « Ça sent le bon temps »", "Les géantes gazeuses réclament un tarif famille nombreuse : elles ont déjà des lunes à charge", "Luge rotative : championnat du monde sur Saturne, les anneaux tournent, les marmottes aussi"], "galaxie": ["La Voie lactée lance un forfait galactique : 500 milliards d’étoiles, marmottes en option", "Un trou de ver transforme la galaxie en piste noire : les étoiles filantes sont ravies", "La galaxie d’Andromède réclame sa part des pistes, au nom du bon voisinage cosmique", "Chasse-neige cosmiques : les comètes sont poussées hors piste, les marmottes protestent", "Les étoiles filantes interdites au-dessus des pistes : trop de vitesse, aucun frein", "Première station de la galaxie : télésiège en comète, chalet en système solaire", "Une supernova déclare faillite : les étoiles voisines font la queue pour une part du gâteau", "Concours de bonhomme de neige au centre galactique : astres et marmottes sont invités"], "multivers": ["Dans un univers parallèle, vous êtes champion olympique de descente en pantoufles", "Une station par réalité : les files sont infinies, et les marmottes de l’espace aussi", "Un autre univers vend le même forfait à deux euros : des marmottes de l’espace l’ont piraté", "Des pingouins venus d’un univers miroir réclament leur part de la piste dans le nôtre", "Dans l’univers 42, la tartiflette a remplacé les étoiles, personne n’a rien remarqué", "Un moniteur du multivers arrive en retard : il a skié dans trois dimensions à la fois", "Le multivers découvre une version de vous qui n’a jamais acheté de forfait. Elle est très heureuse", "Une autre réalité lance la combinaison fluo universelle, visible de tous les univers"], "generic": ["Un skieur est vu en train de fuir la caisse : il avait un forfait, mais pas de quoi le payer", "Les bonhommes de neige réclament un syndicat : première réunion au chalet, sous la pluie", "Un skieur a tellement tourné en rond qu’il est reconnu comme meilleur danseur de la vallée", "Le génépi n’a jamais été aussi demandé : les pharmacies sont en rupture, « pour les rhumes »", "Une combinaison fluo retrouvée dans la neige. Elle cherche son propriétaire, on la voit de loin", "Un chasse-neige est en grève depuis trois heures : il demande une pause pour sa tartiflette", "Moniteurs bronzés vendus en pack avec la crème solaire à 40 €, tout compris", "Le forfait saison augmente encore : il faudra vendre un rein et le reblochon jusqu’en mars", "Une raclette géante bat le record du monde en fondant sous le soleil de février", "L’office du tourisme annonce une saison exceptionnelle : il a neigé en juillet, dans le parking", "Un télésiège s’arrête avec neuf skieurs dedans : ils en profitent pour faire l’apéro", "Le vin chaud est élu boisson officielle de la saison, par consensus des chalets", "Un débutant prend la piste noire par erreur et redescend en chantant la Marseillaise", "La neige artificielle est si réussie que les vrais flocons demandent à être naturalisés", "Chalet vendu aux enchères pour 1 € : le gagnant ne sait pas skier, il s’est laissé emporter"]}};
+const CTXT = {"projects": {"autoclic1": {"name": "Le damage automatique", "desc": "Un clic automatique par seconde : la piste se tasse toute seule pendant que tu sirotes ton vin chaud."}, "idcap1": {"name": "Le carnet d'idées", "desc": "Plus de place pour stocker les Idées, car tes moniteurs ont décidé de penser hors des pistes balisées."}, "pub1": {"name": "Les affiches du télésiège", "desc": "Première campagne de pub : des affiches sur chaque siège, à hauteur de nez de touriste gelé."}, "meteo": {"name": "Le bulletin qui voit loin", "desc": "On voit la prochaine météo à l'avance, ce qui évite de promettre du soleil aux skieurs sous la pluie."}, "camions": {"name": "Le camion qui sent la neige", "desc": "Commandes de camions de neige deux fois moins chères : la neige arrive en convoi, avec une ristourne."}, "autoclic2": {"name": "Le damage en escadrille", "desc": "Cinq clics automatiques par seconde : une armée de dameuses qui ne connaît ni la fatigue ni la pause café."}, "dameuses": {"name": "Les dameuses anti-âge", "desc": "La neige fond moins vite : les dameuses la lissent comme une crème de luxe pour poudreuse."}, "idcap2": {"name": "Le grenier à idées", "desc": "Encore plus de place pour les Idées, rangées entre les skis de 1987 et les projets abandonnés en 2003."}, "autoneige": {"name": "Le canon qui ne dort jamais", "desc": "Commande automatique de neige quand l'enneigement passe sous 25 %. Le canon ronchonne, mais il obéit."}, "pub2": {"name": "Le spot du chalet", "desc": "Deuxième campagne de pub : un spot tourné au coin du feu, où un moniteur chante faux et sourit vrai."}, "evenements": {"name": "Le calendrier des fêtes", "desc": "Les événements arrivent plus souvent : concours de luge, raclette et imprévus, plus aucun répit pour personne."}, "bourse": {"name": "Le marché des stations", "desc": "Ouvre la Bourse des stations : place ton argent et regarde-le faire des slaloms sur le graphique."}, "bourse2": {"name": "Les actions qui glissent bien", "desc": "Meilleurs rendements en Bourse : tes actions dévalent enfin la pente au lieu de finir sur les fesses."}, "lobbying": {"name": "Le lobby des remontées", "desc": "Lobbying auprès des ministres : grosse hausse de production, et une photo officielle sur la piste rouge."}, "idcap3": {"name": "Le coffre à idées", "desc": "Stockage d'Idées géant : une chambre forte pour les idées qu'on n'ose pas avouer au conseil d'administration."}, "glaciers": {"name": "Les glaciers en promo", "desc": "On rachète des glaciers : la neige ne fond presque plus, et le prix au mètre cube fait froid dans le dos."}, "pub3": {"name": "Le spot mondial", "desc": "Campagne de pub mondiale : tous les continents chaussent les skis, même ceux qui n'ont jamais vu de neige."}, "cometes": {"name": "Le lasso à comètes", "desc": "On capture des comètes : l'enneigement ne descend plus sous 60 %, et leur queue fait une belle traînée poudreuse."}, "defense1": {"name": "Le filet anti-marmottes", "desc": "Défenses anti-marmottes de l'espace plus efficaces : les filets sont tendus, les marmottes restent en orbite."}, "defense2": {"name": "Le blindage au comté", "desc": "Défenses anti-marmottes encore plus efficaces : un blindage au comté que même une marmotte n'ose pas grignoter."}, "idcap4": {"name": "Le grenier cosmique", "desc": "Stockage d'Idées cosmique : une galaxie entière pour ranger tes projets, et de la place pour les trous noirs."}, "pub4": {"name": "La pub intergalactique", "desc": "Pub intergalactique : des affiches sur la Lune, en quarante langues, dont une que personne ne parle."}, "paix": {"name": "Le traité du fromage", "desc": "Traité de paix avec les marmottes de l'espace : plus d'invasions, production doublée, et un caquelon commun."}, "final": {"name": "Le Grand Slalom Cosmique", "desc": "Relier toutes les stations du multivers en une seule piste. Attention aux virages, ils sont en orbite."}, "fidelite": {"name": "Le programme fidélité", "desc": "Carte de fidélité : les clients sont plus faciles à satisfaire, et redemandent des forfaits sans lire les prix."}, "forfaitdyn": {"name": "La tarification dynamique", "desc": "Le prix du forfait se règle tout seul au meilleur niveau : un algorithme qui connaît ta valeur mieux que toi."}, "coupe": {"name": "La Coupe du monde de ski", "desc": "La station accueille la Coupe du monde : une descente jouable, des portes, du vent et des journalistes en larmes."}}, "events": [{"title": "Schuss-moi si tu peux", "text": "Un champion amateur te lance le défi : « Schuss-moi si tu peux ! ». Le public parie déjà sur la chute.", "a": {"label": "Relever le défi", "effect": "gamble"}, "b": {"label": "Lui prêter tes lunettes", "effect": "sat_up"}}, {"title": "Forfait accompli", "text": "Un client veut un forfait illimité pour la journée. Il a déjà mangé trois raclettes et cassé deux skis.", "a": {"label": "Lui vendre le forfait", "effect": "money_small"}, "b": {"label": "Lui facturer la casse", "effect": "sat_down"}}, {"title": "Tire-fesses ou face", "text": "Un vieux tire-fesses hésite entre tomber en panne et tenir jusqu'à l'été. Les skieurs parient sur la pièce.", "a": {"label": "Lancer la pièce", "effect": "gamble"}, "b": {"label": "Le faire réviser", "effect": "prod_down"}}, {"title": "Marmotte de l'espace", "text": "Une marmotte de l'espace atterrit sur le télésiège avec un plan d'invasion très mal écrit.", "a": {"label": "La renvoyer dans l'espace", "effect": "gamble"}, "b": {"label": "Lui offrir un diplôme de ski", "effect": "ideas_up"}}, {"title": "Raclette géante", "text": "Le chef veut la plus grande raclette du monde, sur trois cents mètres de piste. Le fromage coule déjà dans les virages.", "a": {"label": "Lancer la raclette géante", "effect": "money_big"}, "b": {"label": "Recycler le fromage en skis", "effect": "gamble"}}, {"title": "Descente aux enfers", "text": "Le nouveau tracé passe par la cuisine du chalet. Les skieurs adorent, le chef beaucoup moins.", "a": {"label": "Ouvrir le tracé gourmand", "effect": "money_small"}, "b": {"label": "Fermer la cuisine", "effect": "sat_down"}}, {"title": "Tempête de bonne humeur", "text": "Une grosse tempête s'annonce et tout le monde veut skier à la fois. Le service météo parle de quarante centimètres.", "a": {"label": "Déblayer à la pelle", "effect": "prod_down"}, "b": {"label": "Laisser la neige s'accumuler", "effect": "snow_up"}}, {"title": "Chaud devant, neige dedans", "text": "Le chalet ouvre une buvette géante. Les clients boivent du vin chaud, glissent, et finissent la journée assis sur la piste.", "a": {"label": "Ouvrir la terrasse chauffée", "effect": "sat_up"}, "b": {"label": "Servir le vin au télésiège", "effect": "gamble"}}, {"title": "Un flocon de trop", "text": "Il neige si fort que le télésiège devient une luge à bascule. Les skieurs réclament une indemnité en flocons.", "a": {"label": "Rembourser en bons de luge", "effect": "ideas_up"}, "b": {"label": "Refuser, c'est la nature", "effect": "sat_down"}}, {"title": "Le lapin de la piste verte", "text": "Un lapin de sport traverse la piste verte à toute vitesse. Les débutants jurent qu'il portait des skis.", "a": {"label": "Le chronométrer pour la pub", "effect": "ideas_up"}, "b": {"label": "Le suivre hors-piste", "effect": "snow_down"}}, {"title": "Des vaches sur la piste", "text": "Un troupeau traverse la piste rouge en réclamant le damage. Elles trouvent la fondue trop fade.", "a": {"label": "Les engager comme dameuses", "effect": "gamble"}, "b": {"label": "Les renvoyer au pré", "effect": "nothing"}}, {"title": "Soirée disco au pied des remontées", "text": "Un DJ propose une soirée au pied des télésièges, basses à fond. Les chamois font la grimace et menacent de partir.", "a": {"label": "Lancer la fête", "effect": "gamble"}, "b": {"label": "Garder le calme", "effect": "prod_up"}}, {"title": "Fraude au forfait", "text": "Un groupe de jeunes a fabriqué de faux forfaits en carton. Ils tiennent quand même dix minutes sur les skis.", "a": {"label": "Les démasquer en public", "effect": "sat_down"}, "b": {"label": "Leur vendre un vrai forfait", "effect": "money_small"}}, {"title": "Le banquier qui glisse", "text": "Un banquier veut investir dans le chalet. Il ne sait pas skier et il est déjà en train de tomber sur le parking.", "a": {"label": "Signer son chèque sans lire", "effect": "gamble"}, "b": {"label": "Lui louer une luge", "effect": "money_small"}}, {"title": "Le Père Noël en retard", "text": "Le Père Noël a encore oublié le matériel. Il propose de livrer les skis en traîneau, sur la piste verte.", "a": {"label": "Accepter le traîneau", "effect": "gamble"}, "b": {"label": "Lui demander un coup de neige", "effect": "snow_up"}}, {"title": "Pente à 60 degrés", "text": "Le nouveau tracé est si raide que les skieurs demandent un casque et un testament. Les réseaux sociaux adorent.", "a": {"label": "Ouvrir la piste de l'extrême", "effect": "gamble"}, "b": {"label": "Un panneau « Pente raide »", "effect": "money_small"}}, {"title": "Moniteurs en grève", "text": "Les moniteurs réclament une pause café toutes les vingt minutes et un cours de yoga pour les skis.", "a": {"label": "Accorder la pause café", "effect": "sat_up"}, "b": {"label": "Recruter des robots moniteurs", "effect": "gamble"}}, {"title": "Marmottes syndiquées", "text": "Les marmottes du col créent un syndicat et exigent tartines, sieste et prime de réveil.", "a": {"label": "Signer l'accord collectif", "effect": "money_small"}, "b": {"label": "Refuser, la prod fait grève", "effect": "prod_down"}}, {"title": "Contrôle fiscal", "text": "Un inspecteur débarque avec une calculatrice et un sandwich au jambon. Il veut voir les comptes du chalet.", "a": {"label": "Tout déclarer, sans trembler", "effect": "money_small"}, "b": {"label": "Glisser une enveloppe", "effect": "gamble"}}, {"title": "Le fan de la Coupe", "text": "Un fan de la Coupe du monde veut une dédicace sur chaque ski. Son T-shirt est en vrai duvet d'oie.", "a": {"label": "Signer les skis", "effect": "sat_up"}, "b": {"label": "Lui faire payer la dédicace", "effect": "sat_down"}}], "weather": {"tempete": {"name": "Tempête blanche", "desc": "Grosse chute de neige : la station se réveille sous la poudre."}, "chutes": {"name": "Petites chutes", "desc": "Quelques flocons paresseux qui tombent sans conviction sur les pistes."}, "beau": {"name": "Grand beau temps", "desc": "Grand soleil : la neige fond un peu, les lunettes se vendent bien."}, "redoux": {"name": "Redoux", "desc": "Redoux en pantoufles : la neige fond vite, les bonhommes pleurent."}, "foehn": {"name": "Foehn", "desc": "Vent chaud : la neige fond très vite, les chapeaux s'envolent."}}, "phases": {"neige": "Bienvenue dans la saison de la neige ! Surveille l'enneigement, sinon ta station finira en prairie avec des pistes de vache.", "idees": "Les moniteurs commencent à avoir des Idées. Certaines ressemblent à des remontées mécaniques en forme de cerf-volant.", "bourse": "La Bourse des stations ouvre ses portes. Ici les cours montent, descendent, et font parfois du hors-piste.", "marmottes": "Les marmottes de l'espace attaquent les stations spatiales ! Règle ton budget de défense, sinon elles repartent avec le fromage.", "paix": "Les marmottes signent la paix, après une longue négociation autour d'une fondue. Le traité est signé, la raclette aussi.", "victoire": "Toutes les stations du multivers t'appartiennent. Il ne reste plus qu'à trouver un dernier remontant pour le Grand Slalom.", "prix": "Tu peux enfin régler le prix du forfait ! Surveille la satisfaction des clients : trop cher, ils râlent ; trop bon marché, la caisse pleure."}, "marmots": ["Une marmotte de l'espace a piqué un fromage, en sifflant la Marseillaise.", "Les marmottes ont siphonné ta production. Mot laissé : « Merci pour le fromage ».", "Une escadrille de marmottes a détourné un télésiège. Moins de skieurs, plus de sieste.", "Des marmottes spatiales ont embarqué une piste. Elles reviendront pour le dessert.", "Un commando marmotte a fraudé la caisse. Elles ont laissé une carte postale de Mars.", "Les marmottes ont mangé les tickets. La production a fondu comme un chocolat chaud."], "calendar": [{"name": "Ouverture de la saison", "desc": "Peu de monde sur les pistes : les skieurs testent la neige, les caisses bâillent."}, {"name": "Vacances de Noël", "desc": "La foule arrive d'un coup : files au télésiège, luges partout, vin chaud épuisé."}, {"name": "Janvier calme", "desc": "Les vacances sont finies, les pistes respirent. Le chef de piste fait la sieste."}, {"name": "Vacances de février", "desc": "Rush total : tout le monde skie en même temps, la neige est piétinée, les nerfs aussi."}, {"name": "Printemps", "desc": "Neige de printemps : elle est lourde, elle fond, et les bonshommes de neige déménagent."}, {"name": "Fermeture", "desc": "Derniers skieurs : quelques fidèles, des coups de soleil et une descente en tongs."}], "satisfaction": ["Furieux : ils veulent un remboursement et la tête du moniteur.", "Râleurs : la neige est sympa, mais le prix fait des virages serrés.", "Neutres : ça glisse, sans plus, comme une conversation sur la météo.", "Contents : le forfait tient la route, sans grincer des dents.", "Ravis : ils dévalent la pente en chantant, jambes intactes."], "race": {"title": "La Descente sans pardon", "intro": "Dirige ton skieur à gauche ou à droite pour passer entre les portes, et évite les sapins. Une porte ratée, c'est cinq secondes de honte.", "results": ["Pire résultat : le skieur a fini dans le sapin, et le sapin a gagné la médaille.", "Mauvais : une porte manquée, un ski perdu, et un commentateur qui rit trop fort.", "Honorable : tu passes la ligne, avec la dignité d'un chamois qui a un peu glissé.", "Très bon : quelques portes effleurées, un podium qui sent la neige fraîche.", "Champion : chaque porte franchie, aucun sapin touché, la médaille tient droit."]}};
+// <core>
+const BAL = (typeof BAL_OVERRIDE!=='undefined'&&BAL_OVERRIDE)||{c0:15,cr:6.8,cx:0,p0:0.1,pr:5.6,flocon:1e7,gk:15};
+const BUILDINGS = [
+  ['moniteur','Moniteur stagiaire','🧑‍🏫','boutique'],
+  ['farteur','Atelier de fartage','🕯️','boutique'],
+  ['location','Comptoir de location','🎿','boutique'],
+  ['teleski','Téléski','🪢','station'],
+  ['ecole','École de ski','🏫','station'],
+  ['telesiege','Télésiège débrayable','🚡','station'],
+  ['resto',"Restaurant d'altitude",'🧀','station'],
+  ['canon','Canon à neige','❄️','station'],
+  ['telecabine','Télécabine','🚠','station'],
+  ['station','Station de ski','🏔️','domaine'],
+  ['domaine','Domaine relié','🗺️','domaine'],
+  ['massif','Massif entier','⛰️','massif'],
+  ['pays','Nation skiable','🚩','pays'],
+  ['planete','Terre glaciaire','🌍','planete'],
+  ['lune','Station lunaire','🌙','lune'],
+  ['mars','Canons à neige martiens','🔴','mars'],
+  ['saturne','Pistes des anneaux de Saturne','🪐','saturne'],
+  ['galaxie','Réseau galactique de remontées','🌌','galaxie'],
+  ['trounoir','Trou noir à poudreuse','🕳️','multivers'],
+  ['multivers','Station multiverselle','♾️','multivers'],
+].map(([id,name,icon,era],i)=>({id,name,icon,era,i,cost:BAL.c0*Math.pow(BAL.cr,i)*(1+i*BAL.cx),prod:BAL.p0*Math.pow(BAL.pr,i)}));
+const BI = Object.fromEntries(BUILDINGS.map(b=>[b.id,b.i]));
+const ERAS = {
+  boutique:['Petite boutique de ski','#e2a72e',0], station:['Station de ski','#e2a72e',0.05], domaine:['Domaine skiable','#e2a72e',0.1],
+  massif:['Empire alpin','#d98a2b',0.15], pays:['Nation des neiges','#d26b2a',0.25], planete:['Planète blanche','#3f8fd0',0.4],
+  lune:['Ski lunaire','#e9e0cb',0.6], mars:['Ski interplanétaire','#c8341f',0.75], saturne:['Ski du système solaire','#d9b46a',0.85],
+  galaxie:['Ski galactique','#8a6fc8',0.95], multivers:['Ski multiversel','#efe6d2',1]
+};
+const BTIERS = [1,10,25,50,100,150];
+const BUPM = [10,50,500,5e4,5e6,5e8];
+const COST_GROWTH = 1.15;
+const GLOBAL_MULTS = [1.1,1.1,1.15,1.15,1.2,1.2,1.25,1.25,1.3,1.3,1.4,1.4,1.5,1.5,2,2];
+const PRESTIGE = [
+  [1,{prod:1.1}],[3,{offline:0.75}],[10,{click:2}],[25,{truck2:1}],[50,{startMoney:1}],
+  [100,{bldDisc:0.95}],[250,{prod:1.25}],[500,{offline:1}],[1000,{floconPow:1.5}],[2500,{upDisc:0.9}],
+  [5000,{prod:1.5}],[10000,{ideas2:1}],[25000,{prod:2}],[100000,{prod:3}]
+];
+// Projets façon Paperclip : coût en Idées + argent, condition d'apparition, effet
+const bc=(id,m)=>BUILDINGS[BI[id]].cost*m;
+const PROJECTS = [
+  ['autoclic1',15,200,s=>s.b[0]>=5,'Un clic automatique par seconde'],
+  ['idcap1',30,500,s=>s.b[1]>=1,'Stock d’Idées +100'],
+  ['pub1',40,bc('location',2),s=>s.b[2]>=1,'Production ×1,25',{prod:1.25}],
+  ['meteo',50,bc('teleski',1),s=>s.ph.neige,'Affiche la météo suivante'],
+  ['camions',60,bc('teleski',3),s=>s.ph.neige,'Camions de neige 2× moins chers'],
+  ['autoclic2',80,bc('ecole',1),s=>s.b[4]>=1,'5 clics automatiques par seconde'],
+  ['dameuses',100,bc('ecole',5),s=>s.b[4]>=5,'La neige fond 30 % moins vite'],
+  ['idcap2',120,bc('telesiege',1),s=>s.b[5]>=1,'Stock d’Idées +250'],
+  ['autoneige',150,bc('resto',1),s=>s.b[6]>=1,'Commande automatique de neige sous 25 %'],
+  ['pub2',150,bc('resto',5),s=>s.b[6]>=1,'Production ×1,5',{prod:1.5}],
+  ['fidelite',100,bc('telesiege',3),s=>s.ph.prix&&s.b[5]>=1,'Satisfaction des clients +15'],
+  ['evenements',120,bc('canon',1),s=>s.b[7]>=1,'Événements 30 % plus fréquents'],
+  ['forfaitdyn',250,bc('telecabine',2),s=>s.proj.fidelite&&s.b[8]>=1,'Le prix du forfait se règle tout seul'],
+  ['coupe',250,bc('station',3),s=>s.b[9]>=1,'Débloque la course de Coupe du monde'],
+  ['bourse',200,bc('station',1),s=>s.b[9]>=1,'Ouvre la Bourse des stations'],
+  ['bourse2',300,bc('domaine',2),s=>s.proj.bourse&&s.b[10]>=1,'Rendements de la Bourse +50 %'],
+  ['lobbying',400,bc('massif',2),s=>s.b[11]>=1,'Production ×2',{prod:2}],
+  ['idcap3',300,bc('pays',1),s=>s.b[12]>=1,'Stock d’Idées +1 000'],
+  ['glaciers',600,bc('pays',5),s=>s.b[12]>=1&&s.proj.idcap3,'La neige fond 70 % moins vite'],
+  ['pub3',800,bc('planete',3),s=>s.b[13]>=1&&s.proj.idcap3,'Production ×2',{prod:2}],
+  ['cometes',1000,bc('lune',2),s=>s.b[14]>=1&&s.proj.idcap3,'L’enneigement ne descend plus sous 60 %'],
+  ['defense1',800,bc('lune',5),s=>s.ph.marmottes,'Défense anti-marmottes ×1,5'],
+  ['defense2',1200,bc('mars',5),s=>s.b[15]>=1&&s.proj.defense1,'Défense anti-marmottes ×1,5'],
+  ['idcap4',1000,bc('saturne',1),s=>s.b[16]>=1,'Stock d’Idées +5 000'],
+  ['pub4',3000,bc('galaxie',3),s=>s.b[17]>=1&&s.proj.idcap4,'Production ×3',{prod:3}],
+  ['paix',3500,bc('trounoir',2),s=>s.b[18]>=1&&s.proj.defense2&&s.proj.idcap4,'Plus d’invasions, production ×2',{prod:2}],
+  ['final',4000,bc('multivers',10),s=>s.b[19]>=1&&s.proj.idcap4,'Production ×3, et la victoire',{prod:3}],
+].map(([id,ideas,money,cond,eff,mods])=>({id,ideas,money,cond,eff,mods:mods||{},
+  name:CTXT?.projects?.[id]?.name||id,desc:CTXT?.projects?.[id]?.desc||''}));
+const PROJ_BY_ID = Object.fromEntries(PROJECTS.map(p=>[p.id,p]));
+const WEATHER = {tempete:[1.2,15],chutes:[0.4,30],beau:[-0.25,30],redoux:[-0.6,15],foehn:[-1.0,10]};
+
+function makeUpgrades(){
+  const U=[];
+  BUILDINGS.forEach(b=>{
+    BTIERS.forEach((t,k)=>{
+      const tx = UPTXT?.buildings?.[b.id]?.[k] || {name:`${b.name} amélioré ${k+1}`,desc:''};
+      U.push({id:`b_${b.id}_${k}`,name:tx.name,desc:tx.desc,cost:b.cost*BUPM[k],type:'bld',b:b.i,
+        eff:`Production des « ${b.name} » ×2`,unlock:s=>s.b[b.i]>=t});
+    });
+  });
+  const clickCosts=[100,1000,25e3,5e5,5e7,5e9,5e11,5e13,5e15,5e17,5e19,5e21];
+  const clickUnlock=[10,100,500];
+  clickCosts.forEach((c,k)=>{
+    const tx=UPTXT?.click?.[k]||{name:`Vente musclée ${k+1}`,desc:''};
+    U.push({id:`c_${k}`,name:tx.name,desc:tx.desc,cost:c,type:'click',k,
+      eff:k<3?'Valeur du clic ×2':'Chaque clic rapporte +1 % de ta production/s',
+      unlock:k<3?(s=>s.clicks>=clickUnlock[k]):(s=>s.runEarned>=c/20 && s.clicks>=1000)});
+  });
+  GLOBAL_MULTS.forEach((m,k)=>{
+    const c=5e3*Math.pow(BAL.gk,k);
+    const tx=UPTXT?.global?.[k]||{name:`Marketing ${k+1}`,desc:''};
+    U.push({id:`g_${k}`,name:tx.name,desc:tx.desc,cost:c,type:'global',m,
+      eff:`Toute la production ×${String(m).replace('.',',')}`,unlock:s=>s.runEarned>=c/4});
+  });
+  const nEff=['Canons à neige 2× plus efficaces','La neige fond 20 % moins vite','Camions de neige : +50 % de neige','Canons à neige 2× plus efficaces','La neige fond 20 % moins vite','Bonus poudreuse : +50 % au lieu de +25 %'];
+  const nUnl=[s=>s.b[7]>=1,s=>s.ph.neige&&s.b[4]>=10,s=>s.ph.neige&&s.b[5]>=5,s=>s.b[7]>=25,s=>s.b[9]>=5,s=>s.b[7]>=50];
+  const nCost=[bc('canon',3),bc('ecole',20),bc('telesiege',8),bc('canon',200),bc('station',50),bc('canon',5e4)];
+  nEff.forEach((e,k)=>{
+    const tx=UPTXT?.neige?.[k]||{name:`Neige ${k+1}`,desc:''};
+    U.push({id:`n_${k}`,name:tx.name,desc:tx.desc,cost:nCost[k],type:'neige',k,eff:e,unlock:nUnl[k]});
+  });
+  return U;
+}
+const UPGRADES = makeUpgrades();
+const UPG_BY_ID = Object.fromEntries(UPGRADES.map(u=>[u.id,u]));
+const PEFF_TEXT = e=>{
+  if(e.prod) return `Production ×${String(e.prod).replace('.',',')} pour toujours`;
+  if(e.offline) return `Gains hors-ligne à ${Math.round(e.offline*100)} %`;
+  if(e.click) return 'Clics ×2 pour toujours';
+  if(e.truck2) return 'Camions de neige 2× plus remplis';
+  if(e.startMoney) return 'Chaque saison commence avec 10 moniteurs et 5 ateliers';
+  if(e.bldDisc) return 'Investissements 5 % moins chers';
+  if(e.floconPow) return 'Chaque Flocon d’or donne +1,5 % au lieu de +1 %';
+  if(e.upDisc) return 'Améliorations 10 % moins chères';
+  if(e.ideas2) return 'Idées 2× plus rapides';
+  return '';
+};
+
+function newRun(s){
+  Object.assign(s,{money:0,runEarned:0,clicks:0,b:BUILDINGS.map(()=>0),up:{},effects:[],proj:{},ph:{},
+    snow:70,weather:'chutes',weatherUntil:0,nextWeather:'beau',ideas:0,
+    bourse:0,strat:1,def:0,price:1,sat:80,calT:0,raceReady:0,waves:0,nextWave:0,nextEvent:0,event:null,runStart:Date.now()});
+  if(pEff(s,'startMoney')){s.b[0]=10;s.b[1]=5;}
+  return s;
+}
+function newState(){
+  const s={v:2,allEarned:0,totalClicks:0,clickEarned:0,ach:{},flocons:0,floconsTotal:0,pup:{},prestiges:0,projDone:0,
+    company:'Chez Alexei',start:Date.now(),last:Date.now(),secret:{},inter:false,marmotLoss:0,bourseGain:0};
+  return newRun(s);
+}
+function pEff(s,key){let v=null;PRESTIGE.forEach(([c,e],k)=>{if(s.pup&&s.pup[k]&&e[key]!=null)v=e[key];});return v;}
+function effMult(s,kind,now){let m=1;for(const e of s.effects){if(e.until>now&&e[kind])m*=e[kind];}return m;}
+function snowMult(s){
+  if(!s.ph.neige)return 1;
+  let m=0.3+0.7*Math.min(1,s.snow/40);
+  if(s.snow>80)m*=s.up.n_5?1.5:1.25;
+  return m;
+}
+const CAL=[[90,0.8],[120,1.6],[180,0.8],[150,1.8],[120,0.9],[60,0.6]]; // durée (s), affluence
+const CAL_LEN=CAL.reduce((a,c)=>a+c[0],0);
+function calIndex(s){let t=(s.calT||0)%CAL_LEN;for(let i=0;i<CAL.length;i++){if(t<CAL[i][0])return [i,CAL[i][0]-t];t-=CAL[i][0];}return [0,0];}
+function satTarget(s,p){let t=100-35*((p??s.price)-1)+(s.proj.fidelite?15:0);if(s.ph.neige)t-=Math.max(0,40-s.snow)*0.8;return Math.max(0,Math.min(100,t));}
+function revenueAt(s,p,sat){return p*(0.3+0.7*sat/100);}
+function bestPrice(s){let best=1,bv=0;for(let p=0.5;p<=3.001;p+=0.1){const v=revenueAt(s,p,satTarget(s,p));if(v>bv){bv=v;best=Math.round(p*10)/10;}}return best;}
+function priceMult(s){if(!s.ph.prix)return 1;return revenueAt(s,s.price,s.sat)*CAL[calIndex(s)[0]][1];}
+function marmotThreat(s){return (s.ph.marmottes&&!s.proj.paix)?Math.min(0.6,0.15+0.03*s.waves):0;}
+function defEff(s){return (s.proj.defense1?1.5:1)*(s.proj.defense2?1.5:1);}
+function marmotMult(s){
+  const T=marmotThreat(s);if(!T)return 1;
+  const covered=Math.min(1,s.def*defEff(s)/T);
+  return (1-s.def)*(1-0.6*(1-covered));
+}
+function prodMult(s,now){
+  let m=1;
+  for(const id in s.up){const u=UPG_BY_ID[id];if(u&&u.type==='global')m*=u.m;}
+  for(const id in s.proj){const p=PROJ_BY_ID[id];if(p&&p.mods.prod)m*=p.mods.prod;}
+  m*=1+0.01*Object.keys(s.ach).length;
+  const fp=pEff(s,'floconPow')?0.015:0.01;
+  m*=1+fp*s.floconsTotal;
+  PRESTIGE.forEach(([c,e],k)=>{if(s.pup[k]&&e.prod)m*=e.prod;});
+  m*=effMult(s,'prod',now);
+  m*=snowMult(s)*marmotMult(s)*priceMult(s);
+  return m;
+}
+function bMult(s,i){let m=1;const b=BUILDINGS[i];for(let k=0;k<BTIERS.length;k++)if(s.up[`b_${b.id}_${k}`])m*=2;return m;}
+function bProd(s,i,now){return BUILDINGS[i].prod*bMult(s,i)*prodMult(s,now);}
+function cps(s,now){let t=0;for(let i=0;i<BUILDINGS.length;i++)if(s.b[i])t+=s.b[i]*BUILDINGS[i].prod*bMult(s,i);return t*prodMult(s,now);}
+function clickValue(s,now){
+  let base=1;let pct=0;
+  for(let k=0;k<12;k++)if(s.up[`c_${k}`]){if(k<3)base*=2;else pct+=0.01;}
+  if(pEff(s,'click'))base*=2;
+  return (base+pct*cps(s,now))*effMult(s,'click',now);
+}
+function autoClicks(s){return (s.proj.autoclic1?1:0)+(s.proj.autoclic2?5:0);}
+function bldDiscount(s,now){let d=1;if(pEff(s,'bldDisc'))d*=0.95;return d;}
+function bCost(s,i,n,now){
+  const b=BUILDINGS[i];const r=COST_GROWTH;const c0=b.cost*Math.pow(r,s.b[i]);
+  return c0*(Math.pow(r,n)-1)/(r-1)*bldDiscount(s,now);
+}
+function bMaxAfford(s,i,now){
+  const b=BUILDINGS[i];const r=COST_GROWTH;const c0=b.cost*Math.pow(r,s.b[i])*bldDiscount(s,now);
+  if(s.money<c0)return 0;return Math.floor(Math.log(s.money*(r-1)/c0+1)/Math.log(r));
+}
+function upCost(s,u){return u.cost*(pEff(s,'upDisc')||1);}
+function floconsFor(allEarned){return Math.floor(Math.cbrt(allEarned/BAL.flocon));}
+function pendingFlocons(s){return Math.max(0,floconsFor(s.allEarned)-s.floconsTotal);}
+function earn(s,x){s.money+=x;s.runEarned+=x;s.allEarned+=x;}
+function buyBuilding(s,i,n,now){const c=bCost(s,i,n,now);if(n<1||s.money<c)return false;s.money-=c;s.b[i]+=n;return true;}
+function buyUpgrade(s,id){const u=UPG_BY_ID[id];if(!u||s.up[id])return false;const c=upCost(s,u);if(s.money<c)return false;s.money-=c;s.up[id]=1;return true;}
+function ideaCap(s){return 50+(s.proj.idcap1?100:0)+(s.proj.idcap2?250:0)+(s.proj.idcap3?1000:0)+(s.proj.idcap4?5000:0);}
+function ideaRate(s){if(!s.ph.idees)return 0;const types=s.b.filter(x=>x>0).length;return (0.3+0.1*types)*(pEff(s,'ideas2')?2:1);}
+function canProject(s,p){return !s.proj[p.id]&&s.ideas>=p.ideas&&s.money>=p.money;}
+function buyProject(s,id){const p=PROJ_BY_ID[id];if(!p||!canProject(s,p)||!p.cond(s))return false;s.ideas-=p.ideas;s.money-=p.money;s.proj[id]=1;s.projDone++;return true;}
+function truckCost(s,now){return Math.max(50,cps(s,now)*20)*(s.proj.camions?0.5:1);}
+function truckAmount(s){return 20*(s.up.n_2?1.5:1)*(pEff(s,'truck2')?2:1);}
+function buyTruck(s,now){const c=truckCost(s,now);if(s.money<c||s.snow>=100)return false;s.money-=c;s.snow=Math.min(100,s.snow+truckAmount(s));return true;}
+function snowRate(s){
+  const w=(WEATHER[s.weather]||[0])[0];
+  const canons=s.b[7];const cm=(s.up.n_0?2:1)*(s.up.n_3?2:1);
+  const canon=canons?0.25*Math.log2(1+canons)*cm:0;
+  let melt=0.15;if(s.proj.dameuses)melt*=0.7;if(s.up.n_1)melt*=0.8;if(s.up.n_4)melt*=0.8;if(s.proj.glaciers)melt*=0.3;
+  let wr=w<0?w*(s.proj.glaciers?0.3:1):w;
+  return wr+canon-melt;
+}
+function pickWeather(){let r=Math.random()*100;for(const k in WEATHER){r-=WEATHER[k][1];if(r<=0)return k;}return 'beau';}
+// one simulation step of dt seconds for the slow systems (snow, idées, weather, marmots)
+function stepSystems(s,dt,now){
+  if(!s.ph.neige&&s.b[3]>0)s.ph.neige=1;
+  if(!s.ph.idees&&s.b[0]>=5)s.ph.idees=1;
+  if(!s.ph.prix&&s.b[4]>0)s.ph.prix=1;
+  if(s.ph.prix){
+    s.calT=(s.calT||0)+dt;
+    if(s.proj.forfaitdyn)s.price=bestPrice(s);
+    const tg=satTarget(s);s.sat+=Math.max(-1.5*dt,Math.min(0.5*dt,tg-s.sat));
+  }
+  if(!s.ph.marmottes&&s.b[14]>0&&!s.proj.paix){s.ph.marmottes=1;s.nextWave=now+120e3;}
+  if(s.ph.idees)s.ideas=Math.min(ideaCap(s),s.ideas+ideaRate(s)*dt);
+  if(s.ph.neige){
+    if(now>=s.weatherUntil){s.weather=s.nextWeather||pickWeather();s.nextWeather=pickWeather();s.weatherUntil=now+(60+Math.random()*90)*1000;}
+    s.snow=Math.max(s.proj.cometes?60:0,Math.min(100,s.snow+snowRate(s)*dt));
+    if(s.proj.autoneige&&s.snow<25)buyTruck(s,now);
+  }
+  if(s.ph.marmottes&&!s.proj.paix&&now>=s.nextWave){s.waves++;s.nextWave=now+120e3;return 'wave';}
+  return null;
+}
+function doPrestige(s){
+  const gain=pendingFlocons(s);
+  s.flocons+=gain;s.floconsTotal+=gain;s.prestiges++;
+  newRun(s);s.inter=true;
+  return gain;
+}
+// </core>
+
+/* ---------- formatting ---------- */
+const NAMES=['million','milliard','billion','billiard','trillion','trilliard','quadrillion','quadrilliard','quintillion','quintilliard','sextillion','sextilliard','septillion','septilliard','octillion','octilliard','nonillion','nonilliard','décillion','décilliard'];
+function fmt(n,dec){
+  if(!isFinite(n))return '∞';
+  if(n<0)return '-'+fmt(-n,dec);
+  if(n<1000){ if(dec && n<100) return n.toLocaleString('fr-FR',{maximumFractionDigits:1}); return Math.floor(n).toLocaleString('fr-FR'); }
+  if(n<1e6)return Math.floor(n).toLocaleString('fr-FR');
+  const e=Math.floor(Math.log10(n)/3)-2;
+  if(e>=NAMES.length) return n.toExponential(2).replace('.',',').replace('e+','e');
+  const v=n/Math.pow(1000,e+2);
+  const word=NAMES[e]+(v>=2?'s':'');
+  return v.toLocaleString('fr-FR',{maximumFractionDigits:v<100?2:1})+' '+word;
+}
+const fe=(n,d)=>fmt(n,d)+' €';
+function fmtTime(sec){sec=Math.floor(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?`${h} h ${m} min`:m?`${m} min ${s} s`:`${s} s`;}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- achievements ---------- */
+function makeAch(){
+  const A=[];const T=TXT?.achievements||{};
+  const g=(cat,k,def)=>T[cat]?.[k]||{name:def,desc:''};
+  [1e3,1e6,1e9,1e12,1e15,1e18,1e21,1e24,1e27,1e30,1e33,1e36].forEach((v,k)=>{const t=g('earned',k,`Fortune ${k+1}`);A.push({id:`e_${k}`,name:t.name,desc:t.desc,req:`Gagner ${fe(v)} au total`,test:s=>s.allEarned>=v});});
+  [100,1000,5000,20000,100000].forEach((v,k)=>{const t=g('clicks',k,`Cliqueur ${k+1}`);A.push({id:`cl_${k}`,name:t.name,desc:t.desc,req:`${fmt(v)} clics`,test:s=>s.totalClicks>=v});});
+  [10,1e3,1e5,1e7,1e9,1e12,1e15,1e18].forEach((v,k)=>{const t=g('cps',k,`Production ${k+1}`);A.push({id:`cps_${k}`,name:t.name,desc:t.desc,req:`${fe(v)} par seconde`,test:(s,c)=>c>=v});});
+  [1,10,25,PROJECTS.length].forEach((v,k)=>{const t=g('projets',k,`Chef de projet ${k+1}`);A.push({id:`pj_${k}`,name:t.name,desc:t.desc,req:k===3?`Terminer les ${v} projets dans une saison`:`${v} projet${v>1?'s':''} terminé${v>1?'s':''}`,test:s=>k===3?Object.keys(s.proj).length>=v:s.projDone>=v});});
+  [1,3,10,25].forEach((v,k)=>{const t=g('prestige',k,`Saisonnier ${k+1}`);A.push({id:`pr_${k}`,name:t.name,desc:t.desc,req:`${v} nouvelle${v>1?'s':''} saison${v>1?'s':''}`,test:s=>s.prestiges>=v});});
+  BUILDINGS.forEach(b=>{[1,50,150].forEach((v,k)=>{const t=g('owned',k,'{b} ×'+v);A.push({id:`o_${b.id}_${k}`,name:t.name.replace('{b}',b.name),desc:(t.desc||'').replace('{b}',b.name),req:`Posséder ${v} × ${b.name}`,test:s=>s.b[b.i]>=v});});});
+  const reqS={click_logo:'Cliquer 15 fois sur le titre',rename:'Renommer ton entreprise',night:'Jouer entre minuit et 5 h',fast_click:'15 clics en une seconde',idle:'Ne rien faire pendant 10 minutes',broke:'Avoir moins de 1 € après avoir gagné 1 000 €',sell:'Revendre un investissement',offline:'Revenir après plus d’une heure d’absence'};
+  (T.secret||[]).forEach(t=>{if(reqS[t.id])A.push({id:`s_${t.id}`,name:t.name,desc:t.desc,req:reqS[t.id],secret:true,test:s=>!!s.secret[t.id]});});
+  return A;
+}
+const ACH=makeAch();
+
+/* ---------- runtime ---------- */
+const SAVE_KEY='skiEmpireIdle_v1';
+let S=newState();
+let qty=1, tab='up', lastInput=Date.now(), clickTimes=[], logoClicks=0;
+const $=id=>document.getElementById(id);
+function store(){try{S.last=Date.now();localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+function migrate(d){
+  const s=Object.assign(newState(),d);
+  while(s.b.length<BUILDINGS.length)s.b.push(0);
+  for(const k of ['proj','ph','pup','ach','secret','up'])if(!s[k])s[k]={};
+  s.effects=(s.effects||[]).filter(e=>!e.disc);
+  for(const id in s.up)if(id.startsWith('y_'))delete s.up[id];
+  if(s.yetis!=null){delete s.yetis;}
+  s.v=2;return s;
+}
+function load(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;S=migrate(JSON.parse(raw));return true;}catch(e){return false;}}
+function toast(title,body,kind='Succès'){
+  const t=document.createElement('div');t.className='toast';t.innerHTML=`<div class="k">${esc(kind)}</div><div class="t">${esc(title)}</div><div>${esc(body||'')}</div>`;
+  $('toasts').appendChild(t);setTimeout(()=>t.remove(),6000);
+  while($('toasts').children.length>4)$('toasts').firstChild.remove();
+}
+function modal(html){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card">${html}</div>`;document.body.appendChild(m);
+  m.addEventListener('click',e=>{if(e.target===m||e.target.dataset.close!=null)m.remove();});return m;}
+function announce(key,title){
+  const txt=CTXT?.phases?.[key];if(!txt)return;
+  modal(`<h2>${esc(title)}</h2><p>${esc(txt)}</p><button class="btn primary" data-close>Compris</button>`);
+}
+
+function currentEra(){let e='boutique';BUILDINGS.forEach((b,i)=>{if(S.b[i]>0)e=b.era;});return e;}
+let lastEra=null;
+function updateScene(){
+  const e=currentEra();if(e===lastEra)return;lastEra=e;
+  const [label,icon,dark]=ERAS[e];
+  $('era').textContent='Ère : '+label;
+  const head={boutique:'Boutique',station:'Station',domaine:'Domaine',massif:'Empire alpin',pays:'Nation',planete:'Planète',lune:'Base lunaire',mars:'Colonie martienne',saturne:'Consortium solaire',galaxie:'Conglomérat galactique',multivers:'Entité multiverselle'}[e];
+  $('company').textContent=`${head} « ${S.company} »`;
+}
+
+/* clicking */
+function spawnFloat(x,y,txt){const sc=$('scene');const r=sc.getBoundingClientRect();const f=document.createElement('div');f.className='float';f.textContent=txt;
+  f.style.left=(x-r.left-20+Math.random()*30)+'px';f.style.top=(y-r.top-20)+'px';sc.appendChild(f);setTimeout(()=>f.remove(),1000);}
+function flake(){const sc=$('scene');const f=document.createElement('div');f.className='flake';f.style.left=Math.random()*100+'%';f.style.animationDuration=(2+Math.random()*3)+'s';sc.appendChild(f);setTimeout(()=>f.remove(),5000);}
+function doClick(ev){
+  if(S.inter)return;
+  const now=Date.now();const v=clickValue(S,now);earn(S,v);S.clicks++;S.totalClicks++;S.clickEarned+=v;lastInput=now;
+  clickTimes.push(now);clickTimes=clickTimes.filter(t=>now-t<1000);if(clickTimes.length>=15)S.secret.fast_click=1;
+  const r=$('clicker').getBoundingClientRect();
+  const x=ev&&ev.clientX?ev.clientX:r.left+r.width/2, y=ev&&ev.clientY?ev.clientY:r.top;
+  spawnFloat(x,y,'+'+fe(v,true));if(Math.random()<0.5)flake();
+  render(false);
+}
+$('clicker').addEventListener('click',doClick);
+$('clicker').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();doClick();}});
+$('title').addEventListener('click',()=>{logoClicks++;if(logoClicks>=15)S.secret.click_logo=1;});
+$('company').addEventListener('click',()=>{
+  const m=modal(`<h2>Renommer l’entreprise</h2><input id="nm" maxlength="30" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)" value="${esc(S.company)}"><div style="margin-top:10px"><button class="btn primary" id="ok">Valider</button><button class="btn" data-close>Annuler</button></div>`);
+  m.querySelector('#ok').onclick=()=>{const v=m.querySelector('#nm').value.trim();if(v){S.company=v;S.secret.rename=1;lastEra=null;updateScene();}m.remove();};
+});
+document.addEventListener('pointerdown',()=>{lastInput=Date.now();},true);
+
+/* buildings */
+function buildQty(){
+  $('qty').innerHTML=[1,10,100,'Max'].map(q=>`<button data-q="${q}" class="${q==qty?'on':''}">${q==='Max'?'Max':'×'+q}</button>`).join('');
+  $('qty').querySelectorAll('button').forEach(b=>b.onclick=()=>{qty=b.dataset.q==='Max'?'Max':+b.dataset.q;buildQty();renderBuildings(true);});
+}
+let bldKey='';
+function renderBuildings(force){
+  const now=Date.now();
+  let visible=0;for(let i=0;i<BUILDINGS.length;i++){if(S.b[i]>0||S.allEarned>=BUILDINGS[i].cost*0.3||i===0)visible=i+1;}
+  const shown=Math.min(BUILDINGS.length,visible+1);
+  const key=shown+'|'+qty+'|'+S.b.map(x=>x>0?1:0).join('');
+  if(force||key!==bldKey){
+    bldKey=key;
+    $('buildings').innerHTML=BUILDINGS.slice(0,shown).map((b,i)=>i<visible?
+      `<div class="bld" data-i="${i}"><div class="ic"><span class="sign t${Math.floor(i/5)}">${String(i+1).padStart(2,'0')}</span></div><div><div class="nm">${esc(b.name)}</div><div class="sub"><span class="price" id="bp${i}"></span> · <span id="bq${i}"></span></div><div class="sub" id="bs${i}"></div></div><div class="cnt" id="bc${i}">0</div></div>`
+      :`<div class="bld locked"><div class="ic"><span class="sign" style="background:var(--paper);color:var(--ink)">?</span></div><div><div class="nm">???</div><div class="sub">Gagne ${fe(b.cost*0.3)} pour le découvrir</div></div><div class="cnt"></div></div>`).join('');
+    $('buildings').querySelectorAll('.bld[data-i]').forEach(el=>{
+      const i=+el.dataset.i;
+      el.addEventListener('click',e=>{if(e.target.classList.contains('sell'))return;const n=qty==='Max'?bMaxAfford(S,i,Date.now()):qty;if(buyBuilding(S,i,n,Date.now())){lastInput=Date.now();afterChange();}});
+      el.addEventListener('mouseenter',()=>showTip(el,()=>bldTip(i)));
+      el.addEventListener('mouseleave',hideTip);
+    });
+    $('buildings').addEventListener('click',sellHandler);
+  }
+  for(let i=0;i<visible;i++){
+    const n=qty==='Max'?Math.max(1,bMaxAfford(S,i,now)):qty;
+    const c=bCost(S,i,n,now);const ok=S.money>=c;
+    const el=$('bc'+i);if(!el)continue;
+    el.textContent=S.b[i];
+    const p=$('bp'+i);p.textContent=fe(c);p.className='price '+(ok?'ok':'ko');
+    $('bq'+i).textContent='×'+n;
+    const each=bProd(S,i,now);
+    const html=S.b[i]?`${fe(each*S.b[i],true)}/s au total · <button class="sell" data-sell="${i}">revendre 1</button>`:`+${fe(each,true)}/s chacun`;
+    const bs=$('bs'+i);if(bs._h!==html){bs.innerHTML=html;bs._h=html;}
+    el.parentElement.classList.toggle('no',!ok);
+  }
+}
+function sellHandler(e){
+  const btn=e.target.closest('[data-sell]');if(!btn)return;e.stopPropagation();
+  const i=+btn.dataset.sell;if(S.b[i]>0){S.b[i]--;const refund=BUILDINGS[i].cost*Math.pow(COST_GROWTH,S.b[i])*0.25;S.money+=refund;S.secret.sell=1;toast('Revente','+'+fe(refund)+' (à 25 % du prix)','Revente');afterChange();}
+}
+function bldTip(i){const b=BUILDINGS[i];const now=Date.now();const each=bProd(S,i,now);const tot=cps(S,now)||1;
+  return `<b>${esc(b.name)}</b><br>Chacun produit ${fe(each,true)}/s.<br>${S.b[i]} possédés : ${fe(each*S.b[i],true)}/s (${Math.round(each*S.b[i]/tot*100)} % du total).`;}
+function showTip(el,fn){if(matchMedia('(hover: none)').matches)return;const t=$('tipbox');t.innerHTML=fn();t.classList.remove('hidden');const r=el.getBoundingClientRect();
+  let x=r.left-310;if(x<8)x=Math.min(r.right+8,window.innerWidth-310);t.style.left=Math.max(8,x)+'px';t.style.top=Math.max(8,Math.min(r.top,window.innerHeight-120))+'px';}
+function hideTip(){$('tipbox').classList.add('hidden');}
+
+/* tabs */
+function tabList(){
+  const t=[['up','Améliorations']];
+  if(S.ph.idees)t.push(['proj','Projets']);
+  if(S.proj.bourse)t.push(['bourse','Bourse']);
+  t.push(['ach','Succès'],['pres','Prestige'],['stats','Stats & options']);
+  return t;
+}
+let tabsKey='';
+function buildTabs(force){
+  const T=tabList();const key=T.map(x=>x[0]).join()+'|'+tab;
+  if(!force&&key===tabsKey)return;tabsKey=key;
+  $('tabs').innerHTML=T.map(([k,l])=>`<button class="tab ${k===tab?'on':''}" data-t="${k}">${l}<span class="dot hidden" id="dot_${k}"></span></button>`).join('');
+  $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;buildTabs(true);renderPanel(true);});
+}
+let panelKey='';
+function availUpgrades(){return UPGRADES.filter(u=>!S.up[u.id]&&u.unlock(S)).sort((a,b)=>upCost(S,a)-upCost(S,b));}
+function availProjects(){return PROJECTS.filter(p=>!S.proj[p.id]&&p.cond(S));}
+function prestigeShop(){
+  return `<div class="upgrid">${PRESTIGE.map(([c,e],k)=>{const tx=UPTXT?.prestige?.[k]||{name:'Bonus '+(k+1),desc:''};const got=S.pup[k];
+    return `<button class="up ${got?'bought':S.flocons>=c?'':'no'}" data-p="${k}"><div class="t">${esc(tx.name)}</div><div class="e">${esc(PEFF_TEXT(e))}</div><div class="d">${esc(tx.desc)}</div><div class="price ${got?'':S.flocons>=c?'ok':'ko'}">${got?'Acquis':''+fmt(c)}</div></button>`;}).join('')}</div>`;
+}
+function bindPrestigeShop(root,after){
+  root.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=+b.dataset.p;const c=PRESTIGE[k][0];if(!S.pup[k]&&S.flocons>=c){S.flocons-=c;S.pup[k]=1;store();after();}});
+}
+function renderPanel(force){
+  const now=Date.now();
+  if(tab==='proj'&&!S.ph.idees)tab='up';
+  if(tab==='bourse'&&!S.proj.bourse)tab='up';
+  if(tab==='up'){
+    const av=availUpgrades();const key='up|'+av.map(u=>u.id).join(',');
+    if(force||key!==panelKey){panelKey=key;
+      const bought=UPGRADES.filter(u=>S.up[u.id]);
+      $('panel').innerHTML=(av.length?`<div class="upgrid">${av.map(u=>`<button class="up" data-u="${u.id}"><div class="t">${esc(u.name)}</div><div class="e">${esc(u.eff)}</div><div class="d">${esc(u.desc)}</div><div class="price" id="uc_${u.id}"></div></button>`).join('')}</div>`
+        :`<p class="muted">Aucune amélioration disponible pour l’instant. Continue d’investir, d’autres arriveront.</p>`)
+        +(bought.length?`<details style="margin-top:12px"><summary class="muted">Déjà achetées (${bought.length})</summary><div class="upgrid" style="margin-top:6px">${bought.map(u=>`<div class="up bought"><div class="t">${esc(u.name)}</div><div class="e">${esc(u.eff)}</div><div class="d">${esc(u.desc)}</div></div>`).join('')}</div></details>`:'');
+      $('panel').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{if(buyUpgrade(S,b.dataset.u)){lastInput=Date.now();afterChange();}});
+    }
+    av.forEach(u=>{const c=upCost(S,u);const el=$('uc_'+u.id);if(!el)return;el.textContent=fe(c);el.className='price '+(S.money>=c?'ok':'ko');el.parentElement.classList.toggle('no',S.money<c);});
+  } else if(tab==='proj'){
+    const av=availProjects();const key='proj|'+av.map(p=>p.id).join(',');
+    if(force||key!==panelKey){panelKey=key;
+      const done=PROJECTS.filter(p=>S.proj[p.id]);
+      $('panel').innerHTML=`<div class="row"><div><b>Idées</b> <span id="ideasTxt"></span></div><div class="muted" id="ideasRate"></div></div><div class="gauge"><div id="ideasBar" style="background:var(--gold)"></div></div>
+        <p class="muted">Tes moniteurs ont des Idées (si, si). Elles s’accumulent toutes seules jusqu’à la limite du stock et servent à lancer des projets.</p>
+        ${av.length?`<div class="upgrid">${av.map(p=>`<button class="up proj" data-pj="${p.id}"><div class="t">${esc(p.name)}</div><div class="e">${esc(p.eff)}</div><div class="d">${esc(p.desc)}</div><div class="cost" id="pc_${p.id}"></div></button>`).join('')}</div>`:'<p class="muted">Aucun projet pour l’instant. De nouveaux apparaîtront en grandissant.</p>'}
+        ${done.length?`<details style="margin-top:12px"><summary class="muted">Projets terminés (${done.length} / ${PROJECTS.length})</summary><div class="upgrid" style="margin-top:6px">${done.map(p=>`<div class="up bought"><div class="t">${esc(p.name)}</div><div class="e">${esc(p.eff)}</div></div>`).join('')}</div></details>`:''}`;
+      $('panel').querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>{const id=b.dataset.pj;if(buyProject(S,id)){toast('Projet terminé : '+PROJ_BY_ID[id].name,PROJ_BY_ID[id].eff,'Projet');onProject(id);afterChange();}});
+    }
+    const cap=ideaCap(S);$('ideasTxt').textContent=`${fmt(S.ideas)} / ${fmt(cap)}`;$('ideasBar').style.width=(S.ideas/cap*100)+'%';$('ideasRate').textContent=`+${fmt(ideaRate(S),true)} / s`;
+    av.forEach(p=>{const el=$('pc_'+p.id);if(!el)return;const okI=S.ideas>=p.ideas,okM=S.money>=p.money;
+      el.innerHTML=`<span class="${okI?'price ok':'price ko'}">${fmt(p.ideas)}</span> · <span class="${okM?'price ok':'price ko'}">${fe(p.money)}</span>`;el.parentElement.classList.toggle('no',!(okI&&okM));});
+  } else if(tab==='bourse'){
+    const key='bourse|'+Math.floor(now/1000);
+    if(force||key!==panelKey){panelKey=key;
+      const strat=['Livret A(lpin) : prudent','Actions remontées : équilibré','Crypto-raclette : risqué'];
+      $('panel').innerHTML=`<div class="big">${fe(S.bourse)}</div><p class="muted">placés à la Bourse des stations. Les cours bougent toutes les 20 secondes. Gains cumulés : ${fe(S.bourseGain)}. Tout ce qui est placé est perdu à la nouvelle saison : pense à retirer avant.</p>
+        <div class="row" style="justify-content:flex-start">${strat.map((t,k)=>`<button class="btn ${S.strat===k?'primary':''}" data-st="${k}">${t}</button>`).join('')}</div>
+        <div style="margin-top:8px"><button class="btn" data-dep="0.1">Placer 10 %</button><button class="btn" data-dep="0.5">Placer 50 %</button><button class="btn" data-dep="1">Tout placer</button><button class="btn primary" id="wd">Tout retirer</button></div>`;
+      $('panel').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{S.strat=+b.dataset.st;renderPanel(true);});
+      $('panel').querySelectorAll('[data-dep]').forEach(b=>b.onclick=()=>{const x=S.money*+b.dataset.dep;S.money-=x;S.bourse+=x;renderPanel(true);});
+      $('wd').onclick=()=>{S.money+=S.bourse;S.bourse=0;renderPanel(true);};
+    }
+  } else if(tab==='ach'){
+    const n=Object.keys(S.ach).length;const key='ach|'+n;
+    if(force||key!==panelKey){panelKey=key;
+      $('panel').innerHTML=`<p class="muted">${n} / ${ACH.length} succès. Chaque succès donne <b>+1 %</b> de production.</p><div class="ach">${ACH.map(a=>{const got=S.ach[a.id];
+        if(a.secret&&!got)return `<div class="a lock"><div class="t">Succès secret</div><div>???</div></div>`;
+        return `<div class="a ${got?'got':'lock'}"><div class="t">${got?'':''} ${esc(a.name)}</div><div class="muted">${esc(a.req)}</div>${got&&a.desc?`<div><i>${esc(a.desc)}</i></div>`:''}</div>`;}).join('')}</div>`;
+    }
+  } else if(tab==='pres'){
+    const pend=pendingFlocons(S);const next=Math.pow(floconsFor(S.allEarned)+1,3)*BAL.flocon;
+    const key='pres|'+pend+'|'+S.flocons+'|'+Object.keys(S.pup).length+'|'+Math.floor(now/1000);
+    if(force||key!==panelKey){panelKey=key;
+      const fp=pEff(S,'floconPow')?1.5:1;
+      const prev=Math.pow(floconsFor(S.allEarned),3)*BAL.flocon;const prog=Math.min(1,(S.allEarned-prev)/(next-prev));
+      $('panel').innerHTML=`
+        <div class="big">${fmt(S.flocons)} Flocon${S.flocons>1?'s':''} d’or</div>
+        <p class="muted">Tu as gagné ${fmt(S.floconsTotal)} Flocons d’or au total : <b>+${fmt(S.floconsTotal*fp)} %</b> de production permanente (même après les avoir dépensés).</p>
+        <div class="card" style="background:var(--panel2)">
+          <b>Nouvelle saison</b>
+          <p class="muted">La neige fond, tu repars de zéro (argent, investissements, améliorations, projets, Bourse), mais tu gardes tes Flocons d’or, tes succès et tes bonus de prestige. Avant de relancer, tu passes par l’<b>intersaison</b> pour dépenser tes Flocons d’or. Les flocons dépendent de tout l’argent gagné depuis le début : 1 pour ${fe(BAL.flocon)}, 8 pour ${fe(8*BAL.flocon)}, 27 pour ${fe(27*BAL.flocon)}…</p>
+          <p>Gain si tu recommences maintenant : <b>+${fmt(pend)} Flocon${pend>1?'s':''} d’or</b></p>
+          <div class="progress"><div style="width:${(prog*100).toFixed(1)}%"></div></div>
+          <p class="muted">Prochain flocon à ${fe(next)} gagnés au total (actuellement ${fe(S.allEarned)}).</p>
+          <button class="btn primary" id="doPres" ${pend<1?'disabled':''}>Passer à l’intersaison</button>
+        </div>
+        <h2 style="margin-top:12px">Boutique des Flocons d’or</h2>${prestigeShop()}`;
+      const btn=$('doPres');if(btn)btn.onclick=()=>{
+        const m=modal(`<h2>Fin de saison ?</h2><p>Tu vas tout revendre et passer à l’intersaison avec <b>+${fmt(pendingFlocons(S))} Flocons d’or</b> à dépenser.</p>${S.bourse>0?`<p><b>Attention :</b> tes ${fe(S.bourse)} en Bourse seront perdus.</p>`:''}<button class="btn primary" id="go">Fermer la station</button><button class="btn" data-close>Pas encore</button>`);
+        m.querySelector('#go').onclick=()=>{const g=doPrestige(S);m.remove();toast('Fin de saison !','+'+fmt(g)+' Flocons d’or','Saison');lastEra=null;checkAch();store();showInter();};
+      };
+      bindPrestigeShop($('panel'),()=>render(true));
+    }
+  } else if(tab==='stats'){
+    const key='stats|'+Math.floor(now/1000);
+    if(force||key!==panelKey){panelKey=key;
+      const c=cps(S,now);
+      const rows=[['Argent gagné cette saison',fe(S.runEarned)],['Argent gagné depuis toujours',fe(S.allEarned)],['Production',fe(c,true)+' / s'],['Valeur d’un clic',fe(clickValue(S,now),true)],
+        ['Clics (total)',fmt(S.totalClicks)],['Argent gagné en cliquant',fe(S.clickEarned)],['Investissements possédés',fmt(S.b.reduce((a,b)=>a+b,0))],
+        ['Améliorations achetées',Object.keys(S.up).length+' / '+UPGRADES.length],['Projets terminés (total)',fmt(S.projDone)],['Succès',Object.keys(S.ach).length+' / '+ACH.length],
+        ['Gains en Bourse',fe(S.bourseGain)],['Courses de Coupe du monde',fmt(S.races||0)+(S.bestRace?` (record : ${S.bestRace} portes)`:'')],['Volé par les marmottes',fe(S.marmotLoss)],
+        ['Nouvelles saisons',fmt(S.prestiges)],['Durée de la saison',fmtTime((now-S.runStart)/1000)],['Temps de jeu total',fmtTime((now-S.start)/1000)],['Multiplicateur global','×'+fmt(prodMult(S,now),true)]];
+      $('panel').innerHTML=rows.map(([a,b])=>`<div class="stat"><span>${a}</span><span>${b}</span></div>`).join('')+`
+        <h2 style="margin-top:14px">Options</h2>
+        <p class="muted">La partie est sauvegardée automatiquement dans ce navigateur toutes les 10 secondes. Pour la transférer, exporte-la puis importe-la ailleurs.</p>
+        <button class="btn" id="bSave">Sauvegarder</button><button class="btn" id="bExp">Exporter</button><button class="btn" id="bImp">Importer</button><button class="btn" id="bTheme">Thème clair/sombre</button><button class="btn danger" id="bReset">Tout effacer</button>
+        <textarea id="io" class="hidden" placeholder="Colle ta sauvegarde ici"></textarea>`;
+      $('bSave').onclick=()=>{store();toast('Sauvegardé','','Sauvegarde');};
+      $('bExp').onclick=()=>{const io=$('io');io.classList.remove('hidden');io.value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));io.select();panelKey='frozen';};
+      $('bImp').onclick=()=>{const io=$('io');if(io.classList.contains('hidden')||!io.value.trim()){io.classList.remove('hidden');io.value='';io.focus();panelKey='frozen';return;}
+        try{S=migrate(JSON.parse(decodeURIComponent(escape(atob(io.value.trim())))));store();lastEra=null;toast('Sauvegarde importée','','Sauvegarde');render(true);if(S.inter)showInter();}catch(e){toast('Sauvegarde invalide','Vérifie le texte collé.','Erreur');}};
+      $('bTheme').onclick=()=>{const r=document.documentElement;const cur=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.dataset.theme=cur==='dark'?'light':'dark';try{localStorage.setItem(SAVE_KEY+'_theme',r.dataset.theme);}catch(e){}};
+      $('bReset').onclick=()=>{const m=modal(`<h2>Tout effacer ?</h2><p>Ta partie, tes Flocons d’or et tes succès seront perdus pour de bon.</p><button class="btn danger" id="go">Effacer</button><button class="btn" data-close>Annuler</button>`);
+        m.querySelector('#go').onclick=()=>{S=newState();store();lastEra=null;m.remove();render(true);};};
+    }
+  }
+  const nAff=availUpgrades().filter(u=>S.money>=upCost(S,u)).length;
+  const d=$('dot_up');if(d){d.textContent=nAff;d.classList.toggle('hidden',!nAff||tab==='up');}
+  const nP=availProjects().filter(p=>canProject(S,p)).length;
+  const dpj=$('dot_proj');if(dpj){dpj.textContent=nP;dpj.classList.toggle('hidden',!nP||tab==='proj');}
+  const pend=pendingFlocons(S);const dp=$('dot_pres');if(dp){dp.textContent='!';dp.classList.toggle('hidden',!(pend>=Math.max(1,S.floconsTotal*0.5))||tab==='pres');}
+}
+
+/* intersaison */
+function showInter(){
+  let el=$('inter');
+  if(!el){el=document.createElement('div');el.id='inter';el.className='inter';document.body.appendChild(el);}
+  const draw=()=>{
+    el.innerHTML=`<div class="wrap"><div class="card">
+      <h1 style="cursor:default">Intersaison</h1>
+      <p>La station est fermée, les moniteurs sont partis bronzer à la plage et la neige a fondu. C’est le moment de dépenser tes Flocons d’or avant de rouvrir.</p>
+      <div class="big">${fmt(S.flocons)} Flocon${S.flocons>1?'s':''} d’or à dépenser</div>
+      <p class="muted">Bonus permanent des flocons gagnés : +${fmt(S.floconsTotal*(pEff(S,'floconPow')?1.5:1))} % de production.</p>
+      ${prestigeShop()}
+      <div style="margin-top:14px"><button class="btn primary" id="startSeason" style="font-size:17px;padding:10px 18px">Ouvrir la saison ${S.prestiges+1}</button></div>
+    </div></div>`;
+    bindPrestigeShop(el,draw);
+    el.querySelector('#startSeason').onclick=()=>{S.inter=false;newRun(S);el.remove();lastTick=Date.now();store();render(true);toast('Saison '+(S.prestiges+1)+' ouverte','Les remontées tournent, la caisse est vide. À toi de jouer.','Saison');};
+  };
+  draw();
+}
+
+/* side boxes: snow, events, marmots */
+let snowKey='';
+function renderSnow(){
+  const box=$('snowbox');
+  if(!S.ph.neige){if(box.innerHTML)box.innerHTML='';snowKey='';return;}
+  if(snowKey!=='on'){snowKey='on';
+    box.innerHTML=`<div class="box"><div class="row"><h3>Enneigement</h3><span class="pill" id="snowPct"></span></div>
+      <div class="gauge"><div id="snowBar"></div></div>
+      <div class="muted" id="snowInfo"></div>
+      <div class="row" style="margin-top:6px"><span id="wx"></span><button class="btn" id="truck"></button></div></div>`;
+    $('truck').onclick=()=>{if(buyTruck(S,Date.now()))render(false);};
+  }
+  const now=Date.now();const w=CTXT?.weather?.[S.weather]||{name:S.weather,desc:''};
+  $('snowPct').textContent=Math.round(S.snow)+' %';
+  const col=S.snow>80?'#5aa9ff':S.snow>40?'var(--ok)':S.snow>20?'var(--gold)':'var(--warn)';
+  $('snowBar').style.width=S.snow+'%';$('snowBar').style.background=col;
+  const r=snowRate(S);const sm=snowMult(S);
+  $('snowInfo').textContent=`Production ×${fmt(sm,true).replace(/\s/g,'')} · ${r>=0?'+':''}${r.toFixed(2).replace('.',',')} %/s${S.snow>80?' · poudreuse !':S.snow<40?' · ça gratte, les clients râlent':''}`;
+  const nx=S.proj.meteo?` · ensuite : ${esc((CTXT?.weather?.[S.nextWeather]||{name:S.nextWeather}).name)}`:'';
+  $('wx').innerHTML=`<b>${esc(w.name)}</b> <span class="muted">(${Math.max(0,Math.ceil((S.weatherUntil-now)/1000))} s${nx})</span>`;
+  const t=$('truck');const c=truckCost(S,now);t.textContent=`+${Math.round(truckAmount(S))} % neige · ${fe(c)}`;t.disabled=S.money<c||S.snow>=100;
+}
+const EV_TEXT={money_small:'+30 s de production',money_big:'+3 min de production',prod_up:'Production ×1,3 pendant 2 min',sat_up:'Satisfaction +20',sat_down:'Satisfaction −20',prod_down:'Production ×0,8 pendant 2 min',snow_up:'Enneigement +30 %',snow_down:'Enneigement −20 %',ideas_up:'+30 Idées',gamble:'Quitte ou double',nothing:'Rien'};
+function applyEvent(effect){
+  const now=Date.now();const c=Math.max(cps(S,now),clickValue(S,now));
+  switch(effect){
+    case 'money_small':earn(S,c*30);return '+'+fe(c*30);
+    case 'money_big':earn(S,c*180);return '+'+fe(c*180);
+    case 'prod_up':S.effects.push({name:'Coup de boost',prod:1.3,until:now+120e3});return 'Production ×1,3 pendant 2 min';
+    case 'sat_up':S.sat=Math.min(100,S.sat+20);return 'Clients plus satisfaits (+20)';
+    case 'sat_down':S.sat=Math.max(0,S.sat-20);return 'Clients mécontents (−20)';
+    case 'prod_down':S.effects.push({name:'Coup de mou',prod:0.8,until:now+120e3});return 'Production ×0,8 pendant 2 min';
+    case 'snow_up':S.snow=Math.min(100,S.snow+30);return 'Enneigement +30 %';
+    case 'snow_down':S.snow=Math.max(0,S.snow-20);return 'Enneigement −20 %';
+    case 'ideas_up':S.ideas=Math.min(ideaCap(S),S.ideas+30);return '+30 Idées';
+    case 'gamble':if(Math.random()<0.5){earn(S,c*300);return 'Gagné : +'+fe(c*300);}else{const l=S.money*0.1;S.money-=l;return 'Perdu : −'+fe(l);}
+  }
+  return 'Il ne se passe rien. C’est reposant.';
+}
+let evKey='';
+function renderEvent(){
+  const box=$('eventbox');const ev=S.event;const now=Date.now();
+  if(!ev||ev.until<now){if(ev)S.event=null;if(box.innerHTML)box.innerHTML='';evKey='';return;}
+  const E=CTXT?.events?.[ev.i];if(!E){S.event=null;return;}
+  if(evKey!==ev.i+'|'+ev.until){evKey=ev.i+'|'+ev.until;
+    box.innerHTML=`<div class="box evt"><div class="row"><h3>${esc(E.title)}</h3><span class="pill" id="evT"></span></div><div>${esc(E.text)}</div>
+      <div class="choices">${['a','b'].map(k=>`<button class="btn" data-ch="${k}" title="${esc(EV_TEXT[E[k].effect]||'')}">${esc(E[k].label)}</button>`).join('')}</div></div>`;
+    box.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{const ch=E[b.dataset.ch];const res=applyEvent(ch.effect);S.event=null;toast(E.title,res,'Événement');render(true);});
+  }
+  $('evT').textContent=Math.ceil((ev.until-now)/1000)+' s';
+}
+let mKey='';
+function renderMarmots(){
+  const box=$('marmotbox');
+  if(!S.ph.marmottes||S.proj.paix){if(box.innerHTML)box.innerHTML='';mKey='';return;}
+  if(mKey!=='on'){mKey='on';
+    box.innerHTML=`<div class="box"><div class="row"><h3>Marmottes de l’espace</h3><span class="pill" id="mT"></span></div>
+      <div class="muted">Plus le budget de défense couvre la menace, moins elles volent. Mais chaque euro de défense est un euro qui ne skie pas.</div>
+      <label class="muted" for="defR">Budget défense : <b id="defV"></b> de la production</label>
+      <input type="range" id="defR" min="0" max="60" step="5">
+      <div class="muted" id="mInfo"></div></div>`;
+    const r=$('defR');r.value=Math.round(S.def*100);r.oninput=()=>{S.def=(+r.value)/100;render(false);};
+  }
+  const T=marmotThreat(S);const now=Date.now();
+  $('mT').textContent=`Menace ${Math.round(T*100)} %`;
+  $('defV').textContent=Math.round(S.def*100)+' %';
+  const covered=Math.min(1,S.def*defEff(S)/T);
+  $('mInfo').textContent=`Défense ×${String(defEff(S)).replace('.',',')} · couverture ${Math.round(covered*100)} % · production ×${fmt(marmotMult(S),true)} · prochaine vague dans ${Math.max(0,Math.ceil((S.nextWave-now)/1000))} s`;
+}
+
+/* station : prix du forfait, satisfaction, calendrier */
+let stKey='';
+function renderStation(){
+  const box=$('stationbox');
+  if(!S.ph.prix){if(box.innerHTML)box.innerHTML='';stKey='';return;}
+  const k='on'+(S.proj.forfaitdyn?1:0);
+  if(stKey!==k){stKey=k;
+    box.innerHTML=`<div class="box"><div class="row"><h3>Forfaits et clients</h3><span class="pill" id="calName"></span></div>
+      <div class="muted" id="calDesc"></div>
+      <label class="muted" for="priceR">Prix du forfait : <b id="priceV"></b> ${S.proj.forfaitdyn?'(réglé automatiquement)':''}</label>
+      <input type="range" id="priceR" min="0.5" max="3" step="0.1" ${S.proj.forfaitdyn?'disabled':''}>
+      <div class="row"><span class="muted">Satisfaction</span><span class="pill" id="satV"></span></div>
+      <div class="gauge"><div id="satBar"></div></div>
+      <div class="muted" id="satTxt"></div></div>`;
+    const r=$('priceR');r.value=S.price;r.oninput=()=>{S.price=+r.value;render(false);};
+  }
+  const [ci,left]=calIndex(S);const cal=CTXT?.calendar?.[ci]||{name:'Saison',desc:''};
+  $('calName').textContent=`${cal.name} · ${Math.ceil(left)} s`;
+  $('calDesc').textContent=`${cal.desc} Affluence ×${String(CAL[ci][1]).replace('.',',')}.`;
+  if(S.proj.forfaitdyn)$('priceR').value=S.price;
+  $('priceV').textContent='×'+S.price.toFixed(1).replace('.',',');
+  const tg=satTarget(S);
+  $('satV').textContent=`${Math.round(S.sat)} / 100 (tend vers ${Math.round(tg)})`;
+  $('satBar').style.width=S.sat+'%';$('satBar').style.background=S.sat>70?'var(--ok)':S.sat>40?'var(--gold)':'var(--warn)';
+  const lines=CTXT?.satisfaction||[];const li=lines[Math.min(lines.length-1,Math.floor(S.sat/20))]||'';
+  $('satTxt').textContent=`${li} Recettes ×${fmt(priceMult(S),true)}.`;
+}
+
+/* Coupe du monde : mini-jeu de descente */
+let rcKey='';
+function renderRaceBox(){
+  const box=$('racebox');
+  if(!S.proj.coupe){if(box.innerHTML)box.innerHTML='';rcKey='';return;}
+  if(rcKey!=='on'){rcKey='on';
+    box.innerHTML=`<div class="box"><div class="row"><h3>${esc(CTXT?.race?.title||'Coupe du monde')}</h3><button class="btn primary" id="raceBtn"></button></div><div class="muted">Passe un maximum de portes : chaque porte donne +4 % de production pendant 4 minutes.</div></div>`;
+    $('raceBtn').onclick=()=>{if(Date.now()>=S.raceReady)startRace();};
+  }
+  const left=Math.ceil((S.raceReady-Date.now())/1000);const b=$('raceBtn');
+  b.disabled=left>0;b.textContent=left>0?`Prochaine course dans ${fmtTime(left)}`:'Prendre le départ';
+}
+function startRace(){
+  const R=CTXT?.race||{};
+  const m=modal(`<div class="race"><h2>${esc(R.title||'Coupe du monde')}</h2><p class="muted">${esc(R.intro||'Dirige le skieur avec la souris, le doigt ou les flèches. Passe entre les drapeaux, évite les sapins.')}</p>
+    <canvas id="rc" width="320" height="420"></canvas><div class="row"><b id="rcScore">Portes : 0</b><span class="muted" id="rcTime"></span></div><div id="rcEnd"></div></div>`);
+  m.onclick=null; // pas de fermeture accidentelle pendant la course
+  const cv=m.querySelector('#rc'),ctx=cv.getContext('2d');const W=320,H=420,SY=360,DUR=30;
+  let x=W/2,tx=W/2,t=0,last=performance.now(),score=0,gates=[],trees=[],nextG=0.6,nextT=0.4,stun=0,done=false,keys={};
+  const toX=e=>{const r=cv.getBoundingClientRect();return (e.clientX-r.left)/r.width*W;};
+  cv.addEventListener('pointermove',e=>{tx=toX(e);});cv.addEventListener('pointerdown',e=>{tx=toX(e);});
+  const kd=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){keys[e.key]=e.type==='keydown';e.preventDefault();}};
+  window.addEventListener('keydown',kd);window.addEventListener('keyup',kd);
+  function frame(now){
+    if(done)return;const dt=Math.min(0.05,(now-last)/1000);last=now;t+=dt;
+    const sp=170+t*4;
+    if(keys.ArrowLeft)tx=x-200*dt*3;if(keys.ArrowRight)tx=x+200*dt*3;
+    if(stun>0)stun-=dt;else x+=Math.max(-260*dt,Math.min(260*dt,tx-x));
+    x=Math.max(14,Math.min(W-14,x));
+    nextG-=dt;if(nextG<=0&&t<DUR-1.5){const w=Math.max(56,100-t*1.4);gates.push({y:-20,cx:w/2+20+Math.random()*(W-w-40),w,done:false});nextG=1.15;}
+    nextT-=dt;if(nextT<=0&&t<DUR-1){trees.push({y:-20,x:20+Math.random()*(W-40)});nextT=0.55+Math.random()*0.5;}
+    for(const g of gates){g.y+=sp*dt;if(!g.done&&g.y>=SY){g.done=true;g.ok=Math.abs(x-g.cx)<g.w/2;if(g.ok)score++;}}
+    for(const tr of trees){tr.y+=sp*dt;if(!tr.hit&&Math.abs(tr.y-SY)<14&&Math.abs(tr.x-x)<16){tr.hit=true;stun=0.8;}}
+    gates=gates.filter(g=>g.y<H+30);trees=trees.filter(tr=>tr.y<H+30);
+    ctx.fillStyle='#f7f1e3';ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='#e6dbc2';for(let i=0;i<6;i++){const yy=((t*sp*0.5)+i*80)%H;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(W,yy+30);ctx.stroke();}
+    for(const g of gates){const col=g.done?(g.ok?'#2e7a3c':'#9a9284'):(gates.indexOf(g)%2?'#c8341f':'#1f4f8f');ctx.fillStyle=col;
+      ctx.fillRect(g.cx-g.w/2-3,g.y-18,6,22);ctx.fillRect(g.cx+g.w/2-3,g.y-18,6,22);ctx.fillRect(g.cx-g.w/2,g.y-18,10,8);ctx.fillRect(g.cx+g.w/2-10,g.y-18,10,8);}
+    ctx.font='24px serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='#2e7a3c';for(const tr of trees){ctx.beginPath();ctx.moveTo(tr.x,tr.y-14);ctx.lineTo(tr.x+10,tr.y+8);ctx.lineTo(tr.x-10,tr.y+8);ctx.fill();ctx.fillStyle='#5b3a1e';ctx.fillRect(tr.x-2,tr.y+8,4,5);ctx.fillStyle='#2e7a3c';}
+    ctx.globalAlpha=stun>0&&Math.floor(t*12)%2?0.3:1;ctx.fillStyle='#1d2430';ctx.fillRect(x-14,SY+10,28,3);ctx.fillRect(x-4,SY-14,8,18);ctx.fillStyle='#c8341f';ctx.fillRect(x-5,SY-20,10,7);ctx.fillRect(x-9,SY-10,18,6);ctx.globalAlpha=1;
+    m.querySelector('#rcScore').textContent='Portes : '+score;m.querySelector('#rcTime').textContent=Math.max(0,Math.ceil(DUR-t))+' s';
+    if(t>=DUR)return finish();
+    requestAnimationFrame(frame);
+  }
+  function finish(){
+    done=true;window.removeEventListener('keydown',kd);window.removeEventListener('keyup',kd);
+    const total=Math.max(1,Math.round((DUR-1.5-0.6)/1.15)+1);const ratio=score/total;
+    const res=(R.results||[])[Math.min(4,Math.floor(ratio*5))]||'';
+    const mult=1+0.04*score;
+    if(score>0)S.effects.push({name:'Coupe du monde',prod:mult,until:Date.now()+240e3});
+    S.raceReady=Date.now()+600e3;S.races=(S.races||0)+1;S.bestRace=Math.max(S.bestRace||0,score);
+    m.querySelector('#rcEnd').innerHTML=`<p><b>${score} porte${score>1?'s':''} sur ${total}.</b> ${esc(res)}</p><p>Production ×${fmt(mult,true)} pendant 4 minutes.</p><button class="btn primary" data-close>Retour à la station</button>`;
+    m.addEventListener('click',e=>{if(e.target.dataset.close!=null)m.remove();});
+    render(true);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* achievements */
+function checkAch(){
+  const now=Date.now();const c=cps(S,now);let n=0;
+  for(const a of ACH){if(!S.ach[a.id]&&a.test(S,c)){S.ach[a.id]=1;n++;toast('Succès : '+a.name,a.desc);}}
+  if(n&&tab==='ach')renderPanel(true);
+}
+function onProject(id){
+  if(id==='bourse')announce('bourse','La Bourse ouvre');
+  if(id==='paix')announce('paix','La paix des marmottes');
+  if(id==='final')announce('victoire','Victoire totale');
+}
+function afterChange(){checkAch();render(true);}
+
+/* news */
+function nextNews(){
+  const e=currentEra();const pool=[...(TXT?.news?.[e]||[]),...(TXT?.news?.generic||[])];
+  if(!pool.length)return;
+  $('news').innerHTML=`<b>Flash neige :</b> ${esc(pool[Math.floor(Math.random()*pool.length)])}`;
+}
+
+/* render */
+function render(force){
+  const now=Date.now();
+  S.effects=S.effects.filter(e=>e.until>now);
+  $('money').textContent=fe(S.money);
+  const c=cps(S,now);
+  $('cps').textContent=fe(c,true)+' / s'+(autoClicks(S)?` · ${autoClicks(S)} clic${autoClicks(S)>1?'s':''} auto/s`:'')+(Object.keys(S.ach).length?` · ${Object.keys(S.ach).length} succès`:'');
+  $('clickhint').textContent=`Clic sur la station : +${fe(clickValue(S,now),true)}`;
+  const eff=S.effects.map(e=>`<span class="effect">${esc(e.name)} · ${Math.ceil((e.until-now)/1000)} s</span>`).join('');
+  if($('effects')._h!==eff){$('effects').innerHTML=eff;$('effects')._h=eff;}
+  buildTabs(force);renderBuildings(force);renderPanel(force);updateScene();renderSnow();renderEvent();renderStation();renderRaceBox();renderMarmots();
+  document.title=`${fe(S.money)} · Ski Empire Idle`;
+}
+
+/* loop */
+let lastTick=Date.now(), achTick=0, saveTick=0, bourseTick=Date.now(), autoAcc=0;
+const seenPh={};
+function tick(){
+  const now=Date.now();
+  if(S.inter){lastTick=now;return;}
+  const dt=Math.max(0,(now-lastTick)/1000);lastTick=now;
+  earn(S,cps(S,now)*dt);
+  if(S.ph.marmottes&&!S.proj.paix){const full=cps(S,now)/marmotMult(S);S.marmotLoss+=Math.max(0,full*(1-S.def)-cps(S,now))*dt;}
+  autoAcc+=autoClicks(S)*dt;if(autoAcc>=1){const n=Math.floor(autoAcc);autoAcc-=n;const v=clickValue(S,now)*n;earn(S,v);S.clickEarned+=v;}
+  const before={...S.ph};
+  const ev=stepSystems(S,dt,now);
+  if(ev==='wave'){const lines=CTXT?.marmots||[];toast('Vague de marmottes n°'+S.waves,lines.length?lines[Math.floor(Math.random()*lines.length)]:'Elles reviennent, plus nombreuses.','Marmottes');}
+  for(const k of ['neige','idees','prix','marmottes'])if(S.ph[k]&&!before[k]){
+    const titles={prix:'À toi de fixer les prix',neige:'La neige, ça se gère',idees:'Les moniteurs ont des Idées',marmottes:'Alerte marmottes de l’espace'};
+    if(k==='idees')toast(titles[k],CTXT?.phases?.idees||'','Projet');else announce(k,titles[k]);
+  }
+  if(S.ph.idees&&S.b[2]>0){
+    if(!S.nextEvent)S.nextEvent=now+(240+Math.random()*240)*1000*(S.proj.evenements?0.7:1);
+    if(!S.event&&now>=S.nextEvent&&CTXT?.events?.length){S.event={i:Math.floor(Math.random()*CTXT.events.length),until:now+60e3};S.nextEvent=now+(240+Math.random()*240)*1000*(S.proj.evenements?0.7:1);}
+  }
+  if(S.proj.bourse&&now-bourseTick>=20e3){bourseTick=now;
+    if(S.bourse>0){const mu=[0.003,0.005,0.008][S.strat]*(S.proj.bourse2?1.5:1),sd=[0.002,0.02,0.06][S.strat];
+      const g=(Math.random()+Math.random()+Math.random()-1.5)*2*sd+mu;const d=S.bourse*g;S.bourse=Math.max(0,S.bourse+d);S.bourseGain+=d;}}
+  if(S.money<1&&S.allEarned>=1000)S.secret.broke=1;
+  if(now-lastInput>600e3)S.secret.idle=1;
+  if(new Date().getHours()<5)S.secret.night=1;
+  if(now-achTick>1000){achTick=now;checkAch();
+    if(S.b[BUILDINGS.length-1]>0&&!S.win){S.win=1;modal(`<h2>Le multivers est à toi !</h2><p>Toutes les stations de ski de l’univers (et des univers voisins) portent désormais le nom « ${esc(S.company)} ». Il reste un dernier projet pour tout relier en une seule piste…</p><button class="btn primary" data-close>Encore une descente</button>`);}}
+  if(now-saveTick>10e3){saveTick=now;store();}
+  render(false);
+}
+
+/* boot */
+(function boot(){
+  try{const th=localStorage.getItem(SAVE_KEY+'_theme');if(th)document.documentElement.dataset.theme=th;}catch(e){}
+  const had=load();
+  if(had&&!S.inter){
+    const away=(Date.now()-S.last)/1000;
+    if(away>60){
+      const eff=pEff(S,'offline')||0.5;const capped=Math.min(away,7*86400);const g=cps(S,Date.now())*capped*eff;
+      if(away>3600)S.secret.offline=1;
+      S.effects=[];
+      if(g>0){earn(S,g);modal(`<h2>Bon retour !</h2><p>Pendant ton absence (${fmtTime(away)}), tes moniteurs ont continué à bosser à ${Math.round(eff*100)} % :</p><p class="big">+${fe(g)}</p><button class="btn primary" data-close>Super</button>`);}
+      if(S.ph.idees)S.ideas=Math.min(ideaCap(S),S.ideas+ideaRate(S)*capped);
+    }
+  }
+  S.last=Date.now();
+  buildQty();buildTabs(true);render(true);nextNews();setInterval(nextNews,9000);
+  if(S.inter)showInter();
+  setInterval(tick,100);
+  window.addEventListener('beforeunload',store);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)store();});
+})();
+
+/* ---------- Plan vivant de la station ----------
+   Canvas 600×420 en coordonnées logiques. Un niveau de zoom par étape :
+   0 station, 1 domaine, 2 massif/nation, 3 planète, 4 système solaire, 5 galaxie, 6 multivers.
+   Chaque investissement ajoute son élément sur le plan, avec un plafond par type pour rester lisible. */
+(function(){
+const MW=600,MH=420;
+const cv=document.getElementById('clicker');const ctx=cv.getContext('2d');
+let C={};let colTick=0;
+function readColors(){
+  const cs=getComputedStyle(document.documentElement);const g=n=>cs.getPropertyValue(n).trim();
+  C={ink:g('--ink'),paper:g('--paper'),paper2:g('--paper2'),card:g('--card'),red:g('--red'),blue:g('--blue'),green:g('--green'),yellow:g('--yellow'),mount2:g('--mount2'),muted:g('--muted'),
+     snow:'#f7f1e3',snowShade:'#d9ceb4',dark:'#1d2430',pine:'#2e6b3a',pisteBlack:'#1d2430'};
+}
+function fit(){
+  const r=cv.getBoundingClientRect();const d=Math.min(2,window.devicePixelRatio||1);
+  const w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+  return [w/MW,h/MH];
+}
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const TH=[1,3,8,20,50,120,250,500];
+const thr=n=>TH.filter(t=>n>=t).length;
+const cap=(n,c)=>Math.min(c,n);
+function levelOf(){let hi=-1;for(let i=0;i<S.b.length;i++)if(S.b[i]>0)hi=i;
+  if(hi>=19)return 6;if(hi>=17)return 5;if(hi>=14)return 4;if(hi>=13)return 3;if(hi>=11)return 2;if(hi>=9)return 1;return 0;}
+
+/* apparition animée des nouveaux éléments */
+const seen={},born={};
+function pop(key,idx,count,now){
+  if(seen[key]==null){seen[key]=count;}
+  else if(count>seen[key]){for(let i=seen[key];i<count;i++)born[key+':'+i]=now;seen[key]=count;}
+  else if(count<seen[key])seen[key]=count;
+  const b=born[key+':'+idx];if(!b)return 1;const p=Math.min(1,(now-b)/500);
+  return p>=1?1:(p<0.7?p/0.7*1.25:1.25-(p-0.7)/0.3*0.25);
+}
+function withPop(x,y,s,fn){if(s===1){fn();return;}ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.translate(-x,-y);fn();ctx.restore();}
+
+/* outils de dessin */
+function poly(pts,fill,stroke,lw){ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||2;ctx.stroke();}}
+function line(pts,col,lw,dash){ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.setLineDash(dash||[]);ctx.stroke();ctx.setLineDash([]);}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
+function circle(x,y,r,fill,stroke,lw){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||2;ctx.stroke();}}
+function text(t,x,y,size,col,font,align){ctx.font=`${font||'700'} ${size}px ${font&&font.includes('mono')?'"IBM Plex Mono",monospace':'"Oswald","Arial Narrow",sans-serif'}`;ctx.fillStyle=col;ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(t,x,y);}
+function pathLen(pts){const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return L;}
+function along(pts,L,u){const d=u*L[L.length-1];let i=1;while(i<L.length-1&&L[i]<d)i++;const t=(d-L[i-1])/((L[i]-L[i-1])||1);return [pts[i-1][0]+(pts[i][0]-pts[i-1][0])*t,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*t];}
+function tree(x,y,s){poly([[x,y-10*s],[x+6*s,y+2*s],[x-6*s,y+2*s]],C.pine);rect(x-1*s,y+2*s,2*s,3*s,'#5b3a1e');}
+function hut(x,y,w,h,roof,label){rect(x-w/2,y-h,w,h,C.snow);ctx.strokeStyle=C.dark;ctx.lineWidth=1.5;ctx.strokeRect(x-w/2,y-h,w,h);poly([[x-w/2-3,y-h],[x,y-h-h*0.7],[x+w/2+3,y-h]],roof,C.dark,1.5);rect(x-2,y-h*0.55,4,h*0.55,C.dark);if(label){rect(x-w/2+2,y-h+2,w-4,7,C.red);text(label,x,y-h+5.5,6,C.snow,'700 mono','center');}}
+function skier(x,y,c,dir){rect(x-2.5,y-10,5,6,c);rect(x-1.5,y-13,3,3,C.dark);rect(x-2,y-4,1.5,3,C.dark);rect(x+0.5,y-4,1.5,3,C.dark);ctx.strokeStyle=C.dark;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x-6*dir,y-1.5);ctx.lineTo(x+6*dir,y+1.5);ctx.stroke();}
+function flakes(t,n,seed,dark){const r=rng(seed);for(let i=0;i<n;i++){const x=(r()*MW+Math.sin(t*0.7+i)*12+MW)%MW;const y=(r()*MH+t*(18+r()*30))%MH;rect(x,y,2,2,dark?'rgba(255,255,255,.7)':'#fff');}}
+function stars(n,seed,t){const r=rng(seed);for(let i=0;i<n;i++){const x=r()*MW,y=r()*MH,s=r()<0.15?2:1;ctx.globalAlpha=0.5+0.5*Math.abs(Math.sin(t*0.6+i));rect(x,y,s,s,'#efe6d2');}ctx.globalAlpha=1;}
+function banner(title,sub){
+  ctx.font='700 15px "Oswald","Arial Narrow",sans-serif';const w=ctx.measureText(title.toUpperCase()).width+18;
+  rect(0,0,w,26,C.red);text(title.toUpperCase(),9,14,15,'#f7f1e3');
+  if(sub){ctx.font='500 11px "IBM Plex Mono",monospace';const w2=ctx.measureText(sub).width+14;rect(0,26,w2,18,C.dark);text(sub,7,35.5,11,'#efe6d2','500 mono');}
+}
+
+/* ---------- niveau 0 : la station ---------- */
+const ST={};
+(function(){
+  const r=rng(7);
+  ST.far=[[0,250],[40,205],[85,228],[140,170],[190,205],[230,160],[300,120],[370,150],[420,128],[470,175],[520,150],[565,190],[600,170],[600,330],[0,330]];
+  ST.main=[[-10,330],[60,262],[120,215],[180,160],[235,110],[300,50],[352,96],[400,118],[455,172],[520,226],[610,292],[610,330]];
+  ST.shade=[[300,50],[352,96],[400,118],[455,172],[520,226],[610,292],[610,330],[350,330],[330,200]];
+  const starts=[[300,62],[284,80],[318,78],[248,112],[356,108],[205,152],[420,150],[468,192]];
+  const ends=[[250,338],[170,338],[330,338],[110,338],[420,338],[70,338],[490,338],[545,338]];
+  ST.pistes=starts.map((s,i)=>{const e=ends[i];const pts=[];const n=28;const amp=14+r()*14,fr=2+r()*1.5,ph=r()*6;for(let k=0;k<=n;k++){const u=k/n;const env=Math.sin(Math.PI*Math.min(1,u*1.15));pts.push([s[0]+(e[0]-s[0])*u+Math.sin(u*fr*Math.PI*2+ph)*amp*env,s[1]+(e[1]-s[1])*u]);}return {pts,L:pathLen(pts)};});
+  ST.pisteCol=['green','blue','red','blue','black','green','red','black'];
+  ST.trees=[];for(let i=0;i<70;i++){const x=r()*600,y=255+r()*72;const edge=y>=330-((x<300)?(x+10)*0.0:0);if(y>262+Math.abs(x-300)*-0.0)ST.trees.push([x,y,0.7+r()*0.5]);}
+  ST.trees.sort((a,b)=>a[1]-b[1]);
+  ST.teleski=[[[150,340],[188,252]],[[470,340],[452,258]],[[336,340],[350,268]]];
+  ST.telesiege=[[[226,340],[246,150]],[[396,340],[420,136]],[[106,340],[158,205]]];
+  ST.telecabine=[[[300,348],[300,64]],[[528,342],[470,184]]];
+  ST.huts=[[300,'boutique'],[255,'f'],[345,'l'],[210,'f'],[390,'l'],[165,'f'],[435,'l'],[480,'f']];
+  ST.canons=[[0,0.32],[1,0.5],[2,0.42],[0,0.7],[3,0.55],[4,0.35],[5,0.6],[6,0.45]];
+})();
+function drawLift(a,b,kind,t,idx,pk){
+  const [x1,y1]=a,[x2,y2]=b;const len=Math.hypot(x2-x1,y2-y1);
+  line([a,b],C.dark,kind==='cab'?2.5:1.5);
+  const step=kind==='ski'?28:36;for(let d=step;d<len-6;d+=step){const u=d/len;const x=x1+(x2-x1)*u,y=y1+(y2-y1)*u;rect(x-1,y,2,kind==='ski'?5:8,C.dark);rect(x-4,y-1,8,2,C.dark);}
+  rect(x1-6,y1-6,12,8,C.dark);rect(x2-5,y2-5,10,7,C.dark);
+  const n=kind==='cab'?4:kind==='chair'?8:6;const sp=kind==='cab'?0.025:kind==='chair'?0.035:0.05;
+  for(let k=0;k<n;k++){const u=((k/n)+t*sp+idx*0.13)%1;const x=x1+(x2-x1)*u,y=y1+(y2-y1)*u;
+    if(kind==='cab'){rect(x-4,y+2,8,7,C.red);rect(x-0.5,y,1,3,C.dark);}
+    else if(kind==='chair'){rect(x-0.5,y,1,4,C.dark);rect(x-3,y+4,6,2,C.blue);}
+    else{rect(x-0.5,y,1,5,C.dark);rect(x-2.5,y+5,5,1.5,C.dark);}}
+}
+function drawStation(t,now){
+  const b=S.b;
+  rect(0,0,MW,MH,'#8fb8d8');
+  circle(520,58,24,C.yellow);
+  poly(ST.far,C.mount2);
+  poly(ST.main,C.snow);poly(ST.shade,C.snowShade);
+  line(ST.main.slice(1,-1),C.dark,2);
+  poly([[300,50],[290,64],[296,62],[300,70],[306,60],[312,64]],C.dark);
+  for(const [x,y,s] of ST.trees)tree(x,y,s);
+  // pistes
+  const owned=b.slice(0,9).reduce((a,c)=>a+c,0);
+  const np=Math.min(8,1+Math.floor(Math.log2(1+owned)));
+  for(let i=0;i<np;i++){const P=ST.pistes[i];const s=pop('piste',i,np,now);
+    ctx.save();ctx.globalAlpha=Math.min(1,s);
+    line(P.pts,C.dark,6.5);line(P.pts,ST.pisteCol[i]==='black'?C.pisteBlack:C[ST.pisteCol[i]],4.5);
+    if(ST.pisteCol[i]==='black')line(P.pts,'#efe6d2',1,[4,4]);
+    ctx.restore();}
+  // canons à neige
+  const nc=cap(thr(b[7])*2,8);
+  for(let i=0;i<nc;i++){const [pi,u]=ST.canons[i];const P=ST.pistes[pi%np];const [x,y]=along(P.pts,P.L,u);const s=pop('canon',i,nc,now);
+    withPop(x+9,y,s,()=>{rect(x+6,y-3,6,4,C.dark);rect(x+9,y+1,1.5,4,C.dark);
+      for(let k=0;k<5;k++){const q=(t*1.4+k/5+i*0.3)%1;rect(x+12+q*14,y-4-q*10+Math.sin(k)*2,2,2,'#fff');}});}
+  // remontées
+  const lifts=[['ski',ST.teleski,cap(thr(b[3]),3)],['chair',ST.telesiege,cap(thr(b[5]),3)],['cab',ST.telecabine,cap(thr(b[8]),2)]];
+  lifts.forEach(([k,list,n],li)=>{for(let i=0;i<n;i++){const [a,bb]=list[i];const s=pop('lift'+k,i,n,now);withPop(a[0],a[1],s,()=>drawLift(a,bb,k,t,i));}});
+  // restaurants d'altitude
+  const nr=cap(thr(b[6]),3);
+  for(let i=0;i<nr;i++){const [x,y]=ST.telesiege[i][1];const s=pop('resto',i,nr,now);withPop(x+14,y,s,()=>{hut(x+16,y+2,16,10,C.yellow);rect(x+8,y+3,16,2,C.dark);});}
+  // village
+  rect(0,330,MW,90,'#efe6d2');rect(0,330,MW,2,C.dark);
+  line([[0,404],[600,398]],C.dark,2);line([[0,404],[600,398]],'#efe6d2',0.8,[6,6]);
+  const nf=cap(thr(b[1]),4),nl=cap(thr(b[2]),3);let fi=0,lo=0;
+  for(const [x,k] of ST.huts){
+    if(k==='boutique'){hut(x,384,30,20,C.red,'SKI');continue;}
+    if(k==='f'&&fi<nf){const s=pop('farteur',fi,nf,now);fi++;withPop(x,384,s,()=>hut(x,384,20,14,C.blue));}
+    else if(k==='l'&&lo<nl){const s=pop('location',lo,nl,now);lo++;withPop(x,384,s,()=>{hut(x,384,20,14,C.green);for(let q=0;q<3;q++)rect(x+12+q*3,374,1.5,10,C.red);});}
+  }
+  // école de ski : jardin des neiges
+  if(b[4]>0){const s=pop('ecole',0,1,now);withPop(70,370,s,()=>{
+    ctx.strokeStyle=C.red;ctx.lineWidth=1.5;ctx.setLineDash([3,2]);ctx.strokeRect(32,350,80,34);ctx.setLineDash([]);
+    rect(36,346,1.5,8,C.dark);rect(37.5,346,8,5,C.yellow);
+    const nk=cap(b[4],9);for(let i=0;i<nk;i++){const x=40+((i*17+t*14*(i%2?1:-1))%64+64)%64;const y=360+(i%3)*8;rect(x,y,3,4,i%2?C.blue:C.red);}
+  });}
+  // skieurs (moniteurs + clients)
+  const nsk=Math.max(1,cap(b[0]+Math.floor(b[2]/2),18));
+  const aff=S.ph&&S.ph.prix?Math.min(1.2,0.6+0.5*(S.sat||0)/100):1;
+  for(let i=0;i<Math.ceil(nsk*aff);i++){const P=ST.pistes[i%np];const sp=0.045+((i*37)%10)/250;const u=(t*sp+i*0.173)%1;const [x,y]=along(P.pts,P.L,u);const [x2]=along(P.pts,P.L,Math.min(1,u+0.01));
+    const s=pop('skieur',i,nsk,now);withPop(x,y,s,()=>skier(x,y,i%3===0?C.red:i%3===1?C.blue:C.yellow,x2>=x?1:-1));}
+  // neige qui tombe selon la météo
+  const w=S.ph&&S.ph.neige?({tempete:90,chutes:35}[S.weather]||0):12;flakes(t,w,3);
+  const lifts_n=lifts.reduce((a,l)=>a+l[2],0);
+  return {title:`Station « ${S.company} »`,sub:`${np} piste${np>1?'s':''} · ${lifts_n} remontée${lifts_n>1?'s':''} · ${nsk} skieur${nsk>1?'s':''}`};
+}
+
+/* ---------- niveau 1 : le domaine ---------- */
+function miniStation(x,base,h,w,seed,t,detail,hl){
+  const r=rng(seed);
+  poly([[x-w/2,base],[x-w*0.18,base-h*0.6],[x,base-h],[x+w*0.22,base-h*0.55],[x+w/2,base]],C.snow);
+  poly([[x,base-h],[x+w*0.22,base-h*0.55],[x+w/2,base],[x+w*0.05,base]],C.snowShade);
+  line([[x-w/2,base],[x-w*0.18,base-h*0.6],[x,base-h],[x+w*0.22,base-h*0.55],[x+w/2,base]],C.dark,1.5);
+  const cols=[C.green,C.blue,C.red,C.pisteBlack];
+  for(let i=0;i<detail;i++){const sx=x+(r()-0.5)*w*0.2,ex=x+(r()-0.5)*w*0.8;const pts=[];for(let k=0;k<=5;k++){const u=k/5;pts.push([sx+(ex-sx)*u+(k%2?6:-6)*(k<5?1:0),base-h+6+(h-8)*u]);}line(pts,cols[i%4],2.5);}
+  line([[x-w*0.25,base],[x-w*0.05,base-h*0.75]],C.dark,1);
+  for(let i=0;i<4;i++){const hx=x-w*0.3+i*w*0.18;rect(hx-3,base-6,6,6,i===0?C.red:C.card);}
+  for(let i=0;i<detail;i++){const u=(t*0.06+i*0.27)%1;rect(x+(r()-0.5)*w*0.5*(1-u)+(u-0.5)*6,base-h+8+(h-12)*u,2,3,C.red);}
+  if(hl){rect(x-1,base-h-22,2,22,C.dark);rect(x+1,base-h-22,14,8,C.red);}
+}
+function drawDomaine(t,now){
+  const b=S.b;
+  rect(0,0,MW,MH,'#8fb8d8');circle(80,60,20,C.yellow);
+  poly([[0,240],[80,180],[150,210],[230,150],[320,190],[400,140],[480,185],[560,150],[600,170],[600,300],[0,300]],C.mount2);
+  const ns=cap(1+thr(b[9]),7);
+  const slots=[[300,330,170,190],[150,320,120,150],[455,322,135,160],[60,305,90,110],[545,308,95,110],[225,270,80,95],[385,268,85,100]];
+  const order=[3,1,5,0,6,2,4];const drawn=[];for(let i=0;i<ns;i++)drawn.push(i);
+  const nl=cap(thr(b[10]),ns-1);
+  const vis=drawn.map(i=>slots[i]).sort((a,c)=>a[1]-c[1]);
+  for(const sl of vis){const i=slots.indexOf(sl);const s=pop('dstation',i,ns,now);withPop(sl[0],sl[1],s,()=>miniStation(sl[0],sl[1],sl[2],sl[3],100+i,t,Math.min(4,1+thr(b[9])),i===0));}
+  // liaisons entre stations (téléphériques)
+  for(let i=0;i<nl;i++){const a=slots[i],c=slots[i+1];const A=[a[0],a[1]-a[2]],B=[c[0],c[1]-c[2]];const s=pop('dlink',i,nl,now);
+    ctx.globalAlpha=Math.min(1,s);line([A,B],C.dark,1.5);for(let k=0;k<3;k++){const u=(t*0.04+k/3+i*0.2)%1;rect(A[0]+(B[0]-A[0])*u-3,A[1]+(B[1]-A[1])*u+2,6,5,C.red);}ctx.globalAlpha=1;}
+  rect(0,330,MW,90,'#efe6d2');rect(0,330,MW,2,C.dark);
+  for(let i=0;i<14;i++)tree(20+i*44,345+(i%3)*14,0.9);
+  const vill=cap(3+thr(b[9])*2+thr(b[10])*2,16);for(let i=0;i<vill;i++){const x=40+i*34;const s=pop('dvill',i,vill,now);withPop(x,400,s,()=>hut(x,400,14,10,i%3===0?C.red:i%3===1?C.blue:C.green));}
+  const S_=S.ph&&S.ph.neige?({tempete:90,chutes:35}[S.weather]||0):10;flakes(t,S_,5);
+  return {title:`Domaine « ${S.company} »`,sub:`${ns} station${ns>1?'s':''} · ${nl} liaison${nl>1?'s':''}`};
+}
+
+/* ---------- niveau 2 : massif et nation (carte) ---------- */
+const MAP2={};
+(function(){const r=rng(21);
+  const land=[];for(let i=0;i<28;i++){const a=i/28*Math.PI*2;const rr=170+r()*45+Math.sin(a*3)*18;land.push([300+Math.cos(a)*rr*1.35,215+Math.sin(a)*rr*0.85]);}
+  MAP2.land=land;MAP2.mounts=[];for(let i=0;i<60;i++){const a=r()*Math.PI*2,d=r();MAP2.mounts.push([300+Math.cos(a)*d*190,200+Math.sin(a)*d*120,0.7+r()*0.6]);}
+  MAP2.mounts.sort((a,b)=>a[1]-b[1]);
+  MAP2.st=[];for(let i=0;i<40;i++){const a=r()*Math.PI*2,d=0.15+r()*0.8;MAP2.st.push([300+Math.cos(a)*d*200,212+Math.sin(a)*d*130]);}
+  MAP2.lakes=[[150,300,26,12],[455,120,20,10],[380,320,16,8]];
+})();
+function drawMassif(t,now){
+  const b=S.b;
+  rect(0,0,MW,MH,'#7fa9cf');
+  for(let i=0;i<8;i++)line([[0,30+i*55+Math.sin(t*0.3+i)*3],[600,40+i*55+Math.sin(t*0.3+i+1)*3]],'rgba(255,255,255,.18)',1);
+  poly(MAP2.land,'#efe6d2',C.dark,2);
+  for(const [x,y,rx,ry] of MAP2.lakes){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle='#7fa9cf';ctx.fill();ctx.strokeStyle=C.dark;ctx.lineWidth=1;ctx.stroke();}
+  const nm=cap(10+thr(b[11])*7,60);
+  for(let i=0;i<nm;i++){const [x,y,s]=MAP2.mounts[i];const p=pop('mnt',i,nm,now);withPop(x,y,p,()=>{poly([[x-9*s,y+6*s],[x,y-9*s],[x+9*s,y+6*s]],C.mount2,C.dark,1);poly([[x-3*s,y-4.5*s],[x,y-9*s],[x+3*s,y-4.5*s]],'#f7f1e3');});}
+  const nst=cap(3+thr(b[11])*4+thr(b[12])*4,40);
+  for(let i=1;i<nst;i++){let best=0,bd=1e9;for(let j=0;j<i;j++){const d=Math.hypot(MAP2.st[i][0]-MAP2.st[j][0],MAP2.st[i][1]-MAP2.st[j][1]);if(d<bd){bd=d;best=j;}}line([MAP2.st[i],MAP2.st[best]],C.dark,1,[3,3]);}
+  for(let i=0;i<nst;i++){const [x,y]=MAP2.st[i];const p=pop('mst',i,nst,now);withPop(x,y,p,()=>{rect(x-4,y-4,8,8,i===0?C.red:C.card);ctx.strokeStyle=C.dark;ctx.lineWidth=1.5;ctx.strokeRect(x-4,y-4,8,8);});}
+  if(b[12]>0){line([...MAP2.land.map(([x,y])=>[300+(x-300)*0.92,215+(y-215)*0.92]),[300+(MAP2.land[0][0]-300)*0.92,215+(MAP2.land[0][1]-215)*0.92]],C.red,2,[8,5]);
+    const nfl=cap(thr(b[12]),8);for(let i=0;i<nfl;i++){const [x,y]=MAP2.st[i*3+1];const p=pop('flag',i,nfl,now);withPop(x,y,p,()=>{rect(x+4,y-18,1.5,16,C.dark);const wv=Math.sin(t*3+i)*2;poly([[x+5.5,y-18],[x+17,y-15+wv],[x+5.5,y-11]],C.red);});}}
+  // rose des vents
+  line([[555,40],[555,80]],C.dark,1.5);line([[535,60],[575,60]],C.dark,1.5);poly([[555,34],[551,46],[559,46]],C.red);text('N',555,26,11,C.dark,'700','center');
+  const pl=Math.round(0.2*(S.b[11]+S.b[12]))+nst;
+  return {title:b[12]>0?`Nation « ${S.company} »`:`Massif « ${S.company} »`,sub:`${nst} stations sur la carte · ${nm} sommets`};
+}
+
+/* ---------- niveau 3 : la planète ---------- */
+const PL={};(function(){const r=rng(33);PL.blobs=[];for(let c=0;c<7;c++){const la=(r()-0.5)*Math.PI*0.9,lo=r()*Math.PI*2;for(let i=0;i<16;i++)PL.blobs.push([la+(r()-0.5)*0.7,lo+(r()-0.5)*0.9,10+r()*16]);}PL.st=[];for(let i=0;i<60;i++)PL.st.push([(r()-0.5)*Math.PI*1.3,r()*Math.PI*2]);})();
+function drawPlanete(t,now){
+  const b=S.b;rect(0,0,MW,MH,'#151a2e');stars(120,9,t);
+  const cx=300,cy=218,R=155,rot=t*0.08;
+  circle(cx,cy,R,'#3f6f9e');
+  const snowLat=(75-10*thr(b[13]))*Math.PI/180;
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.clip();
+  for(const [lat,lon,sz] of PL.blobs){const l=lon+rot;const z=Math.cos(lat)*Math.cos(l);if(z<0)continue;const x=cx+R*Math.cos(lat)*Math.sin(l),y=cy-R*Math.sin(lat);
+    circle(x,y,sz*(0.4+0.6*z),Math.abs(lat)>snowLat?'#f7f1e3':'#6f8f4a');}
+  const capY=R*Math.sin(snowLat);const wave=(sgn)=>{ctx.beginPath();ctx.moveTo(cx-R,cy+sgn*R*1.1);for(let x=-R;x<=R;x+=6)ctx.lineTo(cx+x,(sgn<0?cy-capY:cy+capY)+Math.sin(x*0.08+rot*6)*5);ctx.lineTo(cx+R,cy+sgn*R*1.1);ctx.closePath();ctx.fillStyle='#f7f1e3';ctx.fill();};wave(-1);wave(1);
+  const nst=cap(4+thr(b[13])*6,60);
+  for(let i=0;i<nst;i++){const [lat,lon]=PL.st[i];const l=lon+rot;const z=Math.cos(lat)*Math.cos(l);if(z<0.1)continue;const x=cx+R*Math.cos(lat)*Math.sin(l),y=cy-R*Math.sin(lat);const p=pop('pst',i,nst,now);withPop(x,y,p,()=>{rect(x-2.5,y-2.5,5,5,C.red);});}
+  ctx.globalAlpha=0.22;rect(cx,cy-R,R,2*R,'#000');ctx.globalAlpha=1;
+  ctx.restore();circle(cx,cy,R,null,'#efe6d2',3);
+  const pct=Math.round(100*(1-Math.sin(snowLat)));
+  return {title:'Planète blanche',sub:`${pct} % de la Terre sous la neige · ${nst} stations visibles`};
+}
+
+/* ---------- niveau 4 : système solaire ---------- */
+function drawSolaire(t,now){
+  const b=S.b;rect(0,0,MW,MH,'#121624');stars(140,11,t);
+  const sx=-40,sy=230;circle(sx,sy,90,C.yellow);
+  const orbit=(r)=>{ctx.beginPath();ctx.ellipse(sx,sy,r,r*0.42,0,0,Math.PI*2);ctx.strokeStyle='rgba(239,230,210,.35)';ctx.lineWidth=1;ctx.stroke();};
+  const pos=(r,a)=>[sx+Math.cos(a)*r,sy+Math.sin(a)*r*0.42];
+  [220,330,500].forEach(orbit);
+  // Terre + Lune
+  const [ex,ey]=pos(220,-0.5+t*0.03);circle(ex,ey,20,'#3f6f9e');ctx.save();ctx.beginPath();ctx.arc(ex,ey,20,0,Math.PI*2);ctx.clip();rect(ex-20,ey-20,40,10+thr(b[13])*1.5,'#f7f1e3');rect(ex-20,ey+10-thr(b[13])*1.5,40,12,'#f7f1e3');ctx.restore();circle(ex,ey,20,null,'#efe6d2',1.5);
+  const ma=t*0.4;const mx=ex+Math.cos(ma)*44,my=ey+Math.sin(ma)*20;circle(mx,my,9,'#c9c2b0');
+  if(b[14]>0){const p=pop('dome',0,1,now);withPop(mx,my,p,()=>{ctx.beginPath();ctx.arc(mx,my-6,5,Math.PI,0);ctx.fillStyle='rgba(247,241,227,.9)';ctx.fill();});
+    text('LUNE',mx,my+16,9,'#efe6d2','700 mono','center');}
+  text('TERRE',ex,ey+31,10,'#efe6d2','700 mono','center');
+  // Mars et ses canons
+  const [rx,ry]=pos(330,0.25+t*0.022);circle(rx,ry,17,C.red);circle(rx,ry,17,null,'#efe6d2',1.5);
+  if(b[15]>0){const nc=cap(thr(b[15])*4,24);for(let i=0;i<nc;i++){const q=(t*0.8+i/nc)%1;const a=i/nc*Math.PI*2;rect(rx+Math.cos(a)*(18+q*20),ry+Math.sin(a)*(18+q*20),2,2,'#fff');}rect(rx-11,ry-15,22,6,'rgba(247,241,227,.9)');}
+  text('MARS',rx,ry+28,10,'#efe6d2','700 mono','center');
+  // Saturne et ses anneaux skiables
+  const [tx,ty]=pos(500,-0.12+t*0.012);
+  ctx.beginPath();ctx.ellipse(tx,ty,56,15,-0.25,0,Math.PI*2);ctx.strokeStyle='#d9b46a';ctx.lineWidth=8;ctx.stroke();
+  circle(tx,ty,28,'#d9b46a');circle(tx,ty,28,null,'#efe6d2',1.5);
+  if(b[16]>0){const np=cap(thr(b[16]),4);const cols=[C.green,C.blue,C.red,'#efe6d2'];for(let i=0;i<np;i++){ctx.beginPath();ctx.ellipse(tx,ty,51+i*4,13+i,-0.25,t*0.5+i,t*0.5+i+1.2);ctx.strokeStyle=cols[i];ctx.lineWidth=2;ctx.stroke();}}
+  ctx.beginPath();ctx.ellipse(tx,ty,56,15,-0.25,Math.PI*1.08,Math.PI*1.92);ctx.strokeStyle='#d9b46a';ctx.lineWidth=4;ctx.stroke();
+  text('SATURNE',tx,ty+44,10,'#efe6d2','700 mono','center');
+  // navettes
+  for(let i=0;i<cap(thr(b[14]+b[15]+b[16]),6);i++){const u=(t*0.05+i/6)%1;const [ax,ay]=[ex,ey],[bx,by]=i%2?[rx,ry]:[tx,ty];rect(ax+(bx-ax)*u,ay+(by-ay)*u,3,2,'#efe6d2');}
+  const ws=[b[14]>0,b[15]>0,b[16]>0].filter(Boolean).length+1;
+  return {title:'Système solaire skiable',sub:`${ws} astre${ws>1?'s':''} équipé${ws>1?'s':''} · ${fmt(b[14]+b[15]+b[16])} installations spatiales`};
+}
+
+/* ---------- niveau 5 : galaxie ---------- */
+const GX={};(function(){const r=rng(55);GX.st=[];for(let i=0;i<420;i++){const arm=i%3;const d=r();const a=arm*2.094+d*5.2+(r()-0.5)*0.5;GX.st.push([d*230+8,a,r()]);}})();
+function drawGalaxie(t,now){
+  const b=S.b;rect(0,0,MW,MH,'#0f1220');stars(80,13,t);
+  const cx=300,cy=215,rot=t*0.02;
+  for(const [d,a,k] of GX.st){const x=cx+Math.cos(a+rot)*d,y=cy+Math.sin(a+rot)*d*0.55;rect(x,y,k>0.92?2:1,k>0.92?2:1,k>0.7?'#efe6d2':'#8a6fc8');}
+  const nst=cap(5+thr(b[17])*7,60);let prev=null;
+  for(let i=0;i<nst;i++){const [d,a]=GX.st[i*7];const x=cx+Math.cos(a+rot)*d,y=cy+Math.sin(a+rot)*d*0.55;if(prev)line([prev,[x,y]],'rgba(239,230,210,.5)',1,[3,3]);prev=[x,y];const p=pop('gst',i,nst,now);withPop(x,y,p,()=>{rect(x-2.5,y-2.5,5,5,[C.green,C.blue,C.red][i%3]);});}
+  if(b[18]>0){circle(cx,cy,20,'#000');for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(cx,cy,28+i*6,9+i*2,0.2,t*1.5+i,t*1.5+i+2.4);ctx.strokeStyle=i===1?C.red:C.yellow;ctx.lineWidth=2;ctx.stroke();}
+    const nsk=cap(thr(b[18])*4,24);for(let i=0;i<nsk;i++){const q=(t*0.1+i/nsk)%1;const a=i*2.4+q*8;const d=(1-q)*150+22;rect(cx+Math.cos(a)*d,cy+Math.sin(a)*d*0.55,2,3,C.red);}}
+  else circle(cx,cy,10,'#efe6d2');
+  return {title:'Galaxie des neiges',sub:`${nst} systèmes reliés${b[18]>0?' · un trou noir à poudreuse':''}`};
+}
+
+/* ---------- niveau 6 : multivers ---------- */
+function drawMultivers(t,now){
+  const b=S.b;rect(0,0,MW,MH,'#1a1430');stars(60,17,t);
+  const nu=cap(2+thr(b[19])*2,14);const r=rng(77);const pts=[];
+  const rows=Math.ceil(nu/5),y0=235-(rows-1)*62;for(let i=0;i<nu;i++){const col=i%5,row=Math.floor(i/5);const inRow=Math.min(5,nu-row*5);pts.push([300+(col-(inRow-1)/2)*112+(r()-0.5)*16,y0+row*124+(r()-0.5)*16+Math.sin(t*0.5+i)*4,38+r()*12]);}
+  for(let i=1;i<nu;i++)line([pts[i-1].slice(0,2),pts[i].slice(0,2)],'rgba(239,230,210,.35)',1,[4,4]);
+  pts.forEach(([x,y,R],i)=>{const p=pop('univ',i,nu,now);withPop(x,y,p,()=>{circle(x,y,R,'rgba(239,230,210,.08)','#efe6d2',1.5);
+    for(let k=0;k<26;k++){const d=k/26*R*0.8;const a=k*0.7+t*0.2*(i%2?1:-1);rect(x+Math.cos(a)*d,y+Math.sin(a)*d,1.5,1.5,k%5?'#8a6fc8':'#efe6d2');}});});
+  if(S.proj&&S.proj.final){const path=pts.map(p=>[p[0],p[1]]);line(path,C.red,3,[10,6]);const L=pathLen(path);const [x,y]=along(path,L,(t*0.03)%1);skier(x,y,C.red,1);}
+  return {title:'Multivers skiable',sub:`${nu} univers sous forfait${S.proj&&S.proj.final?' · Grand Slalom Cosmique ouvert':''}`};
+}
+
+const LEVELS=[drawStation,drawDomaine,drawMassif,drawPlanete,drawSolaire,drawGalaxie,drawMultivers];
+let cur=null,prev=null,transStart=0;const t0=performance.now();
+function frame(nowP){
+  requestAnimationFrame(frame);
+  if(document.hidden)return;
+  const now=Date.now();if(now-colTick>1500){colTick=now;readColors();}
+  const [sx,sy]=fit();const t=(nowP-t0)/1000;
+  const L=levelOf();
+  if(cur===null)cur=L;
+  if(L!==cur){prev=cur;cur=L;transStart=nowP;}
+  ctx.setTransform(sx,0,0,sy,0,0);
+  let info;
+  const p=prev!==null?Math.min(1,(nowP-transStart)/1600):1;
+  if(prev!==null&&p<1){
+    const e=p*p*(3-2*p);const zoomOut=cur>prev;
+    ctx.save();ctx.translate(MW/2,MH/2);const s1=zoomOut?1-0.75*e:1+2*e;ctx.scale(s1,s1);ctx.translate(-MW/2,-MH/2);LEVELS[prev](t,now);ctx.restore();
+    ctx.save();ctx.globalAlpha=e;ctx.translate(MW/2,MH/2);const s2=zoomOut?3-2*e:0.4+0.6*e;ctx.scale(s2,s2);ctx.translate(-MW/2,-MH/2);info=LEVELS[cur](t,now);ctx.restore();
+  } else {prev=null;info=LEVELS[cur](t,now);}
+  ctx.setTransform(sx,0,0,sy,0,0);ctx.globalAlpha=1;
+  banner(info.title,info.sub);
+  ctx.strokeStyle=C.dark;ctx.lineWidth=2;ctx.strokeRect(1,1,MW-2,MH-2);
+  const ms=document.getElementById('mapstat');if(ms&&ms._t!==info.sub){ms._t=info.sub;ms.textContent=['Vue station','Vue domaine','Vue carte','Vue planète','Vue système solaire','Vue galaxie','Vue multivers'][cur];}
+}
+readColors();requestAnimationFrame(frame);
+})();
+
+</script>
+</body>
+</html>

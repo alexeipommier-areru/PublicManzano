@@ -1,6 +1,7 @@
 # PublicManzano
 
-Dépôt public de Alexei. Page d'accueil en ligne : https://alexeipommier-areru.github.io/PublicManzano/
+Dépôt public de Alexei. Page d'accueil en ligne : https://alexeipommier-areru.github.io/PublicManzano/ : un village en pixel art (style du Village des agents) avec une maison par projet ; `liste.html` en donne la version en liste. Les sprites sont dans `hub/` ; `hub/dessin_maisons.py` redessine le port, le chalet de biathlon et le chalet de la station.
+- [empire-ski](empire-ski/) : Ski Empire Idle, jeu idle (clicker) : vends des skis et étends ta station jusqu'au multivers. Sauvegarde dans le navigateur.
 
 - [ligne-de-tir](ligne-de-tir/) : jeu de cartes du biathlon en pixel art (paquets, album, quêtes) avec des mini-jeux : stand de tir, ski, quiz, combos et solitaire. À jouer en ligne : https://alexeipommier-areru.github.io/PublicManzano/ligne-de-tir/ . Le fichier `index.html` est construit par `build.py` à partir de `src.html` et de `parts/`.
 - [val-clair](val-clair/) : Chroniques de Val-Clair, jeu de stratégie et de gestion médiéval fantastique. On fait grandir un hameau jusqu'à la cité : constructions, villageois, ressources, saisons, exploration, commerce et quêtes. À jouer en ligne (sur ordinateur) : https://alexeipommier-areru.github.io/PublicManzano/val-clair/

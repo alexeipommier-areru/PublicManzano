@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le village des projets · Alexei</title>
+<meta name="description" content="Un village en 2.5D peuplé de lutins : chaque bâtiment mène à ses projets.">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:#0d1530;color:#eef4ff;font-family:"Trebuchet MS",system-ui,sans-serif}
+#stage{display:grid;place-items:start center}
+#wrap{position:relative;width:min(100vw,1800px);aspect-ratio:1600/1400}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pin{position:absolute;transform:translate(-50%,-100%);z-index:3;border:0;cursor:pointer;color:#fff;
+  font:700 clamp(10px,1.35vw,17px)/1 "Trebuchet MS",system-ui,sans-serif;letter-spacing:.02em;
+  padding:.45em .9em .5em;border-radius:999px;background:linear-gradient(#ff7a59,#d9453a);
+  box-shadow:0 .25em 0 #8c2a2a,0 .5em .9em rgba(0,0,0,.35);white-space:nowrap;animation:bob 2.6s ease-in-out infinite}
+.pin small{display:block;font-weight:600;font-size:.7em;opacity:.85;margin-top:.15em}
+.pin::after{content:"";position:absolute;left:50%;bottom:-.45em;transform:translateX(-50%);border:.5em solid transparent;border-top-color:#d9453a;border-bottom:0}
+.pin:hover,.pin:focus-visible,.pin.on{background:linear-gradient(#ffd23f,#f0a21a);color:#3a2308;box-shadow:0 .25em 0 #a56a00,0 .5em .9em rgba(0,0,0,.35);outline:none}
+.pin:hover::after,.pin:focus-visible::after,.pin.on::after{border-top-color:#f0a21a}
+.pin.soft{background:linear-gradient(#5a6fa8,#3c4f86);box-shadow:0 .25em 0 #25335e,0 .5em .9em rgba(0,0,0,.35)}
+.pin.soft::after{border-top-color:#3c4f86}
+@keyframes bob{50%{margin-top:-.35em}}
+@media (prefers-reduced-motion:reduce){.pin{animation:none}}
+#top{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;pointer-events:none}
+#top>*{pointer-events:auto}
+#title{font:800 clamp(14px,2vw,24px)/1 "Trebuchet MS",system-ui,sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+#title small{display:block;font-weight:600;font-size:.55em;opacity:.8;margin-top:4px}
+#seasons{display:flex;gap:6px}
+#seasons button{font:700 13px "Trebuchet MS",system-ui,sans-serif;color:#eef4ff;background:rgba(20,30,70,.7);border:2px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 12px;cursor:pointer}
+#seasons button[aria-pressed=true]{background:#ffd23f;color:#3a2308;border-color:#ffd23f}
+#seasons button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#tip{padding:8px;text-align:center;z-index:5;font-size:13px;opacity:.85;text-shadow:0 1px 3px #000;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="stage"><div id="wrap"><canvas id="c" width="1600" height="900" aria-label="Le village : clique un bâtiment pour voir ses projets"></canvas></div></div>
+<div id="top">
+  <div id="title">Le village d'Alexei<small>Un bâtiment par thème · clique pour entrer</small></div>
+  <div id="seasons" role="group" aria-label="Saison"></div>
+</div>
+<div id="tip">Les lutins se promènent, discutent et s'occupent tout seuls. Change de saison pour voir d'autres habitants.</div>
+<noscript><p style="padding:70px 20px"><a href="liste.html" style="color:#fff">Voir la liste des projets</a></p></noscript>
+<script src="village.js"></script>
+</body>
+</html>
