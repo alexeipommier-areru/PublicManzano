@@ -1,6 +1,7 @@
 # PublicManzano
 
-Dépôt public de Alexei.
+Dépôt public de Alexei. Page d'accueil en ligne : https://alexeipommier-areru.github.io/PublicManzano/
 
+- [ligne-de-tir](ligne-de-tir/) : jeu de cartes du biathlon en pixel art (paquets, album, quêtes) avec des mini-jeux : stand de tir, ski, quiz, combos et solitaire. À jouer en ligne : https://alexeipommier-areru.github.io/PublicManzano/ligne-de-tir/ . Le fichier `index.html` est construit par `build.py` à partir de `src.html` et de `parts/`.
 - [neige-d-accueil](neige-d-accueil/) : fond d'écran animé Android (neige, lutins, décors de saison) avec mise à jour intégrée. Les versions sont dans les [Releases](../../releases) (tags `neige-v…`).
 - [cap-sur-le-havre](cap-sur-le-havre/) : jeu pour apprendre la voile à bord de BiWi, au départ du Havre. À jouer en ligne : https://alexeipommier-areru.github.io/PublicManzano/cap-sur-le-havre/
