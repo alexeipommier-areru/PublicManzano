@@ -4,232 +4,260 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le coin d'Alexei</title>
-<meta name="description" content="Les petits projets d'Alexei : des jeux à jouer dans le navigateur et une appli Android.">
+<meta name="description" content="Le village des projets d'Alexei : une maison par projet. Jeux à lancer dans le navigateur et appli Android.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jersey+15&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
-/* chiffres pixel 5x7 maison, comme dans Ligne de Tir */
-@font-face{font-family:"Jersey 15";font-weight:400;unicode-range:U+0030-0039;src:url(data:font/ttf;base64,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) format("truetype")}
-:root{
-  --bg:#0c1320;--panel:#16223a;--panel2:#1b2a46;--line:#263756;
-  --fg:#eaf0f8;--muted:#8b9cb8;--accent:#ffd23f;--snow:#f3f7fc;
-  --c-u:#5fd39a;--c-r:#4fb4ff;--c-e:#b57bff;
-  --p:3px;
-  --font:"Jersey 15","Courier New",monospace;
-}
+:root{--bg:#dfe9d2;--ink:#2a2418;--box:#fff8e1;--muted:#6b5e44;--accent:#c8341f;--wood:#8a5a33;--wood2:#c08a50;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141c14;--ink:#f1e8cf;--box:#26301f;--muted:#b9ad8c;--accent:#ff8a6a;color-scheme:dark}}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;color:var(--fg);font-family:var(--font);font-size:19px;line-height:1.3;letter-spacing:.02em;
-  background-color:var(--bg);
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' shape-rendering='crispEdges'%3E%3Cg fill='%23ffffff'%3E%3Crect x='12' y='18' width='3' height='3' opacity='.5'/%3E%3Crect x='60' y='6' width='3' height='3' opacity='.3'/%3E%3Crect x='81' y='51' width='3' height='3' opacity='.45'/%3E%3Crect x='33' y='72' width='3' height='3' opacity='.25'/%3E%3Crect x='3' y='87' width='3' height='3' opacity='.35'/%3E%3C/g%3E%3C/svg%3E"),
-    linear-gradient(#142341 0 120px,#12203b 120px 240px,#101c33 240px 360px,#0e182b 360px 480px,var(--bg) 480px);
-  background-repeat:repeat,no-repeat;image-rendering:pixelated}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.5}
+main{max-width:980px;margin:0 auto;padding:14px 12px 28px}
+h1{font:16px/1.6 "Press Start 2P",monospace;margin:0 0 4px}
+.sub{margin:0 0 12px;color:var(--muted);font-size:.9rem}
+#world{position:relative;width:100%;aspect-ratio:800/560;border:4px solid var(--ink);background:#78b852;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;cursor:pointer;display:block}
+.sign{position:absolute;transform:translate(-50%,0);z-index:2;font:inherit;cursor:pointer;white-space:nowrap;
+  font:700 clamp(8px,1.5vw,12px)/1.2 ui-monospace,Menlo,Consolas,monospace;color:#fff8e1;background:#6b4426;
+  border:2px solid #3f2a18;border-bottom-width:3px;padding:2px 6px;box-shadow:2px 2px 0 rgba(0,0,0,.3)}
+.sign:hover,.sign:focus-visible,.sign.on{background:var(--accent);outline:none}
+.sign:focus-visible{outline:3px solid #ffd45e;outline-offset:2px}
+#hint{min-height:1.5em;margin:8px 0;font-size:.9rem;color:var(--muted)}
+#dlg{background:var(--box);border:4px double var(--ink);padding:12px 14px;margin:10px 0}
+#dlg h2{font:12px/1.6 "Press Start 2P",monospace;margin:0 0 6px}
+#dlg .tags span{display:inline-block;font-size:.75rem;margin:0 6px 6px 0;padding:0 7px;border:2px solid var(--ink)}
+#dlg p{margin:6px 0}
+.btn{display:inline-block;margin:6px 8px 0 0;font:inherit;font-weight:700;color:var(--ink);background:var(--box);border:3px solid var(--ink);padding:6px 12px;cursor:pointer;text-decoration:none;box-shadow:3px 3px 0 rgba(0,0,0,.3)}
+.btn.main{background:var(--accent);color:#fff8e1}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(0,0,0,.3)}
+.btn:focus-visible{outline:3px solid #ffd45e;outline-offset:2px}
+#all{display:flex;flex-wrap:wrap;gap:4px 0}
+footer{margin-top:18px;font-size:.85rem;color:var(--muted)}
 a{color:inherit}
-.wrap{max-width:920px;margin:0 auto;padding:28px 16px 48px}
-.px{background:var(--panel);
-  box-shadow:0 calc(-1*var(--p)) 0 0 var(--line),0 var(--p) 0 0 var(--line),calc(-1*var(--p)) 0 0 0 var(--line),var(--p) 0 0 0 var(--line),
-    inset 0 var(--p) 0 0 rgba(255,255,255,.07),inset 0 calc(-1*var(--p)) 0 0 rgba(0,0,0,.28),
-    calc(3*var(--p)) calc(3*var(--p)) 0 0 rgba(0,0,0,.4)}
-header{display:flex;gap:22px;align-items:center;padding:22px;margin:6px 0 34px}
-header svg{flex:none;width:96px;height:96px}
-.eyebrow{color:var(--accent);font-size:17px;text-transform:uppercase;letter-spacing:.12em}
-h1{margin:2px 0 6px;font-size:46px;line-height:1;font-weight:400}
-h2{margin:0 0 14px;font-size:30px;font-weight:400;display:flex;align-items:center;gap:10px}
-h2::before{content:"";width:12px;height:12px;background:var(--accent);box-shadow:3px 3px 0 0 rgba(0,0,0,.4)}
-h3{margin:0;font-size:28px;font-weight:400}
-p{margin:0 0 8px}
-.muted{color:var(--muted)}
-section{margin:0 0 38px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
-.proj{padding:18px;display:flex;flex-direction:column;gap:10px}
-.proj .top{display:flex;gap:14px;align-items:center}
-.proj .top svg{flex:none;width:48px;height:48px}
-.tag{display:inline-block;font-size:15px;padding:1px 8px;margin-right:6px;background:var(--panel2);color:var(--muted);
-  box-shadow:0 -2px 0 0 var(--line),0 2px 0 0 var(--line),-2px 0 0 0 var(--line),2px 0 0 0 var(--line)}
-.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-size:21px;padding:6px 16px;
-  background:var(--accent);color:#1a1300;
-  box-shadow:0 calc(-1*var(--p)) 0 0 #8a6d00,0 var(--p) 0 0 #8a6d00,calc(-1*var(--p)) 0 0 0 #8a6d00,var(--p) 0 0 0 #8a6d00,
-    inset 0 calc(-1*var(--p)) 0 0 rgba(0,0,0,.25),calc(2*var(--p)) calc(2*var(--p)) 0 0 rgba(0,0,0,.45)}
-.btn:hover{filter:brightness(1.08)}
-.btn:active{transform:translate(var(--p),var(--p));box-shadow:0 calc(-1*var(--p)) 0 0 #8a6d00,0 var(--p) 0 0 #8a6d00,calc(-1*var(--p)) 0 0 0 #8a6d00,var(--p) 0 0 0 #8a6d00}
-.btn.alt{background:var(--panel2);color:var(--fg);
-  box-shadow:0 calc(-1*var(--p)) 0 0 var(--line),0 var(--p) 0 0 var(--line),calc(-1*var(--p)) 0 0 0 var(--line),var(--p) 0 0 0 var(--line),calc(2*var(--p)) calc(2*var(--p)) 0 0 rgba(0,0,0,.45)}
-.btn:focus-visible,.mini:focus-visible{outline:3px solid var(--snow);outline-offset:5px}
-.row{display:flex;flex-wrap:wrap;gap:14px;margin-top:auto;padding-top:6px}
-.minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:4px}
-.mini{display:block;text-decoration:none;padding:10px 12px;background:var(--panel2);
-  box-shadow:0 -2px 0 0 var(--line),0 2px 0 0 var(--line),-2px 0 0 0 var(--line),2px 0 0 0 var(--line)}
-.mini b{display:block;font-weight:400;font-size:21px;color:var(--accent)}
-.mini span{font-size:16px;color:var(--muted)}
-.mini:hover{background:#22355a}
-.feature{padding:20px}
-.feature .head{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.feature .head svg{flex:none;width:64px;height:64px}
-.tree{font-size:18px;padding:16px 20px;margin:0;list-style:none}
-.tree li{padding:4px 0;display:grid;grid-template-columns:190px 1fr;gap:12px}
-.tree code{font-family:inherit;color:var(--accent)}
-footer{color:var(--muted);font-size:17px;text-align:center}
-@media (max-width:560px){
-  header{flex-direction:column;align-items:flex-start;padding:18px}
-  header svg{width:72px;height:72px}
-  h1{font-size:38px}
-  .tree li{grid-template-columns:1fr;gap:0;padding:6px 0}
-}
-@media (prefers-reduced-motion:no-preference){
-  .flake{animation:fall 6s steps(24) infinite}
-  @keyframes fall{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
-}
+@media (max-width:560px){h1{font-size:12px}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<main>
+  <h1>Le coin d'Alexei</h1>
+  <p class="sub">Un village, une maison par projet. Clique sur une maison, ou marche avec les flèches (ZQSD) et appuie sur Entrée devant une porte.</p>
 
-<header class="px">
-  <!-- petit bonhomme en bonnet, dessiné en pixels -->
-  <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
-    <rect width="16" height="16" fill="#101c33"/>
-    <rect x="5" y="1" width="6" height="1" fill="#ffd23f"/><rect x="4" y="2" width="8" height="2" fill="#e84b4b"/>
-    <rect x="3" y="4" width="10" height="1" fill="#f3f7fc"/><rect x="7" y="0" width="2" height="1" fill="#f3f7fc"/>
-    <rect x="4" y="5" width="8" height="5" fill="#f1c49b"/>
-    <rect x="5" y="6" width="2" height="2" fill="#0c1320"/><rect x="9" y="6" width="2" height="2" fill="#0c1320"/>
-    <rect x="6" y="8" width="4" height="1" fill="#b5795a"/>
-    <rect x="3" y="10" width="10" height="2" fill="#4fb4ff"/><rect x="2" y="12" width="12" height="4" fill="#2b6fc2"/>
-    <rect x="7" y="12" width="2" height="4" fill="#ffd23f"/>
-    <rect class="flake" x="1" y="3" width="1" height="1" fill="#f3f7fc"/><rect class="flake" x="14" y="7" width="1" height="1" fill="#f3f7fc"/>
-  </svg>
-  <div>
-    <div class="eyebrow">Bienvenue</div>
-    <h1>Salut, moi c'est Alexei</h1>
-    <p>J'aime fabriquer des petits jeux et des applis pour le plaisir. Je range ici tout ce que je veux partager : des jeux à lancer directement dans le navigateur et une appli Android.</p>
-    <p class="muted">Sur GitHub : <a href="https://github.com/alexeipommier-areru">alexeipommier-areru</a></p>
+  <div id="world" role="group" aria-label="Carte du village : une maison par projet">
+    <canvas id="cv" width="800" height="560" aria-hidden="true"></canvas>
   </div>
-</header>
+  <div id="hint" aria-live="polite"></div>
 
-<section>
-  <h2>Ligne de Tir</h2>
-  <div class="px feature">
-    <div class="head">
-      <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
-        <rect width="16" height="16" fill="#0a0d12"/>
-        <rect x="3" y="2" width="10" height="12" fill="#f3f7fc"/><rect x="2" y="3" width="12" height="10" fill="#f3f7fc"/>
-        <rect x="5" y="4" width="6" height="8" fill="#0a0d12"/><rect x="4" y="5" width="8" height="6" fill="#0a0d12"/>
-        <rect x="7" y="7" width="2" height="2" fill="#ffd23f"/>
-      </svg>
-      <div style="flex:1;min-width:220px">
-        <h3>Le jeu de cartes du biathlon</h3>
-        <p><span class="tag">Jeu de cartes</span><span class="tag">Pixel art</span><span class="tag">Navigateur</span></p>
-      </div>
-      <a class="btn" href="ligne-de-tir/">▶ Jouer</a>
-    </div>
-    <p style="margin-top:12px">Ouvre des paquets, collectionne les biathlètes et les pays avec leurs finitions rares, remplis l'album et relève les quêtes. Les mini-jeux font gagner des cartouches pour acheter de nouveaux paquets. Ta progression reste enregistrée dans ton navigateur.</p>
-    <p class="muted">Ou va directement à une page :</p>
-    <div class="minis">
-      <a class="mini" href="ligne-de-tir/#shop"><b>Boutique</b><span>Ouvrir des paquets</span></a>
-      <a class="mini" href="ligne-de-tir/#album"><b>Album</b><span>Ta collection</span></a>
-      <a class="mini" href="ligne-de-tir/#quests"><b>Quêtes</b><span>Défis et succès</span></a>
-      <a class="mini" href="ligne-de-tir/#range/tir"><b>Stand de tir</b><span>5 balles, 5 cibles</span></a>
-      <a class="mini" href="ligne-de-tir/#range/ski"><b>Ski</b><span>Slalom entre les portes</span></a>
-      <a class="mini" href="ligne-de-tir/#range/quiz"><b>Quiz</b><span>Questions de biathlon</span></a>
-      <a class="mini" href="ligne-de-tir/#range/combo"><b>Combos</b><span>Joue des mains de cartes</span></a>
-      <a class="mini" href="ligne-de-tir/#range/sol"><b>Solitaire</b><span>Avec tes propres cartes</span></a>
-    </div>
-  </div>
-</section>
+  <section id="dlg" hidden aria-live="polite">
+    <h2 id="nm"></h2>
+    <div class="tags" id="tg"></div>
+    <p id="ds"></p>
+    <p id="nt" style="color:var(--muted);font-size:.85rem"></p>
+    <div id="ac"></div>
+    <button class="btn" id="cls" type="button">Fermer</button>
+  </section>
 
-<section>
-  <h2>Chroniques de Val-Clair</h2>
-  <div class="px feature">
-    <div class="head">
-      <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
-        <rect width="16" height="16" fill="#142341"/>
-        <rect x="9" y="3" width="6" height="7" fill="#4a5a78"/><rect x="11" y="1" width="2" height="2" fill="#4a5a78"/>
-        <rect x="1" y="6" width="7" height="4" fill="#8a5a33"/><rect x="2" y="4" width="5" height="2" fill="#e84b4b"/>
-        <rect x="3" y="8" width="2" height="2" fill="#2a1a0c"/><rect x="11" y="6" width="2" height="4" fill="#2a1a0c"/>
-        <rect x="12" y="0" width="2" height="1" fill="#ffd23f"/>
-        <rect y="10" width="16" height="6" fill="#3e7a3a"/><rect x="6" y="11" width="4" height="5" fill="#c9a56a"/>
-      </svg>
-      <div style="flex:1;min-width:220px">
-        <h3>Le jeu de stratégie médiéval</h3>
-        <p><span class="tag">Stratégie</span><span class="tag">Gestion</span><span class="tag">Médiéval fantastique</span><span class="tag">Navigateur</span></p>
-      </div>
-      <a class="btn" href="val-clair/">▶ Jouer</a>
-    </div>
-    <p style="margin-top:12px">Tu hérites d'un hameau oublié au pied du mont Brûlard. À toi de le faire grandir jusqu'à en faire une cité : place les maisons, fermes, camps de bûcherons, forges et tavernes sur une carte isométrique, répartis le travail entre tes villageois et gère le bois, la pierre, la nourriture et l'or au fil des saisons.</p>
-    <p>Envoie des explorateurs lever le brouillard de la vallée, à la recherche de hameaux voisins, de secrets en forêt et de tanières de loups. Commerce avec les nains et les elfes, écoute les histoires et les rumeurs de tes habitants, relève les quêtes et les événements, et défends la ville. Chaque palier, du Hameau au Bourg puis à la Cité, débloque de nouvelles constructions et un nouveau titre : de Seigneur à Duc.</p>
-    <p class="muted">À jouer sur ordinateur, à la souris et au clavier. Trois emplacements de sauvegarde, enregistrés dans ton navigateur.</p>
-  </div>
-</section>
+  <noscript><p>Cette page est une carte interactive. <a href="liste.html">Voir la liste des projets</a>.</p></noscript>
+  <footer>
+    Tout est public : <a href="https://github.com/alexeipommier-areru/PublicManzano">le dépôt sur GitHub</a> ·
+    <a href="liste.html">voir la liste des projets</a> · le style du village vient du « Village des agents ».
+  </footer>
+</main>
 
-<section>
-  <h2>Les autres projets</h2>
-  <div class="grid">
-    <article class="px proj">
-      <div class="top">
-        <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
-          <rect width="16" height="16" fill="#2a2f38"/><rect y="11" width="16" height="5" fill="#3a3f48"/>
-          <rect x="0" y="13" width="2" height="1" fill="#f3f7fc"/><rect x="5" y="13" width="2" height="1" fill="#f3f7fc"/><rect x="10" y="13" width="2" height="1" fill="#f3f7fc"/>
-          <rect x="3" y="6" width="9" height="4" fill="#e9ecf1"/><rect x="5" y="4" width="5" height="2" fill="#e9ecf1"/>
-          <rect x="6" y="5" width="3" height="1" fill="#4fb4ff"/><rect x="3" y="8" width="9" height="1" fill="#ff4a3d"/>
-          <rect x="4" y="10" width="2" height="2" fill="#111"/><rect x="9" y="10" width="2" height="2" fill="#111"/>
-        </svg>
-        <div><h3>208 GT Racing</h3><span class="tag">Jeu</span><span class="tag">Course</span><span class="tag">3D</span></div>
-      </div>
-      <p>Un jeu de course en 3D au volant d'une Peugeot 208 GT : carrière sur plusieurs circuits, contre-la-montre avec fantôme, arrêts aux stands, rivalités avec les autres pilotes, succès et émission TV d'avant-course.</p>
-      <p class="muted">Au clavier ou avec les pédales tactiles. Le modèle 3D pèse 15 Mo : le premier chargement prend un moment.</p>
-      <div class="row"><a class="btn" href="208-gt/">▶ Jouer</a></div>
-    </article>
-    <article class="px proj">
-      <div class="top">
-        <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
-          <rect width="16" height="16" fill="#1d4f8a"/><rect y="12" width="16" height="4" fill="#123a69"/>
-          <rect x="7" y="2" width="1" height="9" fill="#f3f7fc"/><rect x="8" y="3" width="4" height="7" fill="#f3f7fc"/>
-          <rect x="3" y="5" width="4" height="5" fill="#ffd23f"/><rect x="3" y="11" width="10" height="2" fill="#e84b4b"/>
-        </svg>
-        <div><h3>Cap sur Le Havre</h3><span class="tag">Jeu</span><span class="tag">Navigateur</span></div>
-      </div>
-      <p>Un jeu pour apprendre la voile à bord de BiWi, au départ du Havre : le vent, le balisage, les manœuvres et un quiz.</p>
-      <div class="row"><a class="btn" href="cap-sur-le-havre/">▶ Jouer</a></div>
-    </article>
-    <article class="px proj">
-      <div class="top">
-        <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
-          <rect width="16" height="16" fill="#142341"/>
-          <rect x="7" y="2" width="2" height="12" fill="#f3f7fc"/><rect x="2" y="7" width="12" height="2" fill="#f3f7fc"/>
-          <rect x="4" y="4" width="2" height="2" fill="#f3f7fc"/><rect x="10" y="4" width="2" height="2" fill="#f3f7fc"/>
-          <rect x="4" y="10" width="2" height="2" fill="#f3f7fc"/><rect x="10" y="10" width="2" height="2" fill="#f3f7fc"/>
-          <rect x="7" y="7" width="2" height="2" fill="#4fb4ff"/>
-        </svg>
-        <div><h3>Neige d'accueil</h3><span class="tag">Appli Android</span></div>
-      </div>
-      <p>Un fond d'écran animé pour Android : de la neige derrière les icônes, des lutins, des décors qui changent avec les saisons et un widget.</p>
-      <p class="muted">Le fond de cette page, c'est elle. Touche ❄ en bas à droite pour la régler, ou clique dans le ciel.</p>
-      <div class="row">
-        <a class="btn" href="https://github.com/alexeipommier-areru/PublicManzano/raw/main/neige-d-accueil/update/NeigeDAccueil.apk">⬇ L'APK</a>
-        <a class="btn alt" href="https://github.com/alexeipommier-areru/PublicManzano/tree/main/neige-d-accueil">Le code</a>
-      </div>
-    </article>
-  </div>
-</section>
+<script>
+/* ---------- les projets : une maison chacun ----------
+   img  : sprite (hub/houses, dessiné par hub/dessin_maisons.py ou repris du village des agents)
+   x, y : coin haut-gauche du sprite dans le monde 800 x 560
+   door : [dx, dy] position du seuil dans le sprite ; road : y de la route sur laquelle la porte s'ouvre */
+var W=800,H=560,SEA=512;
+var PROJ=[
+ {id:"neige",name:"Neige d'accueil",img:"hub/houses/h_recherches.png",x:90,y:64,w:120,h:132,door:[60,126],road:222,
+  tags:["Appli Android","Kotlin"],
+  desc:"Un fond d'écran animé pour Android : de la neige derrière les icônes, des lutins, des décors qui changent avec les saisons et un widget.",
+  note:"Une version web de sa scène est aussi prête dans le dépôt (dossier fond-neige).",
+  acts:[["⬇ L'APK","https://github.com/alexeipommier-areru/PublicManzano/raw/main/neige-d-accueil/update/NeigeDAccueil.apk",1],["Le code","https://github.com/alexeipommier-areru/PublicManzano/tree/main/neige-d-accueil"],["Le fond animé web","fond-neige/"]]},
+ {id:"valclair",name:"Chroniques de Val-Clair",img:"hub/houses/hall.png",x:560,y:68,w:176,h:128,door:[88,122],road:222,
+  tags:["Stratégie","Gestion","Médiéval fantastique"],
+  desc:"Tu hérites d'un hameau oublié au pied du mont Brûlard. Fais-le grandir jusqu'à la cité : constructions, villageois, ressources, saisons, exploration, commerce, quêtes.",
+  note:"À jouer sur ordinateur, à la souris et au clavier. Trois emplacements de sauvegarde dans ton navigateur.",
+  acts:[["▶ Jouer","val-clair/",1]]},
+ {id:"biathlon",name:"Ligne de Tir",img:"hub/houses/h_biathlon.png",x:60,y:272,w:120,h:124,door:[60,118],road:406,
+  tags:["Jeu de cartes","Biathlon","Pixel art"],
+  desc:"Ouvre des paquets, collectionne les biathlètes et les pays avec leurs finitions rares, remplis l'album et relève les quêtes. Les mini-jeux (tir, ski, quiz, combos, solitaire) font gagner des cartouches.",
+  note:"Ta progression reste enregistrée dans ton navigateur.",
+  acts:[["▶ Jouer","ligne-de-tir/",1],["Boutique","ligne-de-tir/#shop"],["Album","ligne-de-tir/#album"],["Stand de tir","ligne-de-tir/#range/tir"],["Ski","ligne-de-tir/#range/ski"]]},
+ {id:"ski",name:"Ski Empire Idle",img:"hub/houses/h_ski.png",x:290,y:262,w:132,h:134,door:[66,128],road:406,
+  tags:["Jeu idle","Clicker","Ski"],
+  desc:"Vends des paires de skis, investis dans moniteurs, fartage, téléskis et canons à neige, puis étends ton empire de la boutique jusqu'au multivers. Nouvelle saison, projets, événements et succès.",
+  note:"Idle game : la station travaille même quand tu n'es pas là. Sauvegarde dans ton navigateur.",
+  acts:[["▶ Jouer","empire-ski/",1]]},
+ {id:"208",name:"208 GT Racing",img:"hub/houses/h_voiture.png",x:560,y:296,w:120,h:100,door:[60,94],road:406,
+  tags:["Jeu","Course","3D"],
+  desc:"Un jeu de course en 3D au volant d'une Peugeot 208 GT : carrière, contre-la-montre avec fantôme, stands, rivalités, succès et émission TV d'avant-course.",
+  note:"Au clavier ou avec les pédales tactiles. Le modèle 3D pèse 15 Mo : le premier chargement prend un moment.",
+  acts:[["▶ Jouer","208-gt/",1]]},
+ {id:"havre",name:"Cap sur Le Havre",img:"hub/houses/h_port.png",x:600,y:440,w:150,h:112,door:[143,66],road:406,
+  tags:["Jeu","Voile","Quiz"],
+  desc:"Apprends la voile à bord de BiWi, au départ du Havre : le vent, le balisage, les manœuvres, et un quiz pour vérifier.",
+  note:"",
+  acts:[["▶ Jouer","cap-sur-le-havre/",1]]}
+];
+var RY=[222,406],RX=[230,480,743];   // routes : deux rues est-ouest, trois liaisons nord-sud
+var PLAZA={x:300,y:112,w:120,h:100};
+PROJ.forEach(function(p){p.dx=p.x+p.door[0];p.dy=p.y+p.door[1];p.bot=p.y+p.h});
 
-<section>
-  <h2>Ce qu'il y a dans le dépôt</h2>
-  <ul class="px tree">
-    <li><code>index.html</code><span>Cette page d'accueil.</span></li>
-    <li><code>ligne-de-tir/</code><span>Le jeu de cartes du biathlon : le jeu prêt à jouer, sa source (src.html et parts/) et le script build.py qui les assemble.</span></li>
-    <li><code>val-clair/</code><span>Le jeu de stratégie médiéval, en HTML et JavaScript (moteur, contenu des quêtes et rumeurs).</span></li>
-    <li><code>208-gt/</code><span>Le jeu de course 208 GT : la page du jeu et le modèle 3D de la voiture (glTF dans un script).</span></li>
-    <li><code>cap-sur-le-havre/</code><span>Le jeu de voile, en HTML et JavaScript.</span></li>
-    <li><code>neige-d-accueil/</code><span>L'appli Android en Kotlin, ses captures d'écran et l'APK à installer.</span></li>
-    <li><code>fond-neige/</code><span>Le fond animé de cette page : la scène de l'appli Android compilée en JavaScript, et son panneau de réglages.</span></li>
-  </ul>
-  <p class="muted" style="margin-top:14px">Tout le code est public : <a href="https://github.com/alexeipommier-areru/PublicManzano">voir le dépôt sur GitHub</a>.</p>
-</section>
+/* ---------- le monde ---------- */
+var cv=document.getElementById("cv"),ctx=cv.getContext("2d"),world=document.getElementById("world");
+ctx.imageSmoothingEnabled=false;
+var IM={},need=0,ready=0;
+function img(k,src){need++;var i=new Image();i.onload=function(){ready++;if(ready===need)start()};i.onerror=function(){ready++;if(ready===need)start()};i.src=src;IM[k]=i}
+["grass_0","grass_1","grass_2","grass_3","grass_4","grass_5","dirt_0","dirt_1","dirt_2","plaza_0","water_0"].forEach(function(n){img(n,"hub/tiles/"+n+".png")});
+["chene","sapin","cerisier"].forEach(function(n){img("t_"+n,"hub/trees/"+n+".png")});
+["down","up","left","right"].forEach(function(d){img("pl_"+d,"hub/chars/player_"+d+".png")});
+img("car","hub/car_208.png");
+PROJ.forEach(function(p){img("h_"+p.id,p.img)});
 
-<footer>Fait par Alexei · hébergé sur GitHub Pages</footer>
-</div>
-<script src="fond-neige/neige.js"></script>
-<script src="fond-neige/fond.js"></script>
+function rng(s){return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+var rand=rng(20261201),GROUND=document.createElement("canvas");GROUND.width=W;GROUND.height=H;
+var TREES=[];
+function inRect(x,y,r,m){return x>r.x-m&&x<r.x+r.w+m&&y>r.y-m&&y<r.y+r.h+m}
+function roadsRects(){var r=[];RY.forEach(function(y){r.push({x:0,y:y-10,w:W,h:20})});RX.forEach(function(x){r.push({x:x-10,y:RY[0],w:20,h:(x===743?506:RY[1])-RY[0]})});
+  PROJ.forEach(function(p){if(p.road===222)r.push({x:p.dx-10,y:p.bot-14,w:20,h:222-p.bot+14})});return r}
+function buildGround(){
+  var g=GROUND.getContext("2d");g.imageSmoothingEnabled=false;
+  var gw=[70,6,6,6,6,6],tot=100;
+  for(var y=0;y<H;y+=16)for(var x=0;x<W;x+=16){var r=rand()*tot,k=0,a=0;for(;k<6;k++){a+=gw[k];if(r<a)break}g.drawImage(IM["grass_"+Math.min(k,5)],x,y)}
+  // mer au sud
+  for(var y=SEA;y<H;y+=16)for(var x=0;x<W;x+=16)g.drawImage(IM.water_0,x,y);
+  for(var x=0;x<W;x+=16){g.drawImage(IM.dirt_0,x,SEA-8)}
+  g.fillStyle="#8a5a33";g.fillRect(0,SEA-1,W,2);
+  // routes
+  roadsRects().forEach(function(r){for(var y=r.y;y<r.y+r.h;y+=16)for(var x=r.x;x<r.x+r.w;x+=16){var w=Math.min(16,r.x+r.w-x),h=Math.min(16,r.y+r.h-y);g.drawImage(IM["dirt_"+Math.floor(rand()*3)],0,0,w,h,x,y,w,h)}});
+  // place
+  for(var y=PLAZA.y;y<PLAZA.y+PLAZA.h;y+=16)for(var x=PLAZA.x;x<PLAZA.x+PLAZA.w;x+=16){var w=Math.min(16,PLAZA.x+PLAZA.w-x),h=Math.min(16,PLAZA.y+PLAZA.h-y);g.drawImage(IM.plaza_0,0,0,w,h,x,y,w,h)}
+  g.fillStyle="#6b4426";g.fillRect(PLAZA.x-3,PLAZA.y-3,PLAZA.w+6,3);g.fillRect(PLAZA.x-3,PLAZA.y+PLAZA.h,PLAZA.w+6,3);g.fillRect(PLAZA.x-3,PLAZA.y,3,PLAZA.h);g.fillRect(PLAZA.x+PLAZA.w,PLAZA.y,3,PLAZA.h);
+  // montagnes au nord
+  [[60,8,90],[250,4,100],[520,8,110],[730,6,80]].forEach(function(m){var cx=m[0],top=m[1],hw=m[2],base=64;
+    for(var y=top;y<base;y++){var half=hw*(y-top)/(base-top);g.fillStyle=y-top<14?"#f3f7fc":(((y>>2)&1)?"#4c6a8e":"#44628a");g.fillRect(Math.round(cx-half),y,Math.round(half*2),1)}});
+  g.fillStyle="#2c3f5c";g.fillRect(0,base0(),W,3);
+  // arbres : posés au hasard, loin des maisons, routes et de la place
+  var avoid=roadsRects().concat([PLAZA]);
+  PROJ.forEach(function(p){avoid.push({x:p.x-6,y:p.y-4,w:p.w+12,h:p.h+22})});
+  for(var n=0,t=0;n<900&&t<95;n++){var x=12+rand()*(W-24),y=70+rand()*(SEA-80);
+    var bad=false;avoid.forEach(function(r){if(inRect(x,y,r,14))bad=true});if(bad)continue;
+    // les cerisiers près des maisons, les sapins sur les bords
+    var kind=x<60||x>740?"sapin":(rand()<.25?"cerisier":(rand()<.5?"chene":"sapin"));
+    TREES.push({x:x,y:y,k:kind});t++}
+  TREES.sort(function(a,b){return a.y-b.y});
+  // fleurs et cailloux en plus, discrets
+  for(var i=0;i<26;i++){var fx=10+rand()*(W-20),fy=75+rand()*(SEA-90),ok=true;avoid.forEach(function(r){if(inRect(fx,fy,r,4))ok=false});if(!ok)continue;
+    g.fillStyle="#8a8d92";g.fillRect(fx|0,fy|0,5,3);g.fillStyle="#b0b4ba";g.fillRect((fx|0)+1,fy|0,2,1)}
+}
+function base0(){return 64}
+
+/* ---------- joueur ---------- */
+var P={x:360,y:222,face:"down",moving:false,t:0,path:[],goal:null};
+var keys={},near=null,dlgFor=null;
+var FOOT=PROJ.map(function(p){return{x:p.x+12,y:p.bot-26,w:p.w-24,h:18}});
+function blocked(x,y){if(x<8||x>W-8||y<90||y>SEA-4)return true;
+  for(var i=0;i<FOOT.length;i++){var f=FOOT[i];if(x>f.x-4&&x<f.x+f.w+4&&y>f.y&&y<f.y+f.h)return true}
+  return false}
+/* ---------- chemin sur les routes (Dijkstra sur un petit graphe) ---------- */
+function network(){var pts=[],lines=[];
+  RY.forEach(function(y){lines.push({h:1,c:y,a:8,b:W-8})});
+  RX.forEach(function(x){lines.push({h:0,c:x,a:RY[0],b:x===743?506:RY[1]})});
+  return lines}
+var LINES=network();
+function snap(x,y){var best=null;LINES.forEach(function(l){var px=l.h?Math.max(l.a,Math.min(l.b,x)):l.c,py=l.h?l.c:Math.max(l.a,Math.min(l.b,y)),d=Math.hypot(px-x,py-y);if(!best||d<best.d)best={d:d,x:px,y:py}});return best}
+function route(sx,sy,tx,ty){
+  var s=snap(sx,sy),t=snap(tx,ty),nodes=[];function add(x,y){for(var i=0;i<nodes.length;i++)if(nodes[i].x===x&&nodes[i].y===y)return i;nodes.push({x:x,y:y,adj:[]});return nodes.length-1}
+  var si=add(s.x,s.y),ti=add(t.x,t.y);
+  RY.forEach(function(y){RX.forEach(function(x){add(x,y)})});
+  LINES.forEach(function(l){var on=nodes.filter(function(n){return l.h?(n.y===l.c&&n.x>=l.a&&n.x<=l.b):(n.x===l.c&&n.y>=l.a&&n.y<=l.b)}).sort(function(a,b){return l.h?a.x-b.x:a.y-b.y});
+    for(var i=0;i<on.length-1;i++){var A=on[i],B=on[i+1],d=Math.hypot(A.x-B.x,A.y-B.y);A.adj.push([B,d]);B.adj.push([A,d])}});
+  var dist=new Map(),prev=new Map(),todo=nodes.slice();nodes.forEach(function(n){dist.set(n,1e9)});dist.set(nodes[si],0);
+  while(todo.length){todo.sort(function(a,b){return dist.get(a)-dist.get(b)});var u=todo.shift();if(u===nodes[ti])break;
+    u.adj.forEach(function(e){var nd=dist.get(u)+e[1];if(nd<dist.get(e[0])){dist.set(e[0],nd);prev.set(e[0],u)}})}
+  var path=[],c=nodes[ti];while(c){path.unshift({x:c.x,y:c.y});c=prev.get(c)}
+  path.push({x:tx,y:ty});return path}
+function goTo(p,open){P.path=route(P.x,P.y,p.dx,p.dy);P.goal=open?p:null;hint(open?"Direction : "+p.name+"…":"");closeD()}
+
+/* ---------- boîte de dialogue ---------- */
+function $(i){return document.getElementById(i)}
+function hint(t){$("hint").textContent=t}
+function openD(p){dlgFor=p;$("nm").textContent=p.name;$("tg").innerHTML="";p.tags.forEach(function(t){var s=document.createElement("span");s.textContent=t;$("tg").appendChild(s)});
+  $("ds").textContent=p.desc;$("nt").textContent=p.note;$("ac").innerHTML="";
+  p.acts.forEach(function(a){var e=document.createElement("a");e.className="btn"+(a[2]?" main":"");e.href=a[1];e.textContent=a[0];$("ac").appendChild(e)});
+  $("dlg").hidden=false;var m=$("ac").querySelector(".main");if(m)m.focus({preventScroll:true});$("dlg").scrollIntoView({block:"nearest",behavior:"smooth"})}
+function closeD(){dlgFor=null;$("dlg").hidden=true}
+$("cls").onclick=closeD;
+
+/* ---------- panneaux (boutons accessibles posés sur les portes) ---------- */
+PROJ.forEach(function(p){var b=document.createElement("button");b.type="button";b.className="sign";b.textContent=p.name;b.id="s_"+p.id;
+  b.style.left=((p.dx-(p.id==="havre"?48:0))/W*100)+"%";b.style.top=((p.dy+(p.road===222?2:5))/H*100)+"%";
+  b.onclick=function(e){e.stopPropagation();goTo(p,true)};world.appendChild(b)});
+
+/* ---------- entrées ---------- */
+var K={ArrowUp:"u",ArrowDown:"d",ArrowLeft:"l",ArrowRight:"r",z:"u",w:"u",s:"d",q:"l",a:"l",d:"r"};
+addEventListener("keydown",function(e){if(e.target.closest&&e.target.closest("button,a,input"))return;var k=K[e.key]||K[(e.key||"").toLowerCase()];
+  if(k){keys[k]=1;P.path=[];P.goal=null;e.preventDefault();return}
+  if((e.key==="Enter"||e.key===" "||e.key==="e")&&near){e.preventDefault();openD(near)}
+  if(e.key==="Escape")closeD()});
+addEventListener("keyup",function(e){var k=K[e.key]||K[(e.key||"").toLowerCase()];if(k)keys[k]=0});
+cv.addEventListener("click",function(e){var r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
+  var hit=houseAt(x,y);if(hit){goTo(hit,true);return}
+  // sinon : marche vers l'endroit cliqué en suivant les routes
+  P.path=route(P.x,P.y,Math.max(10,Math.min(W-10,x)),Math.max(95,Math.min(SEA-6,y)));P.goal=null;closeD()});
+function houseAt(x,y){for(var i=PROJ.length-1;i>=0;i--){var p=PROJ[i];if(x>=p.x&&x<=p.x+p.w&&y>=p.y&&y<=p.y+p.h){
+  var c=document.createElement("canvas");c.width=p.w;c.height=p.h;var q=c.getContext("2d"),im=IM["h_"+p.id];if(!im||!im.width)return p;q.drawImage(im,0,0);
+  if(q.getImageData(Math.floor(x-p.x),Math.floor(y-p.y),1,1).data[3]>0||(Math.abs(x-p.dx)<20&&y>p.bot-30))return p}}return null}
+cv.addEventListener("mousemove",function(e){var r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H,h=houseAt(x,y);
+  PROJ.forEach(function(p){var b=$("s_"+p.id);if(b)b.classList.toggle("on",p===h)});hov=h;cv.style.cursor=h?"pointer":"default"});
+cv.addEventListener("mouseleave",function(){hov=null;PROJ.forEach(function(p){$("s_"+p.id).classList.remove("on")})});
+var hov=null;
+
+/* ---------- boucle ---------- */
+var CLOUDS=[[40,20,60],[300,12,80],[560,30,70]].map(function(c){return{x:c[0],y:c[1],w:c[2]}});
+var tint={};
+function outline(p){var k=p.id;if(tint[k])return tint[k];var c=document.createElement("canvas");c.width=p.w+4;c.height=p.h+4;var q=c.getContext("2d");
+  [[0,2],[4,2],[2,0],[2,4]].forEach(function(o){q.drawImage(IM["h_"+p.id],o[0],o[1])});q.globalCompositeOperation="source-in";q.fillStyle="#fff8e1";q.fillRect(0,0,c.width,c.height);return tint[k]=c}
+var last=0;
+function frame(ts){var dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+  // déplacement
+  var vx=0,vy=0;
+  if(P.path.length){var t=P.path[0],dx=t.x-P.x,dy=t.y-P.y,d=Math.hypot(dx,dy),s=95*dt;
+    if(d<=s){P.x=t.x;P.y=t.y;P.path.shift();if(!P.path.length&&P.goal){var g=P.goal;P.goal=null;openD(g)}}else{P.x+=dx/d*s;P.y+=dy/d*s;vx=dx;vy=dy}}
+  else{vx=(keys.r?1:0)-(keys.l?1:0);vy=(keys.d?1:0)-(keys.u?1:0);
+    if(vx||vy){var n=Math.hypot(vx,vy),s=85*dt,nx=P.x+vx/n*s,ny=P.y+vy/n*s;if(!blocked(nx,P.y))P.x=nx;else vx=0;if(!blocked(P.x,ny))P.y=ny;else vy=0}}
+  P.moving=!!(vx||vy);
+  if(P.moving){P.t+=dt;if(Math.abs(vx)>Math.abs(vy))P.face=vx<0?"left":"right";else P.face=vy<0?"up":"down"}else P.t=0;
+  // porte proche
+  var nn=null,nd=26;PROJ.forEach(function(p){var d=Math.hypot(P.x-p.dx,P.y-p.dy);if(d<nd){nd=d;nn=p}});
+  if(nn!==near){near=nn;if(!dlgFor)hint(near?"Entrée : ouvrir « "+near.name+" »":"")}
+  // dessin
+  ctx.clearRect(0,0,W,H);ctx.drawImage(GROUND,0,0);
+  var list=[];
+  TREES.forEach(function(t){list.push({y:t.y,d:function(){var im=IM["t_"+(t.k==="chene"?"chene":t.k)];ctx.drawImage(im,Math.round(t.x-12),Math.round(t.y-30))}})});
+  PROJ.forEach(function(p){list.push({y:p.bot-8,d:function(){var im=IM["h_"+p.id];
+    if(p===hov||p===near||p===dlgFor)ctx.drawImage(outline(p),p.x-2,p.y-2);ctx.drawImage(im,p.x,p.y);
+    if(p.id==="208")ctx.drawImage(IM.car,p.x+22,p.y+p.h-24,60,26)}})});
+  list.push({y:P.y,d:function(){var f=P.moving?[1,0,2,0][Math.floor(P.t*8)%4]:0,key=P.face==="left"?"right":P.face,im=IM["pl_"+key];
+    ctx.fillStyle="rgba(0,0,0,.22)";ctx.fillRect(Math.round(P.x)-5,Math.round(P.y)-1,10,3);
+    ctx.save();if(P.face==="left"){ctx.translate(Math.round(P.x)*2,0);ctx.scale(-1,1)}
+    ctx.drawImage(im,f*16,0,16,32,Math.round(P.x)-8,Math.round(P.y)-30,16,32);ctx.restore()}});
+  list.sort(function(a,b){return a.y-b.y}).forEach(function(o){o.d()});
+  // nuages
+  ctx.fillStyle="rgba(255,255,255,.5)";CLOUDS.forEach(function(c){c.x+=dt*6;if(c.x>W+20)c.x=-c.w-20;ctx.fillRect(Math.round(c.x),c.y,c.w,8);ctx.fillRect(Math.round(c.x)+10,c.y-6,c.w-26,8);ctx.fillRect(Math.round(c.x)+14,c.y+8,c.w-30,4)});
+  // panneau de la place
+  requestAnimationFrame(frame)}
+function plazaBoard(){var g=GROUND.getContext("2d");
+  g.fillStyle="#5a3a22";g.fillRect(PLAZA.x+44,PLAZA.y+40,3,22);g.fillRect(PLAZA.x+73,PLAZA.y+40,3,22);
+  g.fillStyle="#6b4a2b";g.fillRect(PLAZA.x+26,PLAZA.y+16,68,30);g.fillStyle="#c89a5a";g.fillRect(PLAZA.x+28,PLAZA.y+18,64,26);
+  g.fillStyle="#f6eed8";g.fillRect(PLAZA.x+32,PLAZA.y+22,26,8);g.fillRect(PLAZA.x+62,PLAZA.y+21,26,9);g.fillStyle="#d7382d";g.fillRect(PLAZA.x+36,PLAZA.y+23,3,3);g.fillStyle="#2a6ad8";g.fillRect(PLAZA.x+66,PLAZA.y+22,3,3);
+  g.fillStyle="#8a8a8a";[[35,26,18],[35,28,12],[66,25,20],[66,27,14]].forEach(function(l){g.fillRect(PLAZA.x+l[0],PLAZA.y+l[1],l[2],1)});
+  g.fillStyle="#6b4a2b";[[8,70],[88,70]].forEach(function(b){g.fillRect(PLAZA.x+b[0],PLAZA.y+b[1],24,4);g.fillStyle="#4a3320";g.fillRect(PLAZA.x+b[0]+2,PLAZA.y+b[1]+4,3,5);g.fillRect(PLAZA.x+b[0]+19,PLAZA.y+b[1]+4,3,5);g.fillStyle="#6b4a2b"});
+  [[10,12],[102,12]].forEach(function(b){g.fillStyle="#2a8a3a";g.beginPath();g.arc(PLAZA.x+b[0],PLAZA.y+b[1],6,0,6.3);g.fill();g.fillStyle="#d7382d";g.fillRect(PLAZA.x+b[0]-3,PLAZA.y+b[1]-2,2,2);g.fillRect(PLAZA.x+b[0]+2,PLAZA.y+b[1]+1,2,2)})}
+function start(){buildGround();plazaBoard();hint("Bienvenue ! Clique sur une maison pour choisir ton projet.");requestAnimationFrame(frame)}
+</script>
 </body>
 </html>
