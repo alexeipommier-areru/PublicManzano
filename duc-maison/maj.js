@@ -32,7 +32,7 @@ async function recuperer(rel) {
   catch (e) { dire("Impossible de joindre GitHub (" + e.message + "). On continue avec les fichiers actuels."); return; }
   var local = null; try { local = JSON.parse(fs.readFileSync(path.join(__dirname, "manifeste.json"), "utf8")).version; } catch (e) {}
   var aFaire = Object.keys(man.fichiers).filter(function (rel) { return sur(rel) && empreinte(path.join(__dirname, rel)) !== man.fichiers[rel]; });
-  if (!aFaire.length) { dire("À jour (version " + man.version + ")."); return; }
+  if (!aFaire.length && !(man.source && JSON.stringify(man.source) !== JSON.stringify(src))) { dire("À jour (version " + man.version + ")."); return; }
   console.log("Mise à jour " + (local || "?") + " -> " + man.version + " : " + aFaire.length + " fichier(s)...");
   for (var i = 0; i < aFaire.length; i++) {
     var rel = aFaire[i], contenu = await recuperer(rel);
@@ -43,6 +43,8 @@ async function recuperer(rel) {
     console.log("  " + rel);
   }
   fs.writeFileSync(path.join(__dirname, "manifeste.json"), JSON.stringify(man, null, 1));
+  // Le manifeste peut indiquer une nouvelle source (ex. passage d'une branche à main) : on la retient.
+  if (man.source && man.source.depot) { fs.writeFileSync(path.join(__dirname, "maj-source.json"), JSON.stringify(man.source) + "\n"); console.log("Les prochaines mises à jour viendront de " + man.source.depot + " (" + man.source.branche + ")."); }
   if (man.nouveautes) console.log("Nouveautés : " + man.nouveautes);
   console.log("Mise à jour terminée.");
 })().catch(function (e) { console.log("Mise à jour interrompue : " + e.message); });
