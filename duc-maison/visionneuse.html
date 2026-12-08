@@ -125,9 +125,10 @@ function nomCourt(p) {
   return p.dirigeant.nom;
 }
 function nomEntrainement(e) {   // "etape1-or-reseau-g2-200gen" -> "Réseau · graine 2 · 200 générations"
-  var m = /-(reseau|formule)-g(\d+)(?:-(\d+)gen)?/.exec(e || "");
+  var m = /etape(\d+)-(\w+)-(reseau|formule)-g(\d+)(?:-(\d+)gen)?/.exec(e || "");
   if (!m) return e || "partie chargée";
-  return (m[1] === "reseau" ? "Réseau de neurones" : "Formule à poids") + " · graine " + m[2] + (m[3] ? " · " + m[3] + " générations" : "");
+  var obj = { or: "S'enrichir", moral: "Rendre heureux", population: "Faire grandir" }[m[2]] || m[2];
+  return "Étape " + m[1] + " · " + obj + " · " + (m[3] === "reseau" ? "Réseau" : "Formule") + " · graine " + m[4] + (m[5] ? " · " + m[5] + " gén." : "");
 }
 function tailleCite(p) { return p.cite.depart.habitants + " habitants"; }
 // ---- 1. Liste des Ducs entraînés (un par entraînement)
@@ -149,7 +150,7 @@ function remplir() {
   ducs.forEach(function (d, i) {
     if (d.lancement !== lanc) { lanc = d.lancement; og = document.createElement("optgroup"); og.label = "Lancement " + (lanc || "?"); s.appendChild(og); }
     var o = document.createElement("option"); o.value = i;
-    o.textContent = nomEntrainement(d.entrainement) + (d.moyen ? " — " + Math.round(d.moyen[0].moyenne) + " or en moyenne" : "");
+    o.textContent = nomEntrainement(d.entrainement) + (d.moyen ? " — " + Math.round(d.moyen[0].moyenne) + (/-moral-/.test(d.entrainement) ? " de moral" : " or") + " en moyenne" : "");
     og.appendChild(o);
   });
   choisirDuc(0);
@@ -157,8 +158,9 @@ function remplir() {
 function choisirDuc(i) {
   ducCourant = ducs[i]; $("selDuc").value = i;
   var d = ducCourant, m = d.moyen;
-  $("aideDuc").innerHTML = m ? "Sur 30 cités jamais vues : <b>" + Math.round(m[0].moyenne) + " or</b> en moyenne, " + m[0].partis + " habitant(s) perdu(s). Règle à la main : " +
-    Math.round((m.filter(function (t) { return /prédiction/.test(t.nom); })[0] || {}).moyenne || 0) + " or." : "";
+  var u = /-moral-/.test(d.entrainement || "") ? " de moral" : " or";
+  $("aideDuc").innerHTML = m ? "Sur 30 cités jamais vues : <b>" + Math.round(m[0].moyenne) + u + "</b> en moyenne, " + m[0].partis + " habitant(s) perdu(s). Règle à la main : " +
+    Math.round((m.filter(function (t) { return /prédiction/.test(t.nom); })[0] || {}).moyenne || 0) + u + "." : "";
   // 2. cités disponibles pour ce Duc
   var bc = $("boutonsCite"); bc.innerHTML = "";
   var vues = d.parties.slice().sort(function (a, b) { return parties[a].cite.depart.habitants - parties[b].cite.depart.habitants; });
@@ -181,10 +183,10 @@ function choisirCite(pi) {
   parties.forEach(function (p, j) { if (j === pi || cleCite(p) !== citeCourante) return;
     if ((p.entrainement || "") === (parties[pi].entrainement || "") && p.lancement === parties[pi].lancement) memes.push(j); else if (p.dirigeant.cle === "duc") autres.push(j); });
   var g1 = document.createElement("optgroup"); g1.label = "Repères";
-  memes.forEach(function (j) { var o = document.createElement("option"); o.value = j; o.textContent = nomCourt(parties[j]) + " (" + Math.round(parties[j].score) + " or)"; g1.appendChild(o); });
+  memes.forEach(function (j) { var o = document.createElement("option"); o.value = j; o.textContent = nomCourt(parties[j]) + " (" + Math.round(parties[j].score) + (parties[j].mode === "moral" ? " de moral" : " or") + ")"; g1.appendChild(o); });
   if (memes.length) sb.appendChild(g1);
   if (autres.length) { var g2 = document.createElement("optgroup"); g2.label = "Autres Ducs entraînés, même cité";
-    autres.forEach(function (j) { var o = document.createElement("option"); o.value = j; o.textContent = nomEntrainement(parties[j].entrainement) + " (" + Math.round(parties[j].score) + " or)"; g2.appendChild(o); });
+    autres.forEach(function (j) { var o = document.createElement("option"); o.value = j; o.textContent = nomEntrainement(parties[j].entrainement) + " (" + Math.round(parties[j].score) + (parties[j].mode === "moral" ? " de moral" : " or") + ")"; g2.appendChild(o); });
     sb.appendChild(g2); }
   var reprendre = Array.prototype.some.call(sb.options, function (o) { return o.value === ancien; }) ? ancien : "";
   sb.value = reprendre; choisirB();
@@ -209,7 +211,7 @@ function construireScenes() {
   var z = $("scenes"); z.innerHTML = ""; z.classList.toggle("deux", !!B); scenes = [];
   [A, B].forEach(function (R) { if (!R) return;
     var d = document.createElement("div"); d.className = "scene carte";
-    d.innerHTML = "<h3>" + (R.p.dirigeant.cle === "duc" ? "Duc entraîné · " + nomEntrainement(R.p.entrainement) : nomCourt(R.p)) + " · <b>" + Math.round(R.score) + " or</b> à la fin</h3>";
+    d.innerHTML = "<h3>" + (R.p.dirigeant.cle === "duc" ? "Duc entraîné · " + nomEntrainement(R.p.entrainement) : nomCourt(R.p)) + " · <b>" + Math.round(R.score) + (R.p.mode === "moral" ? " de moral" : " or") + "</b></h3>";
     var c = document.createElement("canvas"); c.width = 1280; c.height = 760; d.appendChild(c); z.appendChild(d);
     scenes.push({ R: R, c: c, x: c.getContext("2d"), pos: {}, depart: {}, cible: {}, t0: 0 });
   });
@@ -265,6 +267,11 @@ function dessiner(S, now) {
   for (i = 0; i < piles; i++) { x.fillStyle = "#e0b52a"; x.beginPath(); x.ellipse(700 + (i % 5) * 16, 440 - Math.floor(i / 5) * 6, 9, 4, 0, 0, 7); x.fill(); x.strokeStyle = "#9a7410"; x.lineWidth = 1; x.stroke(); }
   x.fillStyle = "#2b2418"; x.font = "bold 30px system-ui"; x.textAlign = "center";
   x.fillText("Bois " + Math.round(bois), 575, 490); x.fillText("Trésor " + Math.round(or) + " or", 745, 490);
+  if (R.cfg.ordres.cultiver && R.cfg.ordres.cultiver.actif !== false) {
+    var grain = et.cite.nourriture || 0;
+    for (i = 0; i < Math.min(24, Math.ceil(grain / 3)); i++) { x.fillStyle = i % 2 ? "#d8b45a" : "#c49a3c"; x.beginPath(); x.ellipse(540 + (i % 6) * 15, 330 - Math.floor(i / 6) * 12, 8, 10, 0, 0, 7); x.fill(); }
+    x.fillStyle = "#2b2418"; x.fillText("Grain " + Math.round(grain), 575, 365); x.fillText("Champs", 475, 660);
+  }
   x.font = "bold 34px system-ui"; x.fillText("Forêt", 230, 110); x.fillText("Maisons (repos)", 1060, 150);
   // habitants : interpolation vers la cible
   var k = Math.min(1, (now - S.t0) / (600 / vitesse()));
@@ -332,6 +339,10 @@ function blocPanneau(R) {
     h.push('<div class="kv"><span>Habitants restants</span><b>' + d.population + "</b></div>"); return h.join(""); }
   var pol = suiv.rapport ? suiv.rapport.politique : et.politique;
   h.push('<div class="kv"><span>Salaire décidé</span><b>' + pol.salaire + " or" + (pol.salaire !== et.politique.salaire && tour > 0 ? ' <span class="delta">(' + (pol.salaire > et.politique.salaire ? "+" : "") + r1(pol.salaire - et.politique.salaire) + ")</span>" : "") + "</b></div>");
+  if (R.p.etape._etape && (R.p.etape._etape.leviers || []).length > 1) {
+    if (R.p.etape._etape.leviers.indexOf("ration") >= 0) h.push('<div class="kv"><span>Ration gratuite</span><b>' + pol.ration + " portion(s)</b></div>");
+    if (R.p.etape._etape.leviers.indexOf("prix_nourriture") >= 0) h.push('<div class="kv"><span>Prix du grain</span><b>' + pol.prix_nourriture + " or</b></div>");
+  }
   var reel = {}; if (suiv.rapport) suiv.rapport.actions.forEach(function (a) { reel[a.ordre] = (reel[a.ordre] || 0) + 1; });
   var voulu = {}; Object.keys(o.affectations).forEach(function (id) { var a = o.affectations[id]; a = typeof a === "string" ? a : a.ordre; voulu[a] = (voulu[a] || 0) + 1; });
   h.push("<h4>Ordres : voulus → réels</h4>");
@@ -345,10 +356,14 @@ function blocPanneau(R) {
   if (suiv.rapport) {
     var rp = suiv.rapport;
     h.push("<h4>Résultat du tour</h4>");
+    if (rp.production.nourriture != null || (R.cfg.ordres.cultiver && R.cfg.ordres.cultiver.actif !== false)) {
+      h.push('<div class="kv"><span>Grain récolté</span><b>' + r1(rp.production.nourriture || 0) + "</b></div>");
+      if (rp.faim) h.push('<p class="msg">' + rp.faim + " habitant(s) n'ont rien mangé.</p>");
+    }
     h.push('<div class="kv"><span>Bois produit</span><b>' + r1(rp.production.materiaux || 0) + "</b></div>");
     h.push('<div class="kv"><span>Bois vendu</span><b>' + r1(rp.ventes.materiaux || 0) + " → " + r1(rp.or.ventes) + " or</b></div>");
     h.push('<div class="kv"><span>Salaires versés</span><b>' + r1(rp.or.salaires) + " or</b></div>");
-    var msgs = rp.messages.filter(function (m) { return !/ration/.test(m); });
+    var msgs = rp.messages.filter(function (m) { return !(/ration/.test(m) && !(R.cfg.ordres.cultiver && R.cfg.ordres.cultiver.actif !== false)); });
     if (rp.impayes) msgs.push(rp.impayes + " salaire(s) impayé(s) : trésor vide.");
     if (rp.departs.length) msgs.push("Partis : " + rp.departs.join(", "));
     msgs.forEach(function (m) { h.push('<p class="msg">' + m + "</p>"); });

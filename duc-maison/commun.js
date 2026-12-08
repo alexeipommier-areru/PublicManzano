@@ -30,8 +30,11 @@ var PLAGES_DEFAUT = { habitants: [3, 12], or: [0, 40], energie: [50, 90], moral:
 function genererCite(etape, graine) {
   var P = Object.assign({}, PLAGES_DEFAUT, (etape._etape && etape._etape.cites) || {}), r = hasard(graine * 7919 + 13);
   var entre = function (p, entier) { var x = p[0] + r() * (p[1] - p[0]); return entier ? Math.round(x) : Math.round(x); };
-  return { id: "c" + graine, depart: { habitants: entre(P.habitants, true), energie: entre(P.energie), moral: entre(P.moral),
-                                     cite: { or: entre(P.or) } } };
+  var c = { id: "c" + graine, depart: { habitants: entre(P.habitants, true), energie: entre(P.energie), moral: entre(P.moral),
+                                       cite: { or: entre(P.or) } } };
+  // tirages ajoutés APRÈS les autres : les cités des étapes précédentes restent identiques
+  if (P.nourriture_par_hab) c.depart.cite.nourriture = Math.round(c.depart.habitants * (P.nourriture_par_hab[0] + r() * (P.nourriture_par_hab[1] - P.nourriture_par_hab[0])));
+  return c;
 }
 function jeuDeCites(etape, debut, nombre) { var l = []; for (var i = 0; i < nombre; i++) l.push(genererCite(etape, debut + i)); return l; }
 
