@@ -319,6 +319,13 @@
       h.energie += eff.energie; h.moral += eff.moral;
     });
 
+    // 4a. Conservation : une part du grain restant s'abîme
+    var CV = R.conservation;
+    if (CV && CV.perte_grain > 0 && c.nourriture > 0) {
+      var abime = c.nourriture * CV.perte_grain;
+      c.nourriture -= abime; rapport.grain_abime = abime;
+    }
+
     // 4b. Loyer (bourses -> trésor), le moral suit le loyer
     var LY = R.loyer;
     rapport.or.loyers = 0;

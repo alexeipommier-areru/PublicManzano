@@ -138,6 +138,8 @@ var CONFIG_VAL_CLAIR = {
     // au prix fixé par le Duc. Il prend une 2e portion s'il lui reste au moins "bourse_pour_double" après l'achat.
     // Un prix au-dessus de "prix_juste" fâche : moral -= (prix - prix_juste) * colere_prix. Les enfants mangent gratuitement.
     "alimentation": { "prix_juste": 1.5, "colere_prix": 3, "bourse_pour_double": 6 },
+    // Conservation : part du grain stocké qui s'abîme à chaque tour (0 = se garde indéfiniment).
+    "conservation": { "perte_grain": 0 },
 
     // Loyer : chaque adulte paie le loyer fixé par le Duc. moral += (loyer_juste - loyer) * sensibilite
     // (un loyer bas rend heureux, un loyer élevé fâche). Loyer impayé : malus.
