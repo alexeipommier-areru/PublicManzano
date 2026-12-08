@@ -200,7 +200,7 @@
     var pol = etat.politique;
     var c = etat.cite;
     var rapport = { tour: etat.tour + 1, avertissements: v.avertissements, politique: copie(pol),
-                    actions: [], production: {}, ventes: {}, or: { ventes: 0, salaires: 0, taxes: 0, achats_habitants: 0, fetes: 0, fuites: 0 }, achats: 0,
+                    actions: [], production: {}, ventes: {}, or: { ventes: 0, salaires: 0, taxes: 0, achats_habitants: 0, fetes: 0, fuites: 0, hors_cite: 0 }, achats: 0,
                     faim: 0, impayes: 0, evenements: [], arrivees: [], departs: [], messages: [] };
     var tous = presents(etat), pres = adultes(etat);
     var sa = saison(etat);
@@ -294,7 +294,8 @@
       var part = act.travaille ? 1 : (defO.paye === true ? 1 : defO.paye);
       var h = act.h, s = pol.salaire * part;
       if (c.or >= s) {
-        c.or -= s; h.bourse += s; rapport.or.salaires += s;
+        var dehors = s * (R.salaire.part_hors_cite || 0);   // part de la paie qui quitte la cité (famille, marchands de passage)
+        c.or -= s; h.bourse += s - dehors; rapport.or.salaires += s; rapport.or.hors_cite += dehors;
         h.moral += (s - R.salaire.attendu * part) * R.salaire.sensibilite;
       } else { rapport.impayes++; h.moral += R.salaire.malus_impaye; }
     });

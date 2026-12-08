@@ -7,7 +7,7 @@
 "use strict";
 var fs = require("fs"), path = require("path"), cp = require("child_process"), readline = require("readline");
 var A = {}; process.argv.slice(2).forEach(function (a, i, l) { if (a.indexOf("--") === 0) A[a.slice(2)] = l[i + 1]; });
-var etapes = fs.readdirSync(path.join(__dirname, "etapes")).map(function (f) { var m = /^etape(\d+)\.json$/.exec(f); return m ? +m[1] : null; })
+var etapes = fs.readdirSync(path.join(__dirname, "etapes")).map(function (f) { var m = /^etape(\d+(?:\.\d+)?)\.json$/.exec(f); return m ? +m[1] : null; })
   .filter(function (x) { return x != null; }).sort(function (a, b) { return a - b; })
   .map(function (n) { var e = JSON.parse(fs.readFileSync(path.join(__dirname, "etapes", "etape" + n + ".json"), "utf8"));
     return { n: n, nom: e._etape.nom, description: e._etape.description, objectifs: e._etape.objectifs || [e.partie.mode] }; });
