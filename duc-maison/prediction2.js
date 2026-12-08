@@ -27,6 +27,10 @@ module.exports = function (etape, n, mode) {
                  { salaire: 1, seuil: 50, ration: 0, prix_n: 0, stock: 1, reserve_hiver: 0, fin_tours: 0, fin_salaire: 0 },
                  { salaire: 3, seuil: 80, ration: 2, prix_n: 2, stock: 3, reserve_hiver: 6, fin_tours: 0, fin_salaire: 0 },
                  { salaire: 0, seuil: 90, ration: 2, prix_n: 0, stock: 1, reserve_hiver: 4, fin_tours: 0, fin_salaire: 0 }];
+  var atelier = !(etape.ordres && etape.ordres.artisanat && etape.ordres.artisanat.actif === false);
+  if (atelier) { GRILLE.atelier = [0, 0.25, 0.5, 0.75, 1]; GRILLE.prix = [2, 3, 4, 5, 6, 8];
+    NOMS.atelier = "Part des non-fermiers à l'atelier"; NOMS.prix = "Prix des produits de l'atelier";
+    DEPARTS.forEach(function (d, i) { d.atelier = [0.5, 0, 1, 0.25][i]; d.prix = [4, 3, 6, 5][i]; }); }
   var essais = 0, gagnant = null, gagnantSc = -Infinity;
   DEPARTS.forEach(function (dep) {
   var p = dep, meil = evaluer(p, [1, 2]).score;

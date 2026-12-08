@@ -4,8 +4,8 @@
   "branche": "main",
   "dossier": "duc-maison"
  },
- "version": "2026.12.08-v2.3",
- "nouveautes": "Arrêt anticipé : la durée « Long » s'arrête si le meilleur Duc ne progresse plus d'au moins 1 % depuis 150 générations (option --patience N).",
+ "version": "2026.12.09-v3",
+ "nouveautes": "Étape 3 « L'atelier » : 2 bois → 1 produit, vendu aux marchands ou aux habitants au prix du Duc ; les habitants ont besoin de biens. Règle à la main : 423 or.",
  "fichiers": {
   "0-Mise-a-jour.bat": "10d8b158574c1467066bb4b37b044977e2bd58c781bd35c86a60d419fba4f901",
   "1-Prediction.bat": "6aed2de8dcec919afafd668194586b390d6999078edc086792e9409161d06c89",
@@ -24,12 +24,13 @@
   "etapes/etape2.1.json": "e508a8e6d00149faa57f9b5a93edc0d14d0c14838547c8329a647766ff82147b",
   "etapes/etape2.2.json": "7d5cd5c5a375fb6cb39f67d94145d3df5959021f7b2df64f08ef97f7fd3c626c",
   "etapes/etape2.json": "8a7abf1c9c58aa517f2501fa4414b6b3d4b694a0152a53424425edae306f65d9",
+  "etapes/etape3.json": "e422fe25057cb9fa1f33c58c5f017502973c63acd099fb20007e481c9f43dd95",
   "lancer.js": "13b9d7cd9339e38f9dad262c35680d5465cebd0c95f75bf6162b2a78d7bc5619",
   "maj.js": "8ca9240ad0f72b9848fb173ea4c51f788beac1bb6934000fd1ca3dd54b0d14e4",
   "moteur.js": "d67b9b06986f280e8d04c4927300101efc208608ea85026714eddcc1c3d12c50",
   "prediction.js": "94294dc124edcdd9b7d0a2bfe56572f2d1bf3d037f73347b53d881d9604b8109",
-  "prediction2.js": "a79bfcec77363a01ea6f357a4e2b1855fc2a296714b715f1b2c5ed541fa316dc",
-  "regles_simples.js": "9e66d9c8b2880a62d0378791ebed73a4e5d36b35665f3a4260fc204a0f5b8fa5",
+  "prediction2.js": "1b4874914046fc2b09ad7bdc782316528ae066a8973027e8322e6cc11ced2d93",
+  "regles_simples.js": "ba6f1a54655c8ccd2017a02b629299ba3ac47f56f25809153118de59dcaac797",
   "visionneuse.html": "67890f00b96ca50ed970894e1b045a40ec56162893c007354200ed530c99fa5f"
  }
 }
