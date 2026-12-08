@@ -1,0 +1,57 @@
+DUC MAISON, ÉTAPE 1 : bois, habitants, or
+=========================================
+
+Un Duc sans modèle de langage : un petit réseau de neurones qui s'améliore par évolution
+(100 Ducs jouent, les meilleurs ont des « enfants » légèrement modifiés, et on recommence).
+Ses réglages ne changent jamais pendant une partie, seulement entre deux générations.
+
+Il faut Node.js (https://nodejs.org, version LTS). Dézippe le dossier n'importe où, puis :
+
+0-Mise-a-jour.bat           (quelques secondes)
+   Télécharge depuis GitHub les fichiers qui ont changé. Les autres .bat le font aussi
+   tout seuls au démarrage. Le dossier resultats\ n'est jamais touché.
+
+1-Prediction.bat            (1 minute, facultatif)
+   Calcule AVANT l'entraînement la meilleure règle simple (salaire fixe + repos sous un seuil
+   d'énergie). C'est la réponse « à la main » : le Duc devrait au moins la retrouver.
+   Résultat : resultats\prediction-etape1.md
+
+2-Entrainement-court.bat    (environ 5 minutes)
+   Entraîne 2 Ducs (réseau, puis formule à poids pour comparer) pendant 60 générations,
+   les teste sur 30 cités jamais vues, puis ouvre la visionneuse.
+
+3-Entrainement-complet.bat  (30 à 60 minutes)
+   Même chose avec 200 générations, refait 3 fois avec des graines différentes
+   (pour vérifier que le résultat ne vient pas de la chance).
+
+4-Visionneuse.bat
+   Rejoue les parties tour par tour : les habitants vont à la forêt ou rentrent se reposer,
+   le bois et l'or s'accumulent, et le panneau de droite montre ce que le Duc a décidé et ce
+   qui a compté pour lui. « Comparer avec » met deux dirigeants côte à côte sur la même cité.
+   Onglet « Entraînements » : courbes d'apprentissage et tableau des scores.
+   Flèches gauche/droite = tour précédent/suivant, Espace = lecture/pause.
+
+LE MONDE DE L'ÉTAPE 1 (etapes\etape1.json)
+- Deux ordres : Extraire (bois, fatigue, -6 moral) et Repos (+40 énergie, payé à moitié).
+- Le bois est vendu aux marchands : 2,5 or, moins cher à chaque unité vendue (4 unités par
+  habitant et par tour au plus).
+- Le Duc règle seulement le SALAIRE (0 à 5 or). Les habitants en attendent 2.
+- Sous 40 de moral ils désobéissent parfois ; 2 tours sous 25 et ils s'enfuient avec leur bourse.
+- Pas de nourriture, de saisons, d'impôt, de popularité, de naissances ni d'événements.
+- Objectif : le plus d'or possible au trésor à la fin des 50 tours.
+- Les cités varient : 3 à 12 habitants, 0 à 40 or, énergie et moral de départ différents.
+
+FICHIERS ET TRI
+Chaque lancement d'un .bat écrit dans son propre dossier daté :
+  resultats\2026-12-08_20h15_court\...     (2-Entrainement-court.bat)
+  resultats\2026-12-08_21h00_complet\...   (3-Entrainement-complet.bat)
+resultats\LISEZ-MOI-RESULTATS.md : UN tableau de tous les lancements, le plus récent en haut.
+C'est le seul fichier à ouvrir pour savoir où on en est. Il s'ouvre tout seul en fin d'entraînement.
+Dans chaque dossier d'entraînement :
+- rapport.md   : scores du test final
+- duc.json     : le Duc entraîné (ses poids) ; « --depart duc.json » le reprend
+- courbe.csv   : la progression génération par génération
+- visionneuse-donnees.js       : refait automatiquement après chaque entraînement
+
+Options de entrainer.js : --generations, --population, --cites, --graines, --graine,
+--cerveau reseau|formule, --coeurs, --depart fichier.json

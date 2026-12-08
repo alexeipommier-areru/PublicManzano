@@ -1,0 +1,24 @@
+{
+ "version": "2026.12.08",
+ "nouveautes": "Mise à jour automatique depuis GitHub ; visionneuse simplifiée (3 choix) ; résultats rangés par lancement daté.",
+ "fichiers": {
+  "0-Mise-a-jour.bat": "10d8b158574c1467066bb4b37b044977e2bd58c781bd35c86a60d419fba4f901",
+  "1-Prediction.bat": "6aed2de8dcec919afafd668194586b390d6999078edc086792e9409161d06c89",
+  "2-Entrainement-court.bat": "2b6c67ff582cb3a7596960c7b9214ff1ecf7bb10a8ec4a46c83d0a1b529abae9",
+  "3-Entrainement-complet.bat": "b6ee118c9aa514aa0378ad3d3f4dc148c7151e065adee3200c3c121fa46c9f3c",
+  "4-Visionneuse.bat": "2a3f99b027a85ef7db7db6d7fc3cdd9f59ac2ded88beae8d5f3fb6ac0eb39602",
+  "A-LIRE-EN-PREMIER.txt": "a6abe7352e4907f53dbf2d688e80c8b0da817a7ba104c6552954224e31d06178",
+  "cerveau.js": "cfa0a8efa68feaf8d4b4c22e39f527f8206842f2c59d71ba6c1c4a602425f996",
+  "commun.js": "58d9e5c4b65db8ab61c80571f7b50be4988af085c23d3854b9c74a73e76ce55f",
+  "config.js": "56b0ae77579d7129a3aa54023ae6559c08639b06d5578a5632527b0c2eb541d5",
+  "date_lancement.js": "fa41bd1321f3c4f470c175f37c30defad0a1aac7617c57c516b2e58924fdc6e6",
+  "donnees_visionneuse.js": "a2fe98d1bdc26b758875959d5b41e6dd3b825a5dd91170bc96ff9406bb7508bb",
+  "entrainer.js": "be84bed6adf7f12d42d50e9e17a1dedac5abbea3fa42cd4eea32d5d097d4b2ba",
+  "etapes/etape1.json": "552fbaa03fd2c12aeaa3b9a223a98ef8f78f337bfec4966e96787c46d27c3898",
+  "maj.js": "221f7499ae33109ba678356c81516461048b6aeb777d0bd5a76708dd74318099",
+  "moteur.js": "29849b534fc297daede3bd85717723abc8d10f9916fab57d1c4ea6184aa2ace1",
+  "prediction.js": "57d0ff284e1b33d16de2e9a1c546a80aa8205cbd72215b4bdc6ac56d0484953e",
+  "regles_simples.js": "db72ca5847cca767cb90de858d6ffdecb0b07f2931f984a44fe5b4900df2ffe8",
+  "visionneuse.html": "5834bd73b3886e620187cd49767c5152286787dceb340fce99a2642c0add2551"
+ }
+}
