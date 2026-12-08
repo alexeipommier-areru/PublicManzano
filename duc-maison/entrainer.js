@@ -105,7 +105,7 @@ function minutes(ms) { var s = Math.round(ms / 1000); return Math.floor(s / 60) 
       var top = ordre.slice(0, 5).map(function (i) { return pop[i]; });
       var v = await evaluerTous(top, VALID, GR_VALID);
       v.forEach(function (x, i) { if (x.note > champVal) { champVal = x.note; champion = top[i]; } });
-      if (champVal > refVal + Math.abs(refVal) * A.gain_min) { refVal = champVal; genRef = gen; }
+      if (refVal === -Infinity || champVal > refVal + Math.abs(refVal) * A.gain_min) { refVal = champVal; genRef = gen; }
       else if (A.patience > 0 && gen - genRef >= A.patience && gen < A.generations) {
         arret = "plus de progrès de " + Math.round(A.gain_min * 100) + " % depuis la génération " + genRef + " (patience " + A.patience + ")"; genFin = gen;
       }
