@@ -39,7 +39,8 @@ if (!wt.isMainThread) {
 
 // ---------------------------------------------------------------- programme principal
 var A = { etape: 1, cerveau: "reseau", generations: 40, population: 100, cites: 12, graines: 2, graine: 1,
-          coeurs: Math.max(1, os.cpus().length - 1), elites: 10, tournoi: 4, depart: null, nom: null, lancement: null, mode: null };
+          coeurs: Math.max(1, os.cpus().length - 1), elites: 10, tournoi: 4, depart: null, nom: null, lancement: null, mode: null,
+          patience: 0, gain_min: 0.01 };   // patience N : arrêt si la validation ne gagne pas gain_min (1 %) en N générations (0 = jamais)
 process.argv.slice(2).forEach(function (a, i, l) { if (a.indexOf("--") === 0) { var k = a.slice(2), v = l[i + 1];
   A[k] = isNaN(+v) || v === "" ? v : +v; } });
 var etape = C.chargerEtape(A.etape);
@@ -92,7 +93,7 @@ function minutes(ms) { var s = Math.round(ms / 1000); return Math.floor(s / 60) 
   } else for (var i = 0; i < A.population; i++) pop.push(B.aleatoire(A.cerveau, r));
 
   var courbe = ["generation,meilleure_note,note_moyenne,or_moyen_meilleur,validation_champion"], champion = null, champVal = -Infinity, premier = null;
-  var debutCites = C.JEUX.entrainement;
+  var debutCites = C.JEUX.entrainement, refVal = -Infinity, genRef = 0, arret = null, genFin = A.generations;
   for (var gen = 0; gen <= A.generations; gen++) {
     if (gen > 0 && gen % 20 === 0) debutCites += Math.round(A.cites / 3);   // on renouvelle une partie des cités
     var cites = C.jeuDeCites(etape, debutCites, A.cites);
@@ -104,11 +105,16 @@ function minutes(ms) { var s = Math.round(ms / 1000); return Math.floor(s / 60) 
       var top = ordre.slice(0, 5).map(function (i) { return pop[i]; });
       var v = await evaluerTous(top, VALID, GR_VALID);
       v.forEach(function (x, i) { if (x.note > champVal) { champVal = x.note; champion = top[i]; } });
+      if (champVal > refVal + Math.abs(refVal) * A.gain_min) { refVal = champVal; genRef = gen; }
+      else if (A.patience > 0 && gen - genRef >= A.patience && gen < A.generations) {
+        arret = "plus de progrès de " + Math.round(A.gain_min * 100) + " % depuis la génération " + genRef + " (patience " + A.patience + ")"; genFin = gen;
+      }
     }
     courbe.push([gen, meil.note.toFixed(3), moyN.toFixed(3), meil.brut.toFixed(1), champVal.toFixed(3)].join(","));
     if (gen % 5 === 0 || gen === A.generations)
       console.log("génération " + gen + " : meilleure note " + meil.note.toFixed(2) + " (or " + Math.round(meil.brut) + "), validation du champion " + champVal.toFixed(2) + "  [" + minutes(Date.now() - t0) + "]");
-    if (gen === A.generations) break;
+    if (arret) console.log("Arrêt anticipé à la génération " + gen + " : " + arret + ".");
+    if (gen === A.generations || arret) break;
     // nouvelle génération : élites + enfants mutés de parents tirés par tournoi
     var sigma = 0.1 - 0.08 * gen / A.generations, nv = ordre.slice(0, A.elites).map(function (i) { return pop[i]; });
     while (nv.length < A.population) {
@@ -157,12 +163,12 @@ function minutes(ms) { var s = Math.round(ms / 1000); return Math.floor(s / 60) 
   });
   fs.writeFileSync(path.join(dossier, "parties.json"), JSON.stringify(parties));
   var r1 = function (x) { return Math.round(x * 10) / 10; };
-  var L = ["# Entraînement " + nom, "", "- Étape " + A.etape + " : " + etape._etape.nom, "- Cerveau : " + A.cerveau + ", " + A.population + " individus, " + A.generations + " générations",
+  var L = ["# Entraînement " + nom, "", "- Étape " + A.etape + " : " + etape._etape.nom, "- Cerveau : " + A.cerveau + ", " + A.population + " individus, " + (arret ? genFin + " générations sur " + A.generations + " (arrêt anticipé : " + arret + ")" : A.generations + " générations"),
            "- Durée : " + minutes(Date.now() - t0), "", "## Test (30 cités jamais vues × 5 graines)", "",
            "| Dirigeant | Or moyen | Moyenne des 10 % pires parties | Habitants partis (moyenne) |", "|---|---|---|---|"];
   tableau.forEach(function (d) { L.push("| " + d.nom + " | " + r1(d.moyenne) + " | " + r1(d.pire10) + " | " + r1(d.partis) + " |"); });
   fs.writeFileSync(path.join(dossier, "rapport.md"), L.join("\n") + "\n");
-  fs.writeFileSync(path.join(dossier, "resume.json"), JSON.stringify({ nom: nom, lancement: lancement, graine: A.graine, etape: A.etape, cerveau: A.cerveau, generations: A.generations, population: A.population,
+  fs.writeFileSync(path.join(dossier, "resume.json"), JSON.stringify({ nom: nom, lancement: lancement, graine: A.graine, etape: A.etape, cerveau: A.cerveau, generations: A.generations, generations_faites: genFin, arret: arret, population: A.population,
     courbe: courbe.slice(1).map(function (l) { var v = l.split(","); return { gen: +v[0], meilleure: +v[1], moyenne: +v[2], or: +v[3], validation: +v[4] }; }),
     test: tableau.map(function (d) { return { nom: d.nom, moyenne: r1(d.moyenne), pire10: r1(d.pire10), partis: r1(d.partis) }; }) }));
   console.log(L.slice(6).join("\n"));

@@ -14,7 +14,7 @@ var etapes = fs.readdirSync(path.join(__dirname, "etapes")).map(function (f) { v
 var NOMS_OBJ = { or: "S'enrichir (or du trésor à la fin)", moral: "Rendre heureux (moral moyen des 30 derniers tours)", population: "Faire grandir (habitants à la fin)" };
 var DUREES = { court: { nom: "Court : 60 générations, réseau + formule (quelques minutes)", gen: 60, graines: [1] },
                complet: { nom: "Complet : 200 générations, 3 graines, réseau + formule (30 à 90 minutes)", gen: 200, graines: [1, 2, 3] },
-               long: { nom: "Long : 1000 générations, 3 graines, réseau + formule (plusieurs heures)", gen: 1000, graines: [1, 2, 3] } };
+               long: { nom: "Long : jusqu'à 1000 générations, 3 graines, réseau + formule (arrêt si plus de progrès depuis 150 générations)", gen: 1000, graines: [1, 2, 3], patience: 150 } };
 var rl = readline.createInterface({ input: process.stdin, output: process.stdout });
 function question(titre, choix) {   // choix = [{ cle, texte }]
   return new Promise(function (ok) {
@@ -39,7 +39,7 @@ function lancer(args) { var r = cp.spawnSync(process.execPath, args, { cwd: __di
   if (!fs.existsSync(path.join(__dirname, "resultats", pred))) { console.log("\nPrédiction (règle calculée à la main) pour comparer..."); lancer(["prediction.js", "--etape", n, "--mode", mode]); }
   D.graines.forEach(function (g) { ["reseau", "formule"].forEach(function (c) {
     console.log("\n--- Entraînement : étape " + n + ", objectif " + mode + ", " + c + ", graine " + g + " ---");
-    lancer(["entrainer.js", "--etape", n, "--mode", mode, "--cerveau", c, "--generations", D.gen, "--graine", g, "--lancement", lancement]);
+    lancer(["entrainer.js", "--etape", n, "--mode", mode, "--cerveau", c, "--generations", D.gen, "--graine", g, "--lancement", lancement].concat(D.patience ? ["--patience", D.patience] : []));
   }); });
   console.log("\nTerminé. Résultats : resultats\\" + lancement);
   if (process.platform === "win32") { cp.exec('start "" "resultats\\LISEZ-MOI-RESULTATS.md"', { cwd: __dirname }); cp.exec('start "" "visionneuse.html"', { cwd: __dirname }); }
