@@ -25,7 +25,8 @@ module.exports = function (etape, n, mode) {
   }
   var DEPARTS = [{ salaire: 2, seuil: 70, ration: 1, prix_n: 1, stock: 2, reserve_hiver: 4, fin_tours: 0, fin_salaire: 0 },
                  { salaire: 1, seuil: 50, ration: 0, prix_n: 0, stock: 1, reserve_hiver: 0, fin_tours: 0, fin_salaire: 0 },
-                 { salaire: 3, seuil: 80, ration: 2, prix_n: 2, stock: 3, reserve_hiver: 6, fin_tours: 0, fin_salaire: 0 }];
+                 { salaire: 3, seuil: 80, ration: 2, prix_n: 2, stock: 3, reserve_hiver: 6, fin_tours: 0, fin_salaire: 0 },
+                 { salaire: 0, seuil: 90, ration: 2, prix_n: 0, stock: 1, reserve_hiver: 4, fin_tours: 0, fin_salaire: 0 }];
   var essais = 0, gagnant = null, gagnantSc = -Infinity;
   DEPARTS.forEach(function (dep) {
   var p = dep, meil = evaluer(p, [1, 2]).score;

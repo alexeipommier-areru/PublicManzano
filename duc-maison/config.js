@@ -77,8 +77,9 @@ var CONFIG_VAL_CLAIR = {
                 // tant qu'elle dure, elle pèse sur la satisfaction : - rancune x poids_rancune
                 "rancune": 12, "oubli": 2, "poids_rancune": 0.12 },
 
-    // Salaire : moral += (salaire - attendu) * sensibilite, pour ceux qui ont travaillé
-    "salaire": { "attendu": 1, "sensibilite": 3, "malus_impaye": -4 },
+    // Salaire : moral += (salaire - attendu) * sensibilite, pour ceux qui ont travaillé.
+    // part_hors_cite : part de chaque paie qui sort de la cité (0 = tout reste dans les bourses).
+    "salaire": { "attendu": 1, "sensibilite": 3, "malus_impaye": -4, "part_hors_cite": 0 },
 
     // Rations : index = nourriture donnée par habitant (0, 1, 2)
     "rations": [
@@ -137,6 +138,8 @@ var CONFIG_VAL_CLAIR = {
     // au prix fixé par le Duc. Il prend une 2e portion s'il lui reste au moins "bourse_pour_double" après l'achat.
     // Un prix au-dessus de "prix_juste" fâche : moral -= (prix - prix_juste) * colere_prix. Les enfants mangent gratuitement.
     "alimentation": { "prix_juste": 1.5, "colere_prix": 3, "bourse_pour_double": 6 },
+    // Conservation : part du grain stocké qui s'abîme à chaque tour (0 = se garde indéfiniment).
+    "conservation": { "perte_grain": 0 },
 
     // Loyer : chaque adulte paie le loyer fixé par le Duc. moral += (loyer_juste - loyer) * sensibilite
     // (un loyer bas rend heureux, un loyer élevé fâche). Loyer impayé : malus.

@@ -1,0 +1,114 @@
+{
+ "_etape": {
+  "numero": 2.1,
+  "nom": "Le salaire pèse",
+  "description": "Comme l'étape 2, mais la moitié de chaque paie quitte la cité (familles, marchands de passage) : le grain revendu ne rattrape plus le salaire.",
+  "leviers": [
+   "salaire",
+   "ration",
+   "prix_nourriture"
+  ],
+  "objectif": "or",
+  "cites": {
+   "nourriture_par_hab": [
+    1,
+    5
+   ]
+  },
+  "reglages": "Les marchands n'achètent que 2 bois par habitant et par tour : le surplus reste en stock et sert à se chauffer l'hiver. Logements sans entretien (pas encore de bâtiments à cette étape). Étape 2.1 : la moitié de chaque paie quitte la cité.",
+  "objectifs": [
+   "or",
+   "moral"
+  ]
+ },
+ "partie": {
+  "tours": 50,
+  "mode": "or",
+  "paradigme": "classique"
+ },
+ "depart": {
+  "cite": {
+   "nourriture": 20,
+   "materiaux": 0,
+   "produits": 0,
+   "or": 20,
+   "logements": 999
+  },
+  "habitants": 6,
+  "energie": 80,
+  "moral": 60,
+  "bourse": 0
+ },
+ "politique_initiale": {
+  "salaire": 1,
+  "prix": 4,
+  "prix_nourriture": 1,
+  "impot": 0,
+  "ration": 1
+ },
+ "ordres": {
+  "artisanat": {
+   "actif": false
+  },
+  "batir": {
+   "actif": false
+  },
+  "commerce": {
+   "actif": false
+  },
+  "fete": {
+   "actif": false
+  },
+  "extraire": {
+   "moral": -6
+  },
+  "repos": {
+   "moral": 1
+  }
+ },
+ "regles": {
+  "metiers": {
+   "bonus_par_point": 0,
+   "liste": []
+  },
+  "familles": {
+   "proba_par_couple": 0
+  },
+  "besoin": {
+   "hausse": 0
+  },
+  "epargne": null,
+  "popularite": null,
+  "arrivee": {
+   "proba": 0
+  },
+  "salaire": {
+   "attendu": 2,
+   "sensibilite": 4,
+   "part_hors_cite": 0.5
+  },
+  "fuite": {
+   "seuil": 25,
+   "tours": 2
+  },
+  "desobeissance": {
+   "seuil": 40
+  },
+  "entretien": null
+ },
+ "marche": {
+  "vente_automatique": true,
+  "produits": {
+   "vendable": false
+  },
+  "materiaux": {
+   "vendable": true,
+   "prix": 2.5,
+   "baisse_par_unite": 0.01,
+   "prix_min": 1,
+   "demande_par_saison": 0,
+   "demande_par_habitant": 2
+  }
+ },
+ "evenements": []
+}
