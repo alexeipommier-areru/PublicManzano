@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visionneuse du Duc</title>
+<style>
+:root{--fond:#f4efe4;--carte:#fffdf8;--encre:#2b2418;--doux:#7a6e5c;--bord:#d9cfbd;--acc:#8a3b12;--or:#c99a1e;--bois:#7a4b22;--vert:#3f7a3a;--rouge:#b23a3a}
+@media (prefers-color-scheme:dark){:root{--fond:#1d1a15;--carte:#27231c;--encre:#efe6d4;--doux:#a99d88;--bord:#3d362b;--acc:#e08a54}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.4 system-ui,"Segoe UI",sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--bord)}
+header h1{font-size:18px;margin:0 12px 0 0}
+nav button,.ctl button{background:var(--carte);color:var(--encre);border:1px solid var(--bord);border-radius:6px;padding:5px 10px;cursor:pointer;font:inherit}
+nav button.actif{background:var(--acc);color:#fff;border-color:var(--acc)}
+select{font:inherit;padding:4px;max-width:100%;background:var(--carte);color:var(--encre);border:1px solid var(--bord);border-radius:6px}
+main{padding:12px 16px}
+.onglet{display:none}.onglet.actif{display:block}
+.etapes3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}@media (max-width:900px){.etapes3{grid-template-columns:1fr}}
+.etapes3 select{width:100%;margin-top:6px}.aide{font-size:12px;margin-top:6px}
+#boutonsCite button{margin:6px 6px 0 0;background:var(--carte);color:var(--encre);border:1px solid var(--bord);border-radius:6px;padding:5px 10px;cursor:pointer;font:inherit}#boutonsCite button.actif{background:var(--acc);color:#fff;border-color:var(--acc)}
+.choix{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:10px}
+.grille{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px}
+@media (max-width:900px){.grille{grid-template-columns:1fr}}
+.carte{background:var(--carte);border:1px solid var(--bord);border-radius:10px;padding:10px 12px}
+.scenes{display:grid;gap:10px}.scenes.deux{grid-template-columns:1fr 1fr}
+@media (max-width:900px){.scenes.deux{grid-template-columns:1fr}}
+.scene h3{margin:0 0 6px;font-size:14px}
+canvas{width:100%;height:auto;display:block;border-radius:8px;background:#9cc36a}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.ctl input[type=range]{flex:1;min-width:160px}
+.tour{font-weight:700;font-size:16px;min-width:110px}
+.panneau h4{margin:12px 0 4px;font-size:13px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.panneau h4:first-child{margin-top:0}
+.kv{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.delta{font-size:12px;color:var(--acc)}
+.infl{padding:3px 0;border-bottom:1px dashed var(--bord)}.infl small{color:var(--doux)}
+.msg{font-size:13px;margin:2px 0}
+.doux{color:var(--doux)}
+.alerte{background:#fde7c8;color:#5a3a00;border-radius:6px;padding:6px 8px;margin-bottom:8px}
+svg text{fill:var(--doux);font-size:11px}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 6px;border-bottom:1px solid var(--bord);text-align:left}th{color:var(--doux);font-weight:600}
+.cad{overflow-x:auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>Visionneuse du Duc</h1>
+  <nav><button data-o="parties" class="actif">Parties</button> <button data-o="entrainements">Entraînements</button></nav>
+  <label style="margin-left:auto">Charger une partie (.json) <input type="file" id="fichier" accept=".json"></label>
+</header>
+<main>
+<section id="parties" class="onglet actif">
+  <div class="etapes3">
+    <div class="carte"><b>1. Quel Duc ?</b><br><select id="selDuc"></select><div class="doux aide" id="aideDuc"></div></div>
+    <div class="carte"><b>2. Quelle cité ?</b><br><span id="boutonsCite"></span><div class="doux aide">Mêmes cités pour tous les dirigeants : le hasard est identique, seules les décisions changent.</div></div>
+    <div class="carte"><b>3. Comparer avec</b><br><select id="selB"></select><div class="doux aide" id="aideB"></div></div>
+  </div>
+  <div id="alertes"></div>
+  <div class="grille">
+    <div>
+      <div class="scenes" id="scenes"></div>
+      <div class="ctl">
+        <button id="bDebut" title="Début">⏮</button><button id="bPrec" title="Tour précédent">◀</button>
+        <button id="bLire" title="Lecture / pause">▶</button><button id="bSuiv" title="Tour suivant">▶▶</button><button id="bFin" title="Fin">⏭</button>
+        <span class="tour" id="tour">Tour 0</span>
+        <input type="range" id="curseur" min="0" max="0" value="0">
+        <label>Vitesse <select id="vitesse"><option value="1">1 tour/s</option><option value="2" selected>2 tours/s</option><option value="4">4 tours/s</option></select></label>
+      </div>
+      <div class="carte"><div id="frise"></div></div>
+    </div>
+    <div class="carte panneau" id="panneau"></div>
+  </div>
+</section>
+<section id="entrainements" class="onglet"><div id="listeEnt"></div></section>
+</main>
+
+<script src="moteur.js"></script>
+<script src="config.js"></script>
+<script>var DONNEES_DUC = { entrainements: [], parties: [] };</script>
+<script src="visionneuse-donnees.js"></script>
+<script>
+"use strict";
+var M = MoteurValClair, $ = function (i) { return document.getElementById(i); };
+var parties = (DONNEES_DUC.parties || []).slice();
+var A = null, B = null, tour = 0, lecture = null;
+var COUL = { extraire: "#7a4b22", cultiver: "#c9a227", artisanat: "#6b4fa0", batir: "#8a8a8a", repos: "#3c6fb0", flaner: "#b23a3a", commerce: "#2e8b57", fete: "#d16aa0" };
+var NOMS_ORDRES = { extraire: "Extraire (forêt)", cultiver: "Cultiver", artisanat: "Artisanat", batir: "Bâtir", repos: "Repos", flaner: "Flâne (désobéit)", commerce: "Commerce", fete: "Fête" };
+
+document.querySelectorAll("nav button").forEach(function (b) { b.onclick = function () {
+  document.querySelectorAll("nav button").forEach(function (x) { x.classList.toggle("actif", x === b); });
+  document.querySelectorAll(".onglet").forEach(function (s) { s.classList.toggle("actif", s.id === b.dataset.o); });
+}; });
+
+// ------------------------------------------------------------ rejouer une partie avec le moteur
+function rejouer(p) {
+  var cfg = M.fusion(M.fusion(CONFIG_VAL_CLAIR, p.etape), { depart: p.cite.depart });
+  var e = M.creerPartie(cfg, { graine: p.graine, mode: p.mode });
+  var etats = [photo(e, null)];
+  p.ordres.forEach(function (o) { if (!M.estFinie(e)) { M.jouerTour(e, o); etats.push(photo(e, e.journal[e.journal.length - 1].rapport)); } });
+  var sc = M.score(e);
+  return { p: p, etats: etats, score: sc, identique: Math.abs(sc - p.score) < 0.01, historique: e.historique, cfg: cfg };
+}
+function photo(e, rapport) {
+  return { tour: e.tour, cite: JSON.parse(JSON.stringify(e.cite)), politique: Object.assign({}, e.politique), rapport: rapport,
+           saison: (function () { var S = e.config.saisons; if (!S || !S.liste || !S.liste.length) return ""; return S.liste[Math.floor(e.tour / S.duree) % S.liste.length].nom; })(),
+           habitants: e.habitants.map(function (h) { return { id: h.id, nom: h.nom, statut: h.statut, enfant: !!h.enfant, energie: h.energie, moral: h.moral, bourse: h.bourse }; }) };
+}
+
+// ------------------------------------------------------------ choix des parties
+function cleCite(p) { return p.cle_cite || (p.cite.id + "/" + p.graine); }
+// ---- Explications en clair
+var EXPLI = {
+  "duc": "le Duc entraîné (le meilleur trouvé par l'évolution)",
+  "gen0": "le même Duc AVANT entraînement (génération 0) : pour voir ce qu'il a appris",
+  "prediction": "la meilleure règle calculée à la main : salaire fixe, repos sous un seuil d'énergie",
+  "prudent (référence)": "une règle simple de référence : salaire 2, repos sous 40 d'énergie"
+};
+function nomCourt(p) {
+  var c = p.dirigeant.cle;
+  if (c === "duc") return "Duc entraîné";
+  if (c === "gen0") return "Duc avant entraînement";
+  if (c === "prediction") return "Règle à la main";
+  if (c === "prudent (référence)") return "Règle prudente";
+  return p.dirigeant.nom;
+}
+function nomEntrainement(e) {   // "etape1-or-reseau-g2-200gen" -> "Réseau · graine 2 · 200 générations"
+  var m = /-(reseau|formule)-g(\d+)(?:-(\d+)gen)?/.exec(e || "");
+  if (!m) return e || "partie chargée";
+  return (m[1] === "reseau" ? "Réseau de neurones" : "Formule à poids") + " · graine " + m[2] + (m[3] ? " · " + m[3] + " générations" : "");
+}
+function tailleCite(p) { return p.cite.depart.habitants + " habitants"; }
+// ---- 1. Liste des Ducs entraînés (un par entraînement)
+var ducs = [], ducCourant = null, citeCourante = null;
+function remplir() {
+  ducs = [];
+  parties.forEach(function (p, i) {
+    if (p.dirigeant.cle !== "duc" && p.dirigeant.cle != null) return;
+    var k = (p.lancement || "") + "|" + (p.entrainement || p.dirigeant.nom);
+    var d = ducs.filter(function (x) { return x.k === k; })[0];
+    if (!d) { d = { k: k, lancement: p.lancement || "", entrainement: p.entrainement, parties: [] }; ducs.push(d); }
+    d.parties.push(i);
+  });
+  ducs.forEach(function (d) { d.moyen = (DONNEES_DUC.entrainements.filter(function (e) { return e.nom === d.entrainement && (e.lancement || "") === d.lancement; })[0] || {}).test; });
+  ducs.sort(function (a, b) { return a.lancement < b.lancement ? 1 : a.lancement > b.lancement ? -1 : (a.entrainement < b.entrainement ? -1 : 1); });
+  var s = $("selDuc"); s.innerHTML = "";
+  if (!ducs.length) { $("panneau").innerHTML = '<p class="doux">Aucune partie. Lance un entraînement (2-Entrainement-court.bat) puis rouvre cette page.</p>'; return; }
+  var lanc = null, og = null;
+  ducs.forEach(function (d, i) {
+    if (d.lancement !== lanc) { lanc = d.lancement; og = document.createElement("optgroup"); og.label = "Lancement " + (lanc || "?"); s.appendChild(og); }
+    var o = document.createElement("option"); o.value = i;
+    o.textContent = nomEntrainement(d.entrainement) + (d.moyen ? " — " + Math.round(d.moyen[0].moyenne) + " or en moyenne" : "");
+    og.appendChild(o);
+  });
+  choisirDuc(0);
+}
+function choisirDuc(i) {
+  ducCourant = ducs[i]; $("selDuc").value = i;
+  var d = ducCourant, m = d.moyen;
+  $("aideDuc").innerHTML = m ? "Sur 30 cités jamais vues : <b>" + Math.round(m[0].moyenne) + " or</b> en moyenne, " + m[0].partis + " habitant(s) perdu(s). Règle à la main : " +
+    Math.round((m.filter(function (t) { return /prédiction/.test(t.nom); })[0] || {}).moyenne || 0) + " or." : "";
+  // 2. cités disponibles pour ce Duc
+  var bc = $("boutonsCite"); bc.innerHTML = "";
+  var vues = d.parties.slice().sort(function (a, b) { return parties[a].cite.depart.habitants - parties[b].cite.depart.habitants; });
+  vues.forEach(function (pi, k) {
+    var b = document.createElement("button"), p = parties[pi];
+    var lib = /petite|moyenne|grande/.exec(p.titre || "");
+    b.textContent = (lib ? lib[0].charAt(0).toUpperCase() + lib[0].slice(1) : ["Cité A", "Cité B", "Cité C"][k] || "Cité") + " (" + tailleCite(p) + ")";
+    b.onclick = function () { choisirCite(pi); }; b.dataset.pi = pi; bc.appendChild(b);
+  });
+  var garder = citeCourante != null ? vues.filter(function (pi) { return cleCite(parties[pi]) === citeCourante; })[0] : null;
+  choisirCite(garder != null ? garder : vues[0]);
+}
+function choisirCite(pi) {
+  citeCourante = cleCite(parties[pi]);
+  document.querySelectorAll("#boutonsCite button").forEach(function (b) { b.classList.toggle("actif", +b.dataset.pi === pi); });
+  A = rejouer(parties[pi]);
+  // 3. comparaisons : même cité, même graine
+  var sb = $("selB"), ancien = sb.value; sb.innerHTML = '<option value="">Personne (un seul village)</option>';
+  var memes = [], autres = [];
+  parties.forEach(function (p, j) { if (j === pi || cleCite(p) !== citeCourante) return;
+    if ((p.entrainement || "") === (parties[pi].entrainement || "") && p.lancement === parties[pi].lancement) memes.push(j); else if (p.dirigeant.cle === "duc") autres.push(j); });
+  var g1 = document.createElement("optgroup"); g1.label = "Repères";
+  memes.forEach(function (j) { var o = document.createElement("option"); o.value = j; o.textContent = nomCourt(parties[j]) + " (" + Math.round(parties[j].score) + " or)"; g1.appendChild(o); });
+  if (memes.length) sb.appendChild(g1);
+  if (autres.length) { var g2 = document.createElement("optgroup"); g2.label = "Autres Ducs entraînés, même cité";
+    autres.forEach(function (j) { var o = document.createElement("option"); o.value = j; o.textContent = nomEntrainement(parties[j].entrainement) + " (" + Math.round(parties[j].score) + " or)"; g2.appendChild(o); });
+    sb.appendChild(g2); }
+  var reprendre = Array.prototype.some.call(sb.options, function (o) { return o.value === ancien; }) ? ancien : "";
+  sb.value = reprendre; choisirB();
+}
+function choisirB() {
+  var v = $("selB").value; B = v === "" ? null : rejouer(parties[v]);
+  $("aideB").textContent = B ? "À droite : " + (EXPLI[B.p.dirigeant.cle] || nomEntrainement(B.p.entrainement)) + "." : "Choisis un repère pour mettre deux villages côte à côte.";
+  construireScenes(); aller(Math.min(tour, maxTour()));
+}
+$("selDuc").onchange = function () { choisirDuc(+this.value); };
+$("selB").onchange = choisirB;
+$("fichier").onchange = function () {
+  var f = this.files[0]; if (!f) return; var lr = new FileReader();
+  lr.onload = function () { try { var d = JSON.parse(lr.result); (Array.isArray(d) ? d : [d]).forEach(function (p) { p.lancement = p.lancement || "fichier chargé"; parties.push(p); }); remplir(); }
+    catch (e) { alert("Fichier illisible : " + e.message); } };
+  lr.readAsText(f);
+};
+
+// ------------------------------------------------------------ scène
+var scenes = [];
+function construireScenes() {
+  var z = $("scenes"); z.innerHTML = ""; z.classList.toggle("deux", !!B); scenes = [];
+  [A, B].forEach(function (R) { if (!R) return;
+    var d = document.createElement("div"); d.className = "scene carte";
+    d.innerHTML = "<h3>" + (R.p.dirigeant.cle === "duc" ? "Duc entraîné · " + nomEntrainement(R.p.entrainement) : nomCourt(R.p)) + " · <b>" + Math.round(R.score) + " or</b> à la fin</h3>";
+    var c = document.createElement("canvas"); c.width = 1280; c.height = 760; d.appendChild(c); z.appendChild(d);
+    scenes.push({ R: R, c: c, x: c.getContext("2d"), pos: {}, depart: {}, cible: {}, t0: 0 });
+  });
+  var al = []; [A, B].forEach(function (R) { if (R && !R.identique) al.push("La partie « " + R.p.dirigeant.nom + " » ne se rejoue pas à l'identique (score " + Math.round(R.score) + " au lieu de " + Math.round(R.p.score) + ") : le moteur ou config.js ont changé depuis l'entraînement."); });
+  $("alertes").innerHTML = al.map(function (t) { return '<div class="alerte">' + t + "</div>"; }).join("");
+}
+var W = 1280, Hh = 760;
+var LIEUX = {
+  foret: { x: 230, y: 330, r: 190 }, champ: { x: 470, y: 560, r: 110 }, atelier: { x: 640, y: 200, r: 60 },
+  chantier: { x: 820, y: 560, r: 80 }, place: { x: 640, y: 400, r: 70 }, maisons: { x: 1050, y: 330, r: 170 }, route: { x: 1290, y: 700 }
+};
+function arbres() { var l = [], s = 7; for (var i = 0; i < 60; i++) { s = (s * 16807) % 2147483647; var a = (s % 1000) / 1000 * 6.283; s = (s * 16807) % 2147483647; var d = Math.sqrt((s % 1000) / 1000) * 200; l.push([230 + Math.cos(a) * d * 0.9, 330 + Math.sin(a) * d * 1.15, 14 + (s % 9)]); } return l.sort(function (a, b) { return a[1] - b[1]; }); }
+var ARBRES = arbres();
+function maisons(n) { var l = []; for (var i = 0; i < n; i++) l.push([940 + (i % 4) * 75, 200 + Math.floor(i / 4) * 85]); return l; }
+function hashId(id) { var n = 0; for (var i = 0; i < id.length; i++) n = (n * 31 + id.charCodeAt(i)) >>> 0; return n; }
+function posPour(R, h, act, i) {
+  var k = hashId(h.id), ang = i * 2.399 + 0.6, d = 0.25 + 0.7 * Math.sqrt(((i * 7) % 13 + 0.5) / 13);
+  if (h.statut !== "present") return { x: LIEUX.route.x + 60, y: LIEUX.route.y, cache: true };
+  var o = act ? act.ordre : "repos";
+  var L = o === "extraire" ? LIEUX.foret : o === "cultiver" ? LIEUX.champ : o === "artisanat" ? LIEUX.atelier : o === "batir" ? LIEUX.chantier : o === "flaner" ? LIEUX.place : null;
+  if (!L) { var m = maisons(Math.max(8, R.etats[0].habitants.length)); var mm = m[i % m.length]; return { x: mm[0] + 10 + (k % 20) - 10, y: mm[1] + 40 }; }
+  return { x: L.x + Math.cos(ang) * L.r * d, y: L.y + Math.sin(ang) * L.r * d * 0.8 };
+}
+function cibles(S) {
+  var R = S.R, et = R.etats[Math.min(tour, R.etats.length - 1)], suiv = R.etats[Math.min(tour + 1, R.etats.length - 1)];
+  // on montre, au tour t, ce que chacun FAIT pendant le tour t+1 (ordres donnés au tour t)
+  var acts = {}; if (suiv.rapport && tour < R.etats.length - 1) suiv.rapport.actions.forEach(function (a) { acts[a.habitant] = a; });
+  var c = {};
+  et.habitants.forEach(function (h, i) { c[h.id] = posPour(R, h, acts[h.id], i); c[h.id].ordre = acts[h.id] ? acts[h.id].ordre : (h.statut === "present" ? "repos" : "parti"); });
+  return c;
+}
+function dessiner(S, now) {
+  var x = S.x, R = S.R, et = R.etats[Math.min(tour, R.etats.length - 1)];
+  var hiver = /hiver/i.test(et.saison);
+  x.fillStyle = hiver ? "#dfe7ea" : "#a8c97a"; x.fillRect(0, 0, W, Hh);
+  // route
+  x.strokeStyle = "#cdb48a"; x.lineWidth = 46; x.lineCap = "round"; x.beginPath(); x.moveTo(640, 420); x.quadraticCurveTo(900, 700, 1300, 700); x.stroke();
+  // place
+  x.fillStyle = "#d8c49a"; x.beginPath(); x.ellipse(640, 410, 120, 80, 0, 0, 7); x.fill();
+  // champs (si l'ordre existe)
+  if (R.cfg.ordres.cultiver && R.cfg.ordres.cultiver.actif !== false) { x.fillStyle = hiver ? "#c8c2b2" : "#d9c063"; x.fillRect(360, 480, 230, 150); }
+  // forêt
+  ARBRES.forEach(function (a) { x.fillStyle = "#5b3a1e"; x.fillRect(a[0] - 3, a[1], 6, a[2] * 0.8); x.fillStyle = hiver ? "#7d9a8a" : "#2f6b34"; x.beginPath(); x.arc(a[0], a[1], a[2], 0, 7); x.fill(); });
+  // maisons
+  maisons(Math.max(8, R.etats[0].habitants.length)).forEach(function (m) {
+    x.fillStyle = "#e9d7b5"; x.fillRect(m[0], m[1], 52, 38); x.fillStyle = "#9a3b2a"; x.beginPath(); x.moveTo(m[0] - 6, m[1]); x.lineTo(m[0] + 26, m[1] - 26); x.lineTo(m[0] + 58, m[1]); x.fill();
+    if (hiver) { x.fillStyle = "rgba(255,255,255,.8)"; x.fillRect(m[0] + 10, m[1] - 20, 30, 6); }
+  });
+  // trésor et tas de bois sur la place
+  var bois = et.cite.materiaux || 0, or = et.cite.or || 0;
+  for (var i = 0; i < Math.min(30, Math.ceil(bois / 2)); i++) { x.fillStyle = i % 2 ? "#8a5a2b" : "#6e4420"; x.fillRect(540 + (i % 6) * 14, 440 - Math.floor(i / 6) * 9, 13, 8); }
+  var piles = Math.min(40, Math.ceil(Math.log(1 + or) * 5));
+  for (i = 0; i < piles; i++) { x.fillStyle = "#e0b52a"; x.beginPath(); x.ellipse(700 + (i % 5) * 16, 440 - Math.floor(i / 5) * 6, 9, 4, 0, 0, 7); x.fill(); x.strokeStyle = "#9a7410"; x.lineWidth = 1; x.stroke(); }
+  x.fillStyle = "#2b2418"; x.font = "bold 30px system-ui"; x.textAlign = "center";
+  x.fillText("Bois " + Math.round(bois), 575, 490); x.fillText("Trésor " + Math.round(or) + " or", 745, 490);
+  x.font = "bold 34px system-ui"; x.fillText("Forêt", 230, 110); x.fillText("Maisons (repos)", 1060, 150);
+  // habitants : interpolation vers la cible
+  var k = Math.min(1, (now - S.t0) / (600 / vitesse()));
+  var c = S.cible;
+  et.habitants.forEach(function (h) {
+    var a = S.depart[h.id] || c[h.id], b = c[h.id]; if (!b) return;
+    if (b.cache && a.cache) return;
+    var px = a.x + (b.x - a.x) * k, py = a.y + (b.y - a.y) * k;
+    var col = COUL[b.ordre] || "#555", z = 2;
+    x.fillStyle = "rgba(0,0,0,.18)"; x.beginPath(); x.ellipse(px, py + 20 * z, 14 * z, 5 * z, 0, 0, 7); x.fill();
+    x.fillStyle = col; x.beginPath(); x.ellipse(px, py + 6 * z, 12 * z, 15 * z, 0, 0, 7); x.fill();
+    x.fillStyle = "#f1d2b0"; x.beginPath(); x.arc(px, py - 14 * z, 9 * z, 0, 7); x.fill();
+    if (b.ordre === "flaner") { x.fillStyle = "#b23a3a"; x.font = "bold 40px system-ui"; x.fillText("!", px + 24, py - 30); }
+    var bw = 64; x.fillStyle = "rgba(0,0,0,.35)"; x.fillRect(px - bw / 2, py - 66, bw, 8); x.fillRect(px - bw / 2, py - 55, bw, 8);
+    x.fillStyle = "#3c8fd8"; x.fillRect(px - bw / 2, py - 66, bw * h.energie / 100, 8);
+    x.fillStyle = h.moral < 25 ? "#d84a3c" : h.moral < 40 ? "#e0a43c" : "#4caf50"; x.fillRect(px - bw / 2, py - 55, bw * h.moral / 100, 8);
+    x.fillStyle = "#1d1a15"; x.font = "bold 24px system-ui"; x.fillText(h.nom.split(" ")[0], px, py + 68);
+  });
+  // bannière
+  var suiv = R.etats[Math.min(tour + 1, R.etats.length - 1)], ban = [];
+  if (suiv && suiv.rapport && tour < R.etats.length - 1) { (suiv.rapport.evenements || []).forEach(function (ev) { ban.push(ev.nom || ev.texte || ""); }); if (suiv.rapport.departs.length) ban.push("Départ : " + suiv.rapport.departs.join(", ")); }
+  x.textAlign = "left"; x.font = "bold 32px system-ui";
+  x.fillStyle = "rgba(255,253,248,.9)"; x.fillRect(16, 16, 520, 52); x.fillStyle = "#2b2418";
+  x.fillText("Tour " + tour + " / " + (R.etats.length - 1) + (et.saison ? " · " + et.saison : ""), 30, 53);
+  if (ban.length) { x.fillStyle = "rgba(178,58,58,.92)"; x.fillRect(16, 76, Math.min(1248, 30 + ban.join(" · ").length * 17), 50); x.fillStyle = "#fff"; x.fillText(ban.join(" · "), 30, 112); }
+}
+function boucle(now) { scenes.forEach(function (S) { dessiner(S, now); }); requestAnimationFrame(boucle); }
+requestAnimationFrame(boucle);
+
+// ------------------------------------------------------------ navigation
+function vitesse() { return +$("vitesse").value; }
+function maxTour() { return Math.max(A ? A.etats.length - 1 : 0, B ? B.etats.length - 1 : 0); }
+function aller(t) {
+  var now = performance.now();
+  scenes.forEach(function (S) {
+    var tt = tour; tour = t; var nc = cibles(S); tour = tt;
+    var dep = {}, k = Math.min(1, (now - S.t0) / (600 / vitesse()));
+    Object.keys(nc).forEach(function (id) { var a = S.depart[id] || nc[id], b = S.cible[id] || nc[id]; dep[id] = { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, cache: b.cache }; });
+    if (Math.abs(t - tour) > 1) dep = nc;
+    S.depart = dep; S.cible = nc; S.t0 = now;
+  });
+  tour = t; $("curseur").max = maxTour(); $("curseur").value = t; $("tour").textContent = "Tour " + t + " / " + maxTour();
+  panneau(); frise();
+}
+$("curseur").oninput = function () { aller(+this.value); };
+$("bDebut").onclick = function () { aller(0); }; $("bFin").onclick = function () { aller(maxTour()); };
+$("bPrec").onclick = function () { aller(Math.max(0, tour - 1)); }; $("bSuiv").onclick = function () { aller(Math.min(maxTour(), tour + 1)); };
+$("bLire").onclick = function () {
+  if (lecture) { clearInterval(lecture); lecture = null; this.textContent = "▶"; return; }
+  if (tour >= maxTour()) aller(0);
+  this.textContent = "⏸"; var b = this;
+  lecture = setInterval(function () { if (tour >= maxTour()) { clearInterval(lecture); lecture = null; b.textContent = "▶"; return; } aller(tour + 1); }, 1000 / vitesse());
+};
+$("vitesse").onchange = function () { if (lecture) { $("bLire").click(); $("bLire").click(); } };
+document.addEventListener("keydown", function (e) { if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+  if (e.key === "ArrowRight") $("bSuiv").click(); else if (e.key === "ArrowLeft") $("bPrec").click(); else if (e.key === " ") { e.preventDefault(); $("bLire").click(); } });
+
+// ------------------------------------------------------------ panneau du Duc
+function r1(x) { return Math.round(x * 10) / 10; }
+function blocPanneau(R) {
+  var et = R.etats[Math.min(tour, R.etats.length - 1)], suiv = R.etats[Math.min(tour + 1, R.etats.length - 1)], fin = tour >= R.etats.length - 1;
+  var tr = !fin && R.p.traces ? R.p.traces[tour] : null, o = !fin ? R.p.ordres[tour] : null, h = [];
+  h.push("<h4>" + (R.p.dirigeant.cle === "duc" ? "Duc entraîné" : nomCourt(R.p)) + "</h4>");
+  if (fin) { var d = R.historique[R.historique.length - 1]; h.push('<div class="kv"><span>Partie finie</span><b>' + Math.round(R.score) + " or</b></div>");
+    h.push('<div class="kv"><span>Habitants restants</span><b>' + d.population + "</b></div>"); return h.join(""); }
+  var pol = suiv.rapport ? suiv.rapport.politique : et.politique;
+  h.push('<div class="kv"><span>Salaire décidé</span><b>' + pol.salaire + " or" + (pol.salaire !== et.politique.salaire && tour > 0 ? ' <span class="delta">(' + (pol.salaire > et.politique.salaire ? "+" : "") + r1(pol.salaire - et.politique.salaire) + ")</span>" : "") + "</b></div>");
+  var reel = {}; if (suiv.rapport) suiv.rapport.actions.forEach(function (a) { reel[a.ordre] = (reel[a.ordre] || 0) + 1; });
+  var voulu = {}; Object.keys(o.affectations).forEach(function (id) { var a = o.affectations[id]; a = typeof a === "string" ? a : a.ordre; voulu[a] = (voulu[a] || 0) + 1; });
+  h.push("<h4>Ordres : voulus → réels</h4>");
+  Object.keys(Object.assign({}, voulu, reel)).forEach(function (k) {
+    h.push('<div class="kv"><span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + (COUL[k] || "#555") + '"></span> ' + (NOMS_ORDRES[k] || k) + "</span><b>" + (voulu[k] || 0) + " → " + (reel[k] || 0) + "</b></div>");
+  });
+  if (tr && tr.influences && tr.influences.length) {
+    h.push("<h4>Ce qui a compté pour le Duc</h4>");
+    tr.influences.forEach(function (f) { h.push('<div class="infl">' + f.entree + " <small>(valeur " + f.valeur + ")</small><br><small>sans cette information : " + f.effet + "</small></div>"); });
+  }
+  if (suiv.rapport) {
+    var rp = suiv.rapport;
+    h.push("<h4>Résultat du tour</h4>");
+    h.push('<div class="kv"><span>Bois produit</span><b>' + r1(rp.production.materiaux || 0) + "</b></div>");
+    h.push('<div class="kv"><span>Bois vendu</span><b>' + r1(rp.ventes.materiaux || 0) + " → " + r1(rp.or.ventes) + " or</b></div>");
+    h.push('<div class="kv"><span>Salaires versés</span><b>' + r1(rp.or.salaires) + " or</b></div>");
+    var msgs = rp.messages.filter(function (m) { return !/ration/.test(m); });
+    if (rp.impayes) msgs.push(rp.impayes + " salaire(s) impayé(s) : trésor vide.");
+    if (rp.departs.length) msgs.push("Partis : " + rp.departs.join(", "));
+    msgs.forEach(function (m) { h.push('<p class="msg">' + m + "</p>"); });
+  }
+  return h.join("");
+}
+function panneau() { $("panneau").innerHTML = (A ? blocPanneau(A) : "") + (B ? "<hr>" + blocPanneau(B) : ""); }
+
+// ------------------------------------------------------------ frise
+function courbe(vals, w, h, max, col, y0) {
+  return '<polyline fill="none" stroke="' + col + '" stroke-width="2" points="' + vals.map(function (v, i) { return (40 + i * (w - 50) / Math.max(1, vals.length - 1)).toFixed(1) + "," + (y0 + h - (v / max) * h).toFixed(1); }).join(" ") + '"/>';
+}
+function frise() {
+  var w = 760, h = 56, s = [], series = [["or_tresor", "Trésor (or)", "#c99a1e"], ["population", "Habitants", "#2e8b57"], ["moral_moyen", "Moral moyen", "#c0392b"]];
+  var n = maxTour(), svg = ['<svg viewBox="0 0 ' + w + " " + (series.length * (h + 34)) + '" width="100%" id="svgFrise" style="cursor:pointer">'];
+  series.forEach(function (se, k) {
+    var y0 = k * (h + 34) + 18, all = [A, B].filter(Boolean).map(function (R) { return R.historique.map(function (x) { return x[se[0]]; }); });
+    var max = Math.max.apply(null, [1].concat([].concat.apply([], all)));
+    svg.push('<text x="40" y="' + (y0 - 3) + '">' + se[1] + " (max " + Math.round(max) + ")" + (B ? " · trait plein : gauche, pointillés : droite" : "") + "</text>");
+    all.forEach(function (v, j) { var c = courbe(v, w, h, max, se[2], y0); if (j) c = c.replace("/>", ' stroke-dasharray="5 4"/>'); svg.push(c); });
+  });
+  var cx = 40 + tour * (w - 50) / Math.max(1, n);
+  svg.push('<line x1="' + cx + '" x2="' + cx + '" y1="0" y2="' + (series.length * (h + 34)) + '" stroke="#8a3b12" stroke-width="1.5"/></svg>');
+  $("frise").innerHTML = svg.join("");
+  $("svgFrise").onclick = function (ev) { var r = this.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * w; aller(Math.max(0, Math.min(n, Math.round((x - 40) / (w - 50) * n)))); };
+}
+
+// ------------------------------------------------------------ entraînements
+function listeEntrainements() {
+  var E = DONNEES_DUC.entrainements || [];
+  if (!E.length) { $("listeEnt").innerHTML = '<p class="doux">Aucun entraînement pour l\'instant.</p>'; return; }
+  $("listeEnt").innerHTML = E.map(function (e) {
+    var w = 700, h = 160, mx = Math.max.apply(null, e.courbe.map(function (c) { return Math.max(c.meilleure, c.validation); }).concat([1]));
+    var pts = function (k) { return e.courbe.map(function (c, i) { return (40 + i * (w - 50) / Math.max(1, e.courbe.length - 1)).toFixed(1) + "," + (10 + h - Math.max(0, c[k]) / mx * h).toFixed(1); }).join(" "); };
+    return '<div class="carte" style="margin-bottom:12px"><h3 style="margin-top:0">' + e.nom + ' <span class="doux">· ' + (e.lancement || "") + "</span></h3>" +
+      '<p class="doux">Note = or obtenu ÷ or du dirigeant « prudent » sur la même cité (1 = aussi bien que lui).</p>' +
+      '<svg viewBox="0 0 ' + w + " " + (h + 30) + '" width="100%"><text x="40" y="9" style="font-size:9px">note (max ' + r1(mx) + ")</text>" +
+      '<polyline fill="none" stroke="#c99a1e" stroke-width="2" points="' + pts("meilleure") + '"/>' +
+      '<polyline fill="none" stroke="#3c6fb0" stroke-width="2" stroke-dasharray="5 4" points="' + pts("validation") + '"/>' +
+      '<text x="40" y="' + (h + 26) + '" style="font-size:9px">génération 0 → ' + (e.courbe.length - 1) + " · or : meilleur de la génération (entraînement) · bleu : champion sur cités jamais vues</text></svg>" +
+      '<div class="cad"><table><tr><th>Dirigeant (30 cités de test × 5 graines)</th><th>Or moyen</th><th>10 % pires</th><th>Partis</th></tr>' +
+      e.test.map(function (t) { return "<tr><td>" + t.nom + "</td><td><b>" + t.moyenne + "</b></td><td>" + t.pire10 + "</td><td>" + t.partis + "</td></tr>"; }).join("") + "</table></div></div>";
+  }).join("");
+}
+listeEntrainements();
+remplir();
+</script>
+</body>
+</html>
