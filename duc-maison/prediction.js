@@ -7,8 +7,10 @@
 "use strict";
 var fs = require("fs"), path = require("path");
 var C = require("./commun.js"), R = require("./regles_simples.js");
-var n = 1; process.argv.forEach(function (a, i) { if (a === "--etape") n = +process.argv[i + 1]; });
+var n = 1, mode = null; process.argv.forEach(function (a, i) { if (a === "--etape") n = +process.argv[i + 1]; if (a === "--mode") mode = process.argv[i + 1]; });
 var etape = C.chargerEtape(n);
+if (mode) { etape.partie.mode = mode; } mode = etape.partie.mode;
+if (n >= 2) { require("./prediction2.js")(etape, n, mode); return; }
 var cites = C.jeuDeCites(etape, C.JEUX.test, 30), GRAINES = [1, 2, 3, 4, 5];
 function evaluer(p) {
   var s = 0, k = 0;

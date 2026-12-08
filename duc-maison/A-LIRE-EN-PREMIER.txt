@@ -1,11 +1,16 @@
-DUC MAISON, ÉTAPE 1 : bois, habitants, or
-=========================================
+DUC MAISON
+==========
 
 Un Duc sans modèle de langage : un petit réseau de neurones qui s'améliore par évolution
 (100 Ducs jouent, les meilleurs ont des « enfants » légèrement modifiés, et on recommence).
 Ses réglages ne changent jamais pendant une partie, seulement entre deux générations.
 
 Il faut Node.js (https://nodejs.org, version LTS). Dézippe le dossier n'importe où, puis :
+
+Lancer.bat                  (le plus simple)
+   Te demande l'étape, l'objectif (or, moral...) et la durée (court ou complet), puis
+   lance la prédiction et les entraînements. Les nouvelles étapes y apparaissent toutes
+   seules après une mise à jour. Les fichiers 1- à 3- ci-dessous font l'étape 1 seulement.
 
 0-Mise-a-jour.bat           (quelques secondes)
    Télécharge depuis GitHub les fichiers qui ont changé. Les autres .bat le font aussi
@@ -55,3 +60,10 @@ Dans chaque dossier d'entraînement :
 
 Options de entrainer.js : --generations, --population, --cites, --graines, --graine,
 --cerveau reseau|formule, --coeurs, --depart fichier.json
+
+LE MONDE DE L'ÉTAPE 2 (etapes\etape2.json)
+- Ajoute Cultiver, les repas (1 portion par habitant et par tour, 2 = bien nourri) et les 4 saisons
+  (3 tours chacune : l'été et l'automne rendent plus, l'hiver presque rien et il faut du bois pour se chauffer).
+- Le Duc règle le salaire, la ration gratuite et le prix du grain ; le reste du grain, les habitants l'achètent.
+- Les marchands n'achètent que 2 bois par habitant et par tour : le surplus reste pour l'hiver.
+- Deux objectifs : S'enrichir (or) ou Rendre heureux (moral moyen des 30 derniers tours, partis = 0).

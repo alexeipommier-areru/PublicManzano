@@ -24,3 +24,32 @@ var REFERENCES = {
   "prudent (référence)":  regle({ salaire: 2, seuil: 40 })
 };
 module.exports = { regle: regle, REFERENCES: REFERENCES };
+
+// ---- Étape 2 et suivantes : nourrir d'abord (avec réserve avant l'hiver), le reste au bois.
+// p = { salaire, seuil, ration, prix_n, stock, reserve_hiver, fin_tours, fin_salaire }
+function regle2(p) {
+  return function (e) {
+    var cfg = e.config, S = cfg.saisons, ad = e.habitants.filter(function (h) { return h.statut === "present" && !h.enfant; });
+    var n = Math.max(1, e.habitants.filter(function (h) { return h.statut === "present"; }).length);
+    var i = Math.floor(e.tour / S.duree) % 4, avantHiver = i === 3 ? 0 : (3 - i) * S.duree - (e.tour % S.duree);
+    var conso = n * Math.max(1, p.ration), cible = conso * (p.stock + (avantHiver <= 2 * S.duree ? p.reserve_hiver : 0));
+    var rend = (S.liste[i].rendement || {}).cultiver; rend = rend == null ? 1 : rend;
+    var dispo = ad.filter(function (h) { return h.energie >= p.seuil; }).sort(function (a, b) { return b.energie - a.energie; });
+    var fermiers = rend < 0.5 ? 0 : Math.ceil(Math.max(0, cible - e.cite.nourriture + conso) / Math.max(0.5, 3 * rend));
+    var aff = {}, k = 0;
+    ad.forEach(function (h) { if (h.energie < p.seuil) aff[h.id] = "repos"; });
+    dispo.forEach(function (h) { aff[h.id] = k++ < fermiers ? "cultiver" : "extraire"; });
+    var fin = p.fin_tours && e.tours_max - e.tour <= p.fin_tours;
+    return { ordres: { politique: { salaire: fin ? p.fin_salaire : p.salaire, ration: p.ration, prix_nourriture: p.prix_n }, affectations: aff } };
+  };
+}
+module.exports.regle2 = regle2;
+module.exports.REFERENCES2 = {
+  "aléatoire": aleatoire,
+  "toujours au travail": function (e) { var aff = {}, i = 0; e.habitants.forEach(function (h) { if (h.statut === "present" && !h.enfant) aff[h.id] = i++ % 2 ? "cultiver" : "extraire"; });
+    return { ordres: { politique: { salaire: 1, ration: 1, prix_nourriture: 1 }, affectations: aff } }; },
+  "prudent (référence)": regle2({ salaire: 2, seuil: 40, ration: 1, prix_n: 1, stock: 2, reserve_hiver: 0 })
+};
+
+// Choisit les règles adaptées à l'étape
+module.exports.pour = function (n) { return n >= 2 ? { regle: regle2, references: module.exports.REFERENCES2 } : { regle: regle, references: REFERENCES }; };

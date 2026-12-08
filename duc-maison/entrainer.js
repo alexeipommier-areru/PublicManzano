@@ -13,7 +13,7 @@ var C = require("./commun.js"), B = require("./cerveau.js"), RS = require("./reg
 var cacheRef = {};
 function reference(etape, cite, g) {   // score du dirigeant « prudent » sur la même cité et la même graine
   var k = cite.id + ":" + g;
-  if (cacheRef[k] == null) cacheRef[k] = C.jouer(C.configPour(etape, cite), g, RS.REFERENCES["prudent (référence)"]).score;
+  if (cacheRef[k] == null) cacheRef[k] = C.jouer(C.configPour(etape, cite), g, RS.pour(etape._etape.numero).references["prudent (référence)"]).score;
   return cacheRef[k];
 }
 function evaluer(etape, cerveau, cites, graines) {
@@ -39,10 +39,12 @@ if (!wt.isMainThread) {
 
 // ---------------------------------------------------------------- programme principal
 var A = { etape: 1, cerveau: "reseau", generations: 40, population: 100, cites: 12, graines: 2, graine: 1,
-          coeurs: Math.max(1, os.cpus().length - 1), elites: 10, tournoi: 4, depart: null, nom: null, lancement: null };
+          coeurs: Math.max(1, os.cpus().length - 1), elites: 10, tournoi: 4, depart: null, nom: null, lancement: null, mode: null };
 process.argv.slice(2).forEach(function (a, i, l) { if (a.indexOf("--") === 0) { var k = a.slice(2), v = l[i + 1];
   A[k] = isNaN(+v) || v === "" ? v : +v; } });
 var etape = C.chargerEtape(A.etape);
+if (A.mode) { etape.partie.mode = A.mode; etape._etape.objectif = A.mode; }
+var RSE = RS.pour(A.etape);
 var objectif = etape.partie.mode, d8 = new Date(), pad = function (x) { return ("0" + x).slice(-2); };
 var date = d8.getFullYear() + "-" + pad(d8.getMonth() + 1) + "-" + pad(d8.getDate()) + "_" + pad(d8.getHours()) + "h" + pad(d8.getMinutes());
 var nom = A.nom || ("etape" + A.etape + "-" + objectif + "-" + A.cerveau + "-g" + A.graine + "-" + A.generations + "gen");
@@ -121,11 +123,12 @@ function minutes(ms) { var s = Math.round(ms / 1000); return Math.floor(s / 60) 
 
   // ---------------------------------------------------------------- test final et parties pour la visionneuse
   console.log("Test sur 30 cités jamais vues × 5 graines...");
-  var pred = null; try { pred = JSON.parse(fs.readFileSync(path.join(__dirname, "resultats", "prediction-etape" + A.etape + ".json"), "utf8")).meilleure; } catch (e) {}
+  var pred = null; [("prediction-etape" + A.etape + "-" + objectif + ".json"), ("prediction-etape" + A.etape + ".json")].forEach(function (f) { if (pred) return;
+    try { var j = JSON.parse(fs.readFileSync(path.join(__dirname, "resultats", f), "utf8")); if (!j.mode || j.mode === objectif) pred = j.meilleure; } catch (e) {} });
   var dirigeants = [{ nom: "Duc maison (" + A.cerveau + ")", cle: "duc", f: function (e, d) { return B.decider(champion, e, etape._etape.leviers, d); } },
                     { nom: "Duc génération 0", cle: "gen0", f: function (e, d) { return B.decider(premier, e, etape._etape.leviers, d); } }];
-  if (pred) dirigeants.push({ nom: "Meilleure règle simple (prédiction)", cle: "prediction", f: RS.regle(pred) });
-  Object.keys(RS.REFERENCES).forEach(function (k) { dirigeants.push({ nom: k, cle: k, f: RS.REFERENCES[k] }); });
+  if (pred) dirigeants.push({ nom: "Meilleure règle simple (prédiction)", cle: "prediction", f: RSE.regle(pred) });
+  Object.keys(RSE.references).forEach(function (k) { dirigeants.push({ nom: k, cle: k, f: RSE.references[k] }); });
   var tableau = dirigeants.map(function (d) {
     var l = []; TEST.forEach(function (cite) { var cfg = C.configPour(etape, cite);
       GR_TEST.forEach(function (g) { var x = C.jouer(cfg, g, function (e) { return d.f(e); }); l.push({ cite: cite, graine: g, score: x.score, partis: x.etat.compteurs.partis }); }); });

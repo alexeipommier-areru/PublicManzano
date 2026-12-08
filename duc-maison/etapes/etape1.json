@@ -7,7 +7,10 @@
    "salaire"
   ],
   "objectif": "or",
-  "reglages": "Réglés le 07/12 pour qu'il y ait un vrai dilemme : travailler fatigue le moral (-6), les habitants attendent 2 or, fuient après 2 tours sous 25 de moral, désobéissent sous 40. Le bois se vend 2,5 or (−1 % par unité, plancher 1)."
+  "reglages": "Réglés le 07/12 pour qu'il y ait un vrai dilemme : travailler fatigue le moral (-6), les habitants attendent 2 or, fuient après 2 tours sous 25 de moral, désobéissent sous 40. Le bois se vend 2,5 or (−1 % par unité, plancher 1).",
+  "objectifs": [
+   "or"
+  ]
  },
  "partie": {
   "tours": 50,
