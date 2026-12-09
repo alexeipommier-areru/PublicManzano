@@ -16,7 +16,7 @@ Le kit vit sur GitHub (dépôt PublicManzano, dossier `kit-video`). `apercu.bat`
 
 1. Créez un dossier dans `episodes\`, par exemple `episodes\ep09-mon-episode`.
 2. Déposez-y les deux fichiers envoyés par Claude : `scenario.js` et `donnees.js`.
-3. Double-cliquez… ou tapez `rendre.bat ep09-mon-episode`. Le reste du dossier (`index.html`, `film.json`, `beats.json`) se crée tout seul.
+3. Double-cliquez sur `rendre.bat` : il liste les épisodes trouvés (le plus récent en premier) et demande lequel rendre. Entrée = le plus récent. Le reste du dossier (`index.html`, `film.json`, `beats.json`) se crée tout seul.
 
 ## Les épisodes
 
@@ -31,7 +31,7 @@ Les épisodes sont dans `episodes/`, un dossier chacun, avec :
 | **fabriquer** la vidéo | `rendre.bat ep08-duc-moral` : le .mp4 et l'affiche arrivent dans `sorties\ep08-duc-moral\` |
 | **filmer** un nouveau plan du jeu | `tourner.bat ville_or` (cadrages décrits dans `jeu\plans.json`) |
 
-Lancez les .bat depuis l'explorateur (double-clic) ou depuis un terminal ouvert dans ce dossier. Sans nom d'épisode, ils listent les épisodes disponibles.
+Lancez les .bat depuis l'explorateur (double-clic) ou depuis un terminal ouvert dans ce dossier. Sans nom d'épisode, ils listent les épisodes trouvés et demandent lequel lancer.
 
 ## Bon à savoir
 
