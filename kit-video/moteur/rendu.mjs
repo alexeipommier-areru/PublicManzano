@@ -38,6 +38,7 @@ async function loadChromium() {
   catch { console.error('Playwright introuvable : lancez d\'abord installer.bat'); process.exit(1); }
 }
 let FFMPEG = 'ffmpeg'; try { FFMPEG = requireKit('ffmpeg-static') || 'ffmpeg'; } catch { /* ffmpeg du système */ }
+if (FFMPEG !== 'ffmpeg' && !fs.existsSync(FFMPEG)) { console.error('ffmpeg est absent : relancez installer.bat (étape 2/3).'); process.exit(1); }
 
 const chromium = await loadChromium();
 const ROOT = process.cwd();
