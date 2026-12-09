@@ -35,7 +35,7 @@ Lancez les .bat depuis l'explorateur (double-clic) ou depuis un terminal ouvert 
 
 ## Bon à savoir
 
-- Un rendu de 1 min 30 prend quelques minutes, selon le processeur. `rendre.bat ep08-duc-moral --fps 30` va deux fois plus vite, avec un mouvement un peu moins fluide.
+- Par défaut, le rendu est rapide : 30 images par seconde, ce qui suffit pour TikTok, YouTube Shorts ou Instagram. Pour la qualité maximale (60 images par seconde), plus lente d'environ deux fois, tapez `rendre.bat ep08-duc-moral --qualite`.
 - Si une scène est vide ou noire dans l'aperçu, appuyez sur F12 : la console affiche l'erreur (souvent un plan du jeu mal nommé ou une virgule oubliée dans le scénario).
 - `CATALOGUE-SCENES.md` montre chaque type de scène et ses réglages.
 - Le dossier `moteur/` contient le style commun. Ne le modifiez pas, sauf pour changer le style de **tous** les épisodes.

@@ -13,7 +13,7 @@
 //   ... --hits              dump the film's visual hit list -> out/<film>/hits.json
 //   ... --poster [t]        one still at t (default: film.json "poster") -> out/<film>/poster.png
 //
-// Flags: --fps 60  --workers 6  --noblur  --keep (also write the PNG frames)  --cpu | --gpu
+// Flags: --qualite (60 i/s, PNG, x264 slow)  --fps 30  --workers 6  --noblur  --keep (also write the PNG frames)  --cpu | --gpu
 //        --format 9x16  16x9 (1920x1080, default) | 9x16 (1080x1920) | 1x1 (1080x1080). The page gets
 //                       ?format=&w=&h= and lays itself out; outputs other than 16x9 get a _<format> suffix.
 //
@@ -64,7 +64,10 @@ if (!FORMATS[FORMAT]) {
 }
 const [W, H] = FORMATS[FORMAT];
 const SUF = FORMAT === '16x9' ? '' : `_${FORMAT}`;
-const FPS = Number(opt('fps', 60));
+// Kit : rapide par défaut (30 i/s, images JPEG, encodage medium). --qualite = 60 i/s, PNG, encodage slow.
+const QUALITE = flag('qualite');
+const FPS = Number(opt('fps', QUALITE ? 60 : 30));
+const JPEG = !QUALITE && !flag('keep');
 const WORKERS = Number(opt('workers', 6));
 const BLUR = !flag('noblur');
 
@@ -118,7 +121,7 @@ async function openPages(browser, url, n) {
 }
 const shoot = async (page, t, file) => {
   await page.evaluate((t) => window.seek(t), t);
-  return page.screenshot({ type: 'png', animations: 'disabled', caret: 'hide', ...(file ? { path: file } : {}) });
+  return page.screenshot({ ...(JPEG && !file ? { type: 'jpeg', quality: 95 } : { type: 'png' }), animations: 'disabled', caret: 'hide', ...(file ? { path: file } : {}) });
 };
 
 // Render a list of {t, file} jobs across the worker pages.
@@ -173,10 +176,10 @@ async function streamFrames(pages, f0, f1, ff, keepDir) {
 }
 
 const ENC = ['-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
-  '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-profile:v', 'high',
+  '-c:v', 'libx264', '-preset', QUALITE ? 'slow' : 'medium', '-crf', QUALITE ? '16' : '18', '-pix_fmt', 'yuv420p', '-profile:v', 'high',
   '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'];
 function encoder(out, audio = null) {
-  const argv = ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-'];
+  const argv = ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', JPEG ? 'mjpeg' : 'png', '-i', '-'];
   if (audio) argv.push(...audio.input);
   argv.push(...ENC);
   argv.push(...(audio ? ['-c:a', 'aac', '-b:a', '320k', '-shortest'] : ['-an']), '-movflags', '+faststart', out);
