@@ -1,0 +1,268 @@
+{
+ "ferme": {
+  "x": 38,
+  "y": 41,
+  "z": 2.4,
+  "t": 0.45,
+  "dx": 0,
+  "day": 7
+ },
+ "automne": {
+  "x": 42,
+  "y": 44,
+  "z": 1.3,
+  "t": 0.55,
+  "dx": 0,
+  "day": 13
+ },
+ "hiver": {
+  "x": 42,
+  "y": 44,
+  "z": 1.3,
+  "t": 0.5,
+  "dx": 0,
+  "day": 19
+ },
+ "hiverproche": {
+  "x": 41.5,
+  "y": 43,
+  "z": 2.2,
+  "t": 0.5,
+  "dx": 0,
+  "day": 19
+ },
+ "large": {
+  "x": 42,
+  "y": 44,
+  "z": 1,
+  "t": 0.45,
+  "dx": 0.6
+ },
+ "chemin": {
+  "x": 42.5,
+  "y": 46,
+  "z": 2.3,
+  "t": 0.4,
+  "dx": 0
+ },
+ "manoir": {
+  "x": 41.5,
+  "y": 42,
+  "z": 2,
+  "t": 0.55,
+  "dx": 0.3
+ },
+ "foret": {
+  "x": 36,
+  "y": 36,
+  "z": 1.6,
+  "t": 0.5,
+  "dx": 0.4
+ },
+ "nuit": {
+  "x": 42,
+  "y": 44.5,
+  "z": 1.5,
+  "t": 0.9,
+  "dx": 0
+ },
+ "champs_hiver": {
+  "x": 38.3,
+  "y": 41.1,
+  "z": 4,
+  "t": 0.4,
+  "dx": 0.3,
+  "dy": 0,
+  "day": 19,
+  "warm": 3000
+ },
+ "grenier": {
+  "x": 41.2,
+  "y": 45.8,
+  "z": 2.6,
+  "t": 0.45,
+  "dx": 0.3,
+  "dy": 0,
+  "day": 14,
+  "warm": 3000,
+  "setup": "V.place(\"grenier\",40,45,true)"
+ },
+ "champs_automne": {
+  "x": 38.1,
+  "y": 41.2,
+  "z": 3.4,
+  "t": 0.32,
+  "dx": 0.3,
+  "dy": 0,
+  "day": 13,
+  "warm": 9000,
+  "setup": "for(let i=0;i<3;i++)V.setJob(\"ferme\",1)"
+ },
+ "champs_automne2": {
+  "x": 38.6,
+  "y": 41.6,
+  "z": 2.1,
+  "t": 0.36,
+  "dx": 0.6,
+  "dy": 0.4,
+  "day": 15,
+  "warm": 9000,
+  "setup": "for(let i=0;i<3;i++)V.setJob(\"ferme\",1)"
+ },
+ "maisons_hiver": {
+  "x": 40.9,
+  "y": 45,
+  "z": 3,
+  "t": 0.73,
+  "dx": 0.2,
+  "dy": 0,
+  "day": 20,
+  "warm": 3000
+ },
+ "chemin_printemps": {
+  "x": 42.4,
+  "y": 44.4,
+  "z": 3.1,
+  "t": 0.4,
+  "dx": -0.3,
+  "dy": 1.6,
+  "day": 3,
+  "warm": 1500,
+  "setup": "const e=V.villagers.filter(q=>!q.v.char&&q.v.look%5!==0)[0]; window.__E=e; for(const o of V.villagers){ if(o!==e&&o.y>42.5&&o.x>37&&o.x<47){o.x=45;o.y=40.5;o.path=[];o.wait=99;} }",
+  "tick": "const e=window.__E; e.hidden=false; e.state=null; e.wait=9; e.x=42.5; e.y=43.5+i*0.08; e.path=[[42.5,e.y+0.4]]; for(const o of V.villagers){ if(o!==e&&o.y>42.5&&o.x>37&&o.x<47&&!o.hidden){o.x=45;o.y=40.5;o.path=[];} }"
+ },
+ "manoir_hiver": {
+  "x": 41.9,
+  "y": 42,
+  "z": 2.6,
+  "t": 0.45,
+  "dx": 0.3,
+  "dy": 0,
+  "day": 20,
+  "warm": 3000
+ },
+ "nuit_hiver": {
+  "x": 41.8,
+  "y": 43,
+  "z": 1.4,
+  "t": 0.92,
+  "dx": 0.4,
+  "dy": 0,
+  "day": 20,
+  "warm": 3000
+ },
+ "atelier": {
+  "x": 46.4,
+  "y": 44,
+  "z": 3.4,
+  "t": 0.45,
+  "dx": 0.05,
+  "dy": 0,
+  "day": 8,
+  "warm": 9000,
+  "setup": "V.place(\"forge\",46,43,true); for(let i=0;i<2;i++)V.setJob(\"forge\",1)",
+  "tick": "const w=V.villagers.filter(q=>q.v.job===\"forge\"); w.forEach((e,k)=>{e.hidden=false;e.path=[];e.wait=99;e.act=\"hammer\";e.tool=\"hammer\";e.state=null;e.x=46.55+k*0.9;e.y=44.45+k*0.1;})"
+ },
+ "bucherons": {
+  "x": 34.9,
+  "y": 35,
+  "z": 2.6,
+  "t": 0.45,
+  "dx": 0.15,
+  "dy": -0.1,
+  "day": 8,
+  "warm": 12000,
+  "setup": "V.place(\"bucheron\",36,36,true); for(let i=0;i<2;i++)V.setJob(\"bucheron\",1)",
+  "tick": "const w=V.villagers.filter(q=>q.v.job===\"bucheron\"); const P=[[34.5,36.15],[33.5,35.2]]; w.forEach((e,k)=>{e.hidden=false;e.path=[];e.wait=99;e.act=\"chop\";e.tool=\"axe\";e.state=null;e.x=P[k][0];e.y=P[k][1];})"
+ },
+ "taverne": {
+  "x": 38.9,
+  "y": 46.8,
+  "z": 3.4,
+  "t": 0.58,
+  "dx": 0.15,
+  "dy": 0,
+  "day": 9,
+  "warm": 3000,
+  "setup": "V.setJob(\"taverne\",1);V.setJob(\"taverne\",1)",
+  "tick": "const P=[[39.3,47.3],[40.0,46.6],[38.9,46.9],[40.7,47.6],[39.8,47.9],[41.2,46.8]]; V.villagers.slice(0,6).forEach((e,k)=>{e.hidden=false;e.path=[];e.wait=99;e.act=\"talk\";e.tool=null;e.state=null;e.x=P[k][0];e.y=P[k][1];}); V.villagers.slice(6).forEach(e=>{e.x=46;e.y=40;e.path=[];e.wait=99;})"
+ },
+ "marche": {
+  "x": 46.9,
+  "y": 46.2,
+  "z": 3,
+  "t": 0.45,
+  "dx": 0.2,
+  "dy": 0,
+  "day": 8,
+  "warm": 3000,
+  "setup": "V.place(\"marche\",46,45,true); V.setJob(\"marche\",1);V.setJob(\"marche\",1)",
+  "tick": "const P=[[45.4,46.2],[46.2,47.6],[47.8,47.6],[48.6,46.3],[45.3,45.0],[47.0,44.6],[48.4,44.9],[44.5,46.8]]; V.villagers.slice(0,8).forEach((e,k)=>{e.hidden=false;e.path=[];e.wait=99;e.act=\"talk\";e.tool=null;e.state=null;e.x=P[k][0];e.y=P[k][1];})"
+ },
+ "depart_groupe": {
+  "x": 42.4,
+  "y": 45.2,
+  "z": 2.8,
+  "t": 0.4,
+  "dx": -0.2,
+  "dy": 1.6,
+  "day": 14,
+  "warm": 1500,
+  "setup": "window.__G=V.villagers.filter(q=>!q.v.char&&q.v.look%5!==0).slice(0,3);window.__O=[[0,0],[0.5,-0.9],[-0.2,-1.7]]",
+  "tick": "const G=window.__G,O=window.__O; for(const o of V.villagers){ if(!G.includes(o)){o.x=46;o.y=38.5;o.path=[];o.wait=99;o.hidden=false;} } G.forEach((e,k)=>{e.hidden=false;e.state=null;e.wait=9;e.act=null;e.tool=null;e.x=42.5+O[k][0]*0.55;e.y=44.0+i*0.082+O[k][1]*0.6;e.path=[[e.x,e.y+0.4]];})"
+ },
+ "village_vide": {
+  "x": 41,
+  "y": 44.3,
+  "z": 1.9,
+  "t": 0.45,
+  "dx": 0.3,
+  "dy": 0,
+  "day": 15,
+  "warm": 1500,
+  "tick": "V.villagers.forEach((e,k)=>{ if(k===0)return; e.hidden=true;e.inside=null;e.path=[];e.wait=99; });"
+ },
+ "maisons_ete": {
+  "x": 41.8,
+  "y": 43.8,
+  "z": 2.1,
+  "t": 0.42,
+  "dx": 0.2,
+  "dy": 0,
+  "day": 9,
+  "warm": 3000,
+  "tick": "const P=[[40.2,45.6,\"talk\"],[41.0,45.9,\"talk\"],[39.4,45.8,\"talk\"],[42.4,45.4,\"idle\"]]; V.villagers.slice(0,4).forEach((e,k)=>{e.hidden=false;e.path=[];e.wait=99;e.act=P[k][2];e.tool=null;e.state=null;e.x=P[k][0];e.y=P[k][1];}); V.villagers.slice(4).forEach(e=>{e.x=46;e.y=38.5;e.path=[];e.wait=99;e.hidden=false;})"
+ },
+ "ville_or": {
+  "x": 42,
+  "y": 43,
+  "z": 1.15,
+  "t": 0.15,
+  "dx": 0.3,
+  "dy": 0,
+  "day": 9,
+  "warm": 7667,
+  "setup": "let n=0; const C=[]; for(let x=34;x<=50;x+=2)for(let y=34;y<=48;y+=2){ if(x+y>=72&&x+y<=90) C.push([x,y]); } C.sort((a,b)=>Math.hypot(a[0]-42,a[1]-43)-Math.hypot(b[0]-42,b[1]-43)); for(const [x,y] of C){ if(n<16 && !V.canPlace(\"maison\",x,y,true)){ V.place(\"maison\",x,y,true); n++; } } V.applyEffects({pop:26}); window.__n=n;"
+ },
+ "ville_moral": {
+  "x": 42,
+  "y": 43,
+  "z": 1.15,
+  "t": 0.15,
+  "dx": 0.3,
+  "dy": 0,
+  "day": 9,
+  "warm": 7667
+ },
+ "ville_or_proche": {
+  "x": 41.5,
+  "y": 43.5,
+  "z": 2,
+  "t": 0.15,
+  "dx": 0.3,
+  "dy": 0,
+  "day": 9,
+  "warm": 7667,
+  "setup": "let n=0; const C=[]; for(let x=34;x<=50;x+=2)for(let y=34;y<=48;y+=2){ if(x+y>=72&&x+y<=90) C.push([x,y]); } C.sort((a,b)=>Math.hypot(a[0]-42,a[1]-43)-Math.hypot(b[0]-42,b[1]-43)); for(const [x,y] of C){ if(n<16 && !V.canPlace(\"maison\",x,y,true)){ V.place(\"maison\",x,y,true); n++; } } V.applyEffects({pop:26}); window.__n=n;"
+ }
+}

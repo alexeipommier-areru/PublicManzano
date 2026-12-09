@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le Duc maison</title>
+<style>
+  @font-face { font-family: Display; src: url(../../moteur/polices/display.ttf) format('truetype'); font-weight: 100 900; }
+  @font-face { font-family: UI; src: url(../../moteur/polices/ui.otf) format("opentype"); font-weight: 100 900; }
+  html, body { margin: 0; height: 100%; background: #111; overflow: hidden; }
+  body { display: grid; place-items: center; }
+  canvas { display: block; max-width: 100vw; max-height: 100vh; width: auto; height: auto; }
+  #hud { position: fixed; left: 12px; bottom: 10px; font: 13px/1.3 ui-monospace, monospace; color: #999; }
+  .render #hud { display: none; }
+</style>
+</head>
+<body>
+<canvas id="film"></canvas>
+<div id="hud">espace : lecture/pause · ← → : image par image · clic sur la vidéo : aller à ce moment</div>
+<script type="module" src="../../moteur/film.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+ "name": "duc-maison-kit-video",
+ "private": true,
+ "type": "module",
+ "description": "Kit vidéo du Duc maison : aperçu, rendu et tournage des épisodes verticaux",
+ "dependencies": { "playwright": "1.49.1", "ffmpeg-static": "5.2.0" }
+}
