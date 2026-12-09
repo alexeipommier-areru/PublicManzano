@@ -41,8 +41,15 @@ function regle2(p) {
     // Étape 3 : une part (p.atelier) des non-fermiers va à l'atelier, tant qu'il reste du bois au-delà du chauffage
     var reste = dispo.length - Math.min(fermiers, dispo.length), nAt = p.atelier ? Math.round(reste * p.atelier) : 0;
     var boisLibre = e.cite.materiaux - (avantHiver <= S.duree ? 0.5 * n * S.duree : 0);
+    // Étape 4 : bâtir tant qu'il manque des logements libres (p.batir = nombre visé), 4 bois par logement
+    var nB = 0;
+    if (p.batir && e.cite.logements != null && e.cite.logements < 900) {
+      var libres = Math.floor(e.cite.logements + 1e-9) - n;
+      nB = Math.min(Math.max(0, p.batir - libres), Math.floor(Math.max(0, boisLibre) / 4), reste);
+      boisLibre -= 4 * nB; nAt = Math.min(nAt, reste - nB);
+    }
     nAt = Math.min(nAt, Math.floor(Math.max(0, boisLibre) / 2));
-    dispo.forEach(function (h) { aff[h.id] = k < fermiers ? "cultiver" : (k < fermiers + nAt ? "artisanat" : "extraire"); k++; });
+    dispo.forEach(function (h) { aff[h.id] = k < fermiers ? "cultiver" : (k < fermiers + nB ? "batir" : (k < fermiers + nB + nAt ? "artisanat" : "extraire")); k++; });
     var fin = p.fin_tours && e.tours_max - e.tour <= p.fin_tours;
     return { ordres: { politique: Object.assign({ salaire: fin ? p.fin_salaire : p.salaire, ration: p.ration, prix_nourriture: p.prix_n }, p.prix != null ? { prix: p.prix } : {}), affectations: aff } };
   };

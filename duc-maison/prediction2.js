@@ -31,6 +31,9 @@ module.exports = function (etape, n, mode) {
   if (atelier) { GRILLE.atelier = [0, 0.25, 0.5, 0.75, 1]; GRILLE.prix = [2, 3, 4, 5, 6, 8];
     NOMS.atelier = "Part des non-fermiers à l'atelier"; NOMS.prix = "Prix des produits de l'atelier";
     DEPARTS.forEach(function (d, i) { d.atelier = [0.5, 0, 1, 0.25][i]; d.prix = [4, 3, 6, 5][i]; }); }
+  var batir = etape.ordres && etape.ordres.batir && etape.ordres.batir.actif === true;
+  if (batir) { GRILLE.batir = [0, 1, 2, 3, 5]; NOMS.batir = "Logements libres visés (bâtir)";
+    DEPARTS.forEach(function (d, i) { d.batir = [1, 0, 3, 2][i]; }); }
   var essais = 0, gagnant = null, gagnantSc = -Infinity;
   DEPARTS.forEach(function (dep) {
   var p = dep, meil = evaluer(p, [1, 2]).score;
