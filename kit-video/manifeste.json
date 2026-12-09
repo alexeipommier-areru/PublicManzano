@@ -4,8 +4,8 @@
   "branche": "main",
   "dossier": "kit-video"
  },
- "version": "2026.12.09c",
- "nouveautes": "Installation : ffmpeg téléchargé même si npm bloque les scripts d'installation.",
+ "version": "2026.12.09d",
+ "nouveautes": "Correctif : installer.bat se fermait tout de suite.",
  "fichiers": {
   "CATALOGUE-SCENES.md": "51e8008c737f2f325290cdf8cd7f5478d6c94730d69e2ac55d96ba475ed8e9de",
   "LISEZMOI.md": "54d7527e723b431793f6d019ce2186a647184cc7eb273700ad916a9eef4163e6",
@@ -46,7 +46,7 @@
   "episodes/modele/film.json": "9bdda32bf00472b3dfd5a5b1b91322d918b5ec14a4f8a73d8bcfc5b932b325b0",
   "episodes/modele/index.html": "465b4cb3c60f3b552c54af8eb535ca713c81eceba1b5081dc6863eca702c18ea",
   "episodes/modele/scenario.js": "50b1a1c603a573f8fdb234b0846e6efb58609a25716ee82d9a759c6d62f9dd8c",
-  "installer.bat": "c9b2c0889830ed96de3131dbdc306e715c11c2847700547700f857b36da98697",
+  "installer.bat": "fb2fe66da73cf35d03768c6bd98c936d6fcdedb9f0095ab971e18a0aec8097d0",
   "jeu/content.js": "fff2ad3965610d03efbcd221bfe2689f75fd6a28242cc6425632e2fcae9422f4",
   "jeu/engine.js": "cbbdb60b069f28ab8e23cf39ef044361921bfd6e785c0af1ed04684434e215ad",
   "jeu/index.html": "514381f09d2a02630bf566102a4e0ba5ecf950096dae6f271f6bd902eb4159b3",
