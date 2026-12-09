@@ -21,6 +21,20 @@ async function choisir() {
   return liste[i];
 }
 
+// Plans du jeu : ils viennent du zip DucMaison-KitVideo-plans.zip, à dézipper dans ce dossier.
+function verifierPlans() {
+  const dir = path.join(ROOT, 'plans');
+  const aDesImages = (d) => fs.existsSync(d) && fs.readdirSync(d).some((p) => { const q = path.join(d, p); return fs.statSync(q).isDirectory() && fs.readdirSync(q).some((f) => f.endsWith('.jpg')); });
+  if (aDesImages(dir)) { spawnSync(process.execPath, ['moteur/indexer-plans.mjs'], { stdio: 'ignore' }); return true; }
+  // Windows « Extraire tout » crée souvent un sous-dossier au nom du zip : on le cherche pour aider.
+  const ailleurs = fs.readdirSync(ROOT).map((d) => path.join(ROOT, d, 'plans')).find((d) => d !== dir && aDesImages(d));
+  console.log('\nLes plans du jeu sont introuvables dans ' + dir + '.');
+  if (ailleurs) console.log('Ils sont dans ' + ailleurs + ' : déplacez ce dossier « plans » directement dans le dossier du kit (à côté de rendre.bat), puis relancez.');
+  else console.log('Dézippez DucMaison-KitVideo-plans.zip dans le dossier du kit, à côté de rendre.bat : vous devez obtenir plans\\maisons_ete\\000.jpg, etc.');
+  return false;
+}
+if (!verifierPlans()) process.exit(1);
+
 const ep = nom || await choisir();
 if (!ep) process.exit(1);
 if (!node(['moteur/preparer.mjs', ep])) process.exit(1);
