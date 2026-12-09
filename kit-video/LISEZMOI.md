@@ -6,7 +6,7 @@ Ce dossier fabrique les épisodes verticaux (9:16) du Duc maison sur votre PC : 
 
 1. Installez **Node.js** (version 20 ou plus récente) depuis https://nodejs.org.
 2. Dézippez `DucMaison-KitVideo-plans.zip` **dans** ce dossier. Vous devez obtenir `plans/maisons_ete/000.jpg`… (les plans du jeu pèsent 420 Mo : ils ne sont pas sur GitHub ; `tourner.bat` sait aussi les refilmer).
-3. Double-cliquez sur `installer.bat`. Il installe Playwright, son navigateur et ffmpeg dans ce dossier (environ 300 Mo, quelques minutes).
+3. Double-cliquez sur `installer.bat`. Il installe Playwright et ffmpeg dans ce dossier (quelques minutes). Les vidéos sont calculées avec Microsoft Edge, déjà présent sous Windows.
 
 ## Mises à jour
 
