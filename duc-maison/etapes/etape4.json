@@ -1,0 +1,152 @@
+{
+ "_etape": {
+  "numero": 4,
+  "nom": "La population",
+  "description": "L’atelier et l’hiver rude continuent. Nouveau : il faut bâtir des logements (4 bois) ; des familles ont des enfants et de nouveaux habitants arrivent si la cité est heureuse, nourrie et a de la place. Plus d’habitants = plus de bras et plus de marchands.",
+  "leviers": [
+   "salaire",
+   "ration",
+   "prix_nourriture",
+   "prix"
+  ],
+  "objectif": "or",
+  "cites": {
+   "nourriture_par_hab": [
+    1,
+    5
+   ],
+   "logements_libres": 1
+  },
+  "reglages": "Les marchands n'achètent que 2 bois par habitant et par tour : le surplus reste en stock et sert à se chauffer l'hiver. Logements sans entretien (pas encore de bâtiments à cette étape). Étape 2.1 : la moitié de chaque paie quitte la cité. Hiver rude : champs à 0 en hiver, 10 % du grain stocké s’abîme à chaque tour. Étape 3 : atelier ouvert (2 bois → 1 produit), produits vendus 6 or aux marchands (4 + 1 par habitant par saison) ou aux habitants au prix du Duc ; besoin de biens actif (sans achat, le moral baisse). Étape 4 : bâtir actif (4 bois → 1 logement), logements de départ = habitants + 1, entretien d’hiver (0,15 bois par logement), naissances (couples, moral ≥ 50) et arrivées (moral ≥ 60, 2 portions par habitant, logement libre). Partie de 80 tours (pour que grandir ait le temps de rapporter) ; un quart seulement de la paie quitte la cité (les familles installées dépensent sur place) ; arrivées dès un moral moyen de 50 et 1,5 portion par habitant.",
+  "objectifs": [
+   "or"
+  ]
+ },
+ "partie": {
+  "tours": 80,
+  "mode": "or",
+  "paradigme": "classique"
+ },
+ "depart": {
+  "cite": {
+   "nourriture": 20,
+   "materiaux": 0,
+   "produits": 0,
+   "or": 20
+  },
+  "habitants": 6,
+  "energie": 80,
+  "moral": 60,
+  "bourse": 0
+ },
+ "politique_initiale": {
+  "salaire": 1,
+  "prix": 4,
+  "prix_nourriture": 1,
+  "impot": 0,
+  "ration": 1
+ },
+ "ordres": {
+  "artisanat": {
+   "actif": true
+  },
+  "batir": {
+   "actif": true
+  },
+  "commerce": {
+   "actif": false
+  },
+  "fete": {
+   "actif": false
+  },
+  "extraire": {
+   "moral": -6
+  },
+  "repos": {
+   "moral": 1
+  }
+ },
+ "regles": {
+  "metiers": {
+   "bonus_par_point": 0,
+   "liste": []
+  },
+  "epargne": null,
+  "popularite": null,
+  "salaire": {
+   "attendu": 2,
+   "sensibilite": 4,
+   "part_hors_cite": 0.25
+  },
+  "fuite": {
+   "seuil": 25,
+   "tours": 2
+  },
+  "desobeissance": {
+   "seuil": 40
+  },
+  "conservation": {
+   "perte_grain": 0.1
+  },
+  "arrivee": {
+   "moral_moyen_min": 50,
+   "nourriture_par_habitant": 1.5
+  }
+ },
+ "marche": {
+  "vente_automatique": true,
+  "produits": {
+   "vendable": true,
+   "prix": 6,
+   "baisse_par_unite": 0.05,
+   "prix_min": 2,
+   "demande_par_saison": 4,
+   "demande_par_habitant": 1
+  },
+  "materiaux": {
+   "vendable": true,
+   "prix": 2.5,
+   "baisse_par_unite": 0.01,
+   "prix_min": 1,
+   "demande_par_saison": 0,
+   "demande_par_habitant": 2
+  }
+ },
+ "evenements": [],
+ "saisons": {
+  "duree": 3,
+  "liste": [
+   {
+    "nom": "Printemps",
+    "rendement": {
+     "cultiver": 1
+    }
+   },
+   {
+    "nom": "Été",
+    "rendement": {
+     "cultiver": 1.3
+    }
+   },
+   {
+    "nom": "Automne",
+    "rendement": {
+     "cultiver": 1.5
+    }
+   },
+   {
+    "nom": "Hiver",
+    "rendement": {
+     "cultiver": 0,
+     "extraire": 0.7,
+     "batir": 0.6
+    },
+    "chauffage": 0.5,
+    "froid": {
+     "energie": -10,
+     "moral": -6
+    }
+   }
+  ]
+ }
+}

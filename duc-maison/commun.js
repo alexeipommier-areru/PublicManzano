@@ -34,6 +34,7 @@ function genererCite(etape, graine) {
                                        cite: { or: entre(P.or) } } };
   // tirages ajoutés APRÈS les autres : les cités des étapes précédentes restent identiques
   if (P.nourriture_par_hab) c.depart.cite.nourriture = Math.round(c.depart.habitants * (P.nourriture_par_hab[0] + r() * (P.nourriture_par_hab[1] - P.nourriture_par_hab[0])));
+  if (P.logements_libres != null) c.depart.cite.logements = c.depart.habitants + P.logements_libres;   // étape 4 : logements comptés
   return c;
 }
 function jeuDeCites(etape, debut, nombre) { var l = []; for (var i = 0; i < nombre; i++) l.push(genererCite(etape, debut + i)); return l; }
