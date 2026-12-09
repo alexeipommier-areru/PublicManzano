@@ -12,7 +12,12 @@ const PLANS = JSON.parse(fs.readFileSync(path.join(ROOT, 'jeu', 'plans.json'), '
 const nom = process.argv[2];
 if (!nom || !PLANS[nom]) { console.error('Plan inconnu. Plans disponibles : ' + Object.keys(PLANS).join(', ')); process.exit(1); }
 const P = { n: 210, ...PLANS[nom] }; if (process.argv[3]) P.n = +process.argv[3];
-const b = await chromium.launch({ args: ['--use-gl=angle'] });
+async function lancerNavigateur(chromium, opts) {
+  // Sous Windows on utilise Edge, déjà installé : pas besoin de télécharger Chromium.
+  if (process.platform === 'win32') { try { return await chromium.launch({ ...opts, channel: 'msedge' }); } catch (e) { console.log('Edge introuvable, essai avec Chromium de Playwright…'); } }
+  return chromium.launch(opts);
+}
+const b = await lancerNavigateur(chromium, { args: ['--use-gl=angle'] });
 const p = await b.newPage({ viewport: { width: 540, height: 960 }, deviceScaleFactor: 2 });
 p.on('pageerror', (e) => console.log('ERREUR', e.message));
 await p.addInitScript(() => { window.__NET = 3; });   // terrain 3 fois plus fin (copie de tournage)

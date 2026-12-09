@@ -206,7 +206,12 @@ const gpuArgs = process.platform === 'darwin'
 const server = await serve();
 const url = `http://127.0.0.1:${server.address().port}/${FILM}/index.html` +
   `?render=1&blur=${BLUR ? 1 : 0}&fps=${FPS}&format=${FORMAT}&w=${W}&h=${H}`;
-const browser = await chromium.launch({ args: ['--font-render-hinting=none', '--disable-lcd-text', ...(GPU ? gpuArgs : [])] });
+async function lancerNavigateur(chromium, opts) {
+  // Sous Windows on utilise Edge, déjà installé : pas besoin de télécharger Chromium.
+  if (process.platform === 'win32') { try { return await chromium.launch({ ...opts, channel: 'msedge' }); } catch (e) { console.log('Edge introuvable, essai avec Chromium de Playwright…'); } }
+  return chromium.launch(opts);
+}
+const browser = await lancerNavigateur(chromium, { args: ['--font-render-hinting=none', '--disable-lcd-text', ...(GPU ? gpuArgs : [])] });
 const rel = (p) => path.relative(ROOT, p);
 async function reportGL(page) {
   const r = await page.evaluate(() => {
