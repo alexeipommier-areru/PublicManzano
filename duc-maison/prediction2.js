@@ -34,6 +34,11 @@ module.exports = function (etape, n, mode) {
   var batir = etape.ordres && etape.ordres.batir && etape.ordres.batir.actif === true;
   if (batir) { GRILLE.batir = [0, 1, 2, 3, 5]; NOMS.batir = "Logements libres visés (bâtir)";
     DEPARTS.forEach(function (d, i) { d.batir = [1, 0, 3, 2][i]; }); }
+  // Points de départ en plus : les meilleures règles déjà trouvées aux autres étapes (même objectif)
+  try { fs.readdirSync(path.join(__dirname, "resultats")).forEach(function (f) {
+    if (!/^prediction-etape[\d.]+-/.test(f) || f.indexOf("-" + mode + ".json") < 0 || f === "prediction-etape" + n + "-" + mode + ".json") return;
+    var m = JSON.parse(fs.readFileSync(path.join(__dirname, "resultats", f), "utf8")).meilleure; if (!m) return;
+    var d = Object.assign({}, DEPARTS[0]); Object.keys(GRILLE).forEach(function (k) { if (m[k] != null) d[k] = m[k]; }); DEPARTS.push(d); }); } catch (e) {}
   var essais = 0, gagnant = null, gagnantSc = -Infinity;
   DEPARTS.forEach(function (dep) {
   var p = dep, meil = evaluer(p, [1, 2]).score;

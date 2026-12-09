@@ -4,8 +4,8 @@
   "branche": "main",
   "dossier": "duc-maison"
  },
- "version": "2026.12.09-v4",
- "nouveautes": "Étape 4 « La population » : bâtir des logements, naissances et arrivées ; partie de 80 tours. Règle à la main : 1 200 or.",
+ "version": "2026.12.09-v4.1",
+ "nouveautes": "Étape 4 « La population » et 4.1 (bâtir à 2 bois, 3 logements libres au départ). Règles à la main : 1 200 or (4), 1 322 or (4.1).",
  "fichiers": {
   "0-Mise-a-jour.bat": "10d8b158574c1467066bb4b37b044977e2bd58c781bd35c86a60d419fba4f901",
   "1-Prediction.bat": "6aed2de8dcec919afafd668194586b390d6999078edc086792e9409161d06c89",
@@ -26,13 +26,14 @@
   "etapes/etape2.json": "8a7abf1c9c58aa517f2501fa4414b6b3d4b694a0152a53424425edae306f65d9",
   "etapes/etape3.2.json": "8f090ffb19086c7d2e23df5fc699754cc7c117177d4b7738e6d92563bcb126d2",
   "etapes/etape3.json": "e422fe25057cb9fa1f33c58c5f017502973c63acd099fb20007e481c9f43dd95",
+  "etapes/etape4.1.json": "5cf1fa67607750d31b4cc3f97ae2dc48b38debcffee52b69ace6b08f8a371c49",
   "etapes/etape4.json": "1d7e0142ee62586f7f42e9d15491d3aedb83226df0958f641bc1264ef04b9743",
   "lancer.js": "13b9d7cd9339e38f9dad262c35680d5465cebd0c95f75bf6162b2a78d7bc5619",
   "maj.js": "8ca9240ad0f72b9848fb173ea4c51f788beac1bb6934000fd1ca3dd54b0d14e4",
   "moteur.js": "d67b9b06986f280e8d04c4927300101efc208608ea85026714eddcc1c3d12c50",
   "prediction.js": "94294dc124edcdd9b7d0a2bfe56572f2d1bf3d037f73347b53d881d9604b8109",
-  "prediction2.js": "66b3a6481f6769c4be46ff8b2534f8917bfe92cd3733e593d557931e73acb59a",
-  "regles_simples.js": "cda1b45a8c8c0c2d7e8c7e0f363922b1e2469fc90fda87b82c29eafb11caf680",
+  "prediction2.js": "d35191563ef6b79f50a2fc59c54443302713fd85597a5f9f3c8181867c534aa8",
+  "regles_simples.js": "d9319e7b3371263a7857404dc29b0c0073cbf5c0c77d6108e35f92cfb68e5812",
   "visionneuse.html": "67890f00b96ca50ed970894e1b045a40ec56162893c007354200ed530c99fa5f"
  }
 }
