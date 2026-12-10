@@ -13,7 +13,7 @@
 //   ... --hits              dump the film's visual hit list -> out/<film>/hits.json
 //   ... --poster [t]        one still at t (default: film.json "poster") -> out/<film>/poster.png
 //
-// Flags: --qualite (60 i/s, PNG, x264 slow)  --fps 30  --workers 6  --noblur  --keep (also write the PNG frames)  --cpu | --gpu
+// Flags: --qualite (60 i/s, PNG, x264 slow)  --fps 30  --workers N (défaut : un par cœur)  --noblur  --keep (also write the PNG frames)  --cpu | --gpu
 //        --format 9x16  16x9 (1920x1080, default) | 9x16 (1080x1920) | 1x1 (1080x1080). The page gets
 //                       ?format=&w=&h= and lays itself out; outputs other than 16x9 get a _<format> suffix.
 //
@@ -68,7 +68,10 @@ const SUF = FORMAT === '16x9' ? '' : `_${FORMAT}`;
 const QUALITE = flag('qualite');
 const FPS = Number(opt('fps', QUALITE ? 60 : 30));
 const JPEG = !QUALITE && !flag('keep');
-const WORKERS = Number(opt('workers', 6));
+// Nombre de pages de navigateur : un par cœur logique du PC (au moins 6, au plus 16), sauf --workers N.
+import os from 'node:os';
+const COEURS = (os.availableParallelism ? os.availableParallelism() : os.cpus().length);
+const WORKERS = Number(opt('workers', Math.max(6, Math.min(16, COEURS))));
 const BLUR = !flag('noblur');
 
 const cfgPath = path.join(FILM_DIR, 'film.json');
@@ -310,7 +313,7 @@ try {
     const audio = (!videoOnly && fs.existsSync(mixWav)) ? { input: ['-ss', String(ra), '-t', String((f1 - f0) / FPS), '-i', mixWav] } : null;
     const keepDir = flag('keep') ? path.join(OUT, `frames${SUF}`) : null;
     if (keepDir) { fs.rmSync(keepDir, { recursive: true, force: true }); fs.mkdirSync(keepDir, { recursive: true }); }
-    console.log(`rendering ${f1 - f0} frames (${ra}-${(f1 / FPS).toFixed(2)}s) ${W}x${H} @ ${FPS}fps, ${WORKERS} workers, motion blur ${BLUR ? 'on' : 'off'}`);
+    console.log(`rendering ${f1 - f0} frames (${ra}-${(f1 / FPS).toFixed(2)}s) ${W}x${H} @ ${FPS}fps, ${WORKERS} workers (${COEURS} coeurs), motion blur ${BLUR ? 'on' : 'off'}`);
     const pages = await openPages(browser, url, WORKERS);
     await reportGL(pages[0]);
     const t0 = Date.now();
