@@ -74,6 +74,8 @@ const V = {
     ctx.lineWidth = 2; ctx.font = font(38, 600, U); ctx.textAlign = 'right';
     S.graduations.forEach((v) => { ctx.strokeStyle = '#d9cfbd'; ctx.beginPath(); ctx.moveTo(x0, Y(v)); ctx.lineTo(x1, Y(v)); ctx.stroke(); ctx.fillStyle = C.doux; ctx.fillText(v.toLocaleString('fr-FR'), x0 - 14, Y(v) + 12); });
     ctx.textAlign = 'left';
+    if (S.hivers) { const kh = prog(p, S.hivers_debut ?? 0.6, (S.hivers_debut ?? 0.6) + 0.6); for (let a = 9; a < T; a += 12) { ctx.globalAlpha = 0.22 * kh; ctx.fillStyle = C.bleu; ctx.fillRect(X(a), y1 - 10, X(Math.min(T, a + 3)) - X(a), y0 - y1 + 10); }
+      ctx.globalAlpha = kh; ctx.font = font(34, 700, U); ctx.fillStyle = C.bleu; ctx.textAlign = 'center'; ctx.fillText('hiver', X(10.5), y1 - 22); ctx.textAlign = 'left'; ctx.globalAlpha = 1; }
     const COUL = [C.accent, C.bleu], k = E.inOutSine(prog(p, 0.9, S.duree - 1.6));
     S.series.forEach((nom, i) => {
       const d = TOURS[nom][S.donnee], neuf = S.nouvelles ? S.nouvelles.includes(nom) : true, n = neuf ? Math.max(1, Math.floor(k * T)) : T;
@@ -240,6 +242,46 @@ const V = {
     fill(ctx, C.encre);
     film(ctx, IMG, S.jeu, p, S.duree, { zoom: logZoom(S, p) });
     legende(ctx, S, p);
+  },
+  jeuanim(ctx, p, S, IMG) {   // plan du jeu + animations posées dessus (S.effets) ; positions en fractions de l'image [x, y]
+    fill(ctx, C.encre);
+    const z = logZoom(S, p);
+    film(ctx, IMG, S.jeu, p, S.duree, { zoom: z });
+    const P = ([u, v]) => [W / 2 + (u - 0.5) * W * z, H / 2 + (v - 0.5) * H * z];
+    const piece = (x, y, a = 1, r = 20) => { ctx.globalAlpha = a; ctx.fillStyle = C.or; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.8, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#8a6a10'; ctx.lineWidth = 3; ctx.stroke(); ctx.globalAlpha = 1; };
+    const bulle = (x, y, txt, coul, a, taille = 46) => { ctx.font = font(taille, 700, U); const w = ctx.measureText(txt).width + 40, h = taille + 28;
+      ctx.globalAlpha = a * 0.95; ctx.fillStyle = C.papier; rrect(ctx, x - w / 2, y - h / 2, w, h, 18); ctx.fill(); ctx.strokeStyle = coul; ctx.lineWidth = 4; ctx.stroke();
+      ctx.globalAlpha = a; ctx.fillStyle = coul; ctx.textAlign = 'center'; ctx.fillText(txt, x, y + taille * 0.36); ctx.textAlign = 'left'; ctx.globalAlpha = 1; };
+    (S.effets || []).forEach((F, fi) => {
+      const d0 = F.debut ?? 0.8, d1 = F.fin ?? S.duree, on = prog(p, d0, d0 + 0.4) * (1 - prog(p, d1 - 0.4, d1));
+      if (on <= 0) return;
+      if (F.type === 'neige') {
+        for (let i = 0; i < (F.n || 70); i++) { const x = hash01(i, 41) * W, vit = 120 + hash01(i, 43) * 160, y = ((hash01(i, 47) * H + p * vit) % H), r = 4 + hash01(i, 53) * 6;
+          ctx.globalAlpha = on * 0.85; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x + Math.sin(p * 1.5 + i) * 14, y, r, 0, 7); ctx.fill(); }
+        ctx.globalAlpha = 1;
+      } else if (F.type === 'pieces') {   // pièces qui partent de F.de vers chaque point de F.vers, en boucle ; F.n pièces par trajet par seconde
+        const [xa, ya] = P(F.de), per = 1 / (F.n || 1.5);
+        F.vers.forEach((cible, ci) => { const [xb, yb] = P(cible);
+          for (let k = 0; k < 6; k++) { const t0 = d0 + ci * 0.17 + k * per, u = (p - t0) / 1.1; if (u < 0 || u > 1 || t0 > d1 - 1.1) continue;
+            const e = E.inOutSine(u), x = lerp(xa, xb, e), y = lerp(ya, yb, e) - Math.sin(Math.PI * e) * 140;
+            piece(x, y, on * Math.min(1, (1 - u) * 4), F.taille || 20); } });
+      } else if (F.type === 'moral') {   // badges qui montent (+) ou descendent (−) au-dessus d'habitants
+        F.points.forEach((pt, i) => { const [x, y] = P(pt), per = F.periode || 1.6, t = p - d0 - i * 0.35; if (t < 0) return;
+          const u = (t % per) / per, plus = F.sens !== '-';
+          bulle(x, y - 40 + (plus ? -u : u) * 90, F.texte || (plus ? '+ moral' : '− moral'), plus ? C.vert : C.rouge, on * Math.sin(Math.PI * u), F.taille || 40); });
+      } else if (F.type === 'etiquette') {   // une étiquette fixe qui pointe un endroit
+        const [x, y] = P(F.point), k = clamp(sp(p, d0, SPRING.snappy)), dy = F.dy ?? -110;
+        ctx.globalAlpha = on; ctx.strokeStyle = C.papier; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + dy * k + (dy < 0 ? 30 : -30)); ctx.stroke(); ctx.globalAlpha = 1;
+        bulle(x, y + dy * k, F.texte, F.couleur ? C[F.couleur] || F.couleur : C.encre, on, F.taille || 44);
+      } else if (F.type === 'compteur') {   // « salaire 3,5 → 1,5 » : la valeur glisse de F.de à F.a
+        const [x, y] = P(F.point), k = E.inOutSine(prog(p, d0 + 0.5, d0 + 2.0)), v = lerp(F.de, F.a, k);
+        const txt = F.nom + ' ' + v.toFixed(F.decimales ?? 1).replace('.', ',') + (F.unite || '');
+        bulle(x, y, txt, F.a < F.de ? C.rouge : C.vert, on, F.taille || 58);
+      }
+    });
+    if (S.texte) legende(ctx, S, p, S.texte_y ?? H * 0.14);
+    if (S.sous_texte) { const k = clamp(sp(p, 0.6)); const t = S.sous_texte.split('|'); ctx.font = font(44, 700, U); const w = Math.max(...t.map((l) => ctx.measureText(l).width)) + 60, h = t.length * 56 + 34, y = S.sous_y ?? H * 0.74;
+      ctx.globalAlpha = 0.9 * k; ctx.fillStyle = C.encre; rrect(ctx, (W - w) / 2, y - 50, w, h, 20); ctx.fill(); ctx.globalAlpha = k; ctx.fillStyle = C.papier; ctx.textAlign = 'center'; t.forEach((l, i) => ctx.fillText(l, W / 2, y + i * 56)); ctx.textAlign = 'left'; ctx.globalAlpha = 1; }
   },
   village(ctx, p, S, IMG) {
     fill(ctx, C.papier);
