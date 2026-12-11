@@ -15,6 +15,7 @@ Dans les textes, `|` passe à la ligne. Un exemple de chaque type se trouve dans
 | `regle` | ![](catalogue/regle.png) | `texte`, `valeur` (affiché « N or »), `sous_texte` |
 | `generation` | ![](catalogue/generation.png) | Schéma de l'apprentissage. `phase` : `jouer`, `classer`, `garder`, `enfants`, `boucle`, `secousse`, `iles` ou `es` (stratégies d'évolution)<br>`texte`, `sous_texte` |
 | `cerveau` | ![](catalogue/cerveau.png) | Schéma du cerveau. `mode` : `entrees`, `sorties`, `formule` ou `reseau`<br>`texte`, `sous_texte` |
+| `schema` | ![](catalogue/schema.png) | Schémas animés. `mode: 'note'` : `lignes` = liste de `{ nom, or, moral, note }` (or et moral entre 0 et 1), deux barres multipliées → la note.<br>`mode: 'iles'` : deux îles de Ducs (or / moral). `ponts: true` : un pont, des parents traversent et des enfants croisés (moitié or, moitié bleu) apparaissent ; `ponts_debut`, `legende_mix` : texte de la légende.<br>`rattrape: true` : niveau du meilleur Duc de chaque île, l'île « moral » monte (`niveaux: [île or, départ île moral, arrivée]`, entre 0 et 1), ses Ducs deviennent croisés ; `rattrape_debut`<br>`noms` : noms des deux îles<br>`texte`, `sous_texte`, `conclusion` |
 | `fin` | ![](catalogue/fin.png) | `jeu` : plan de fond<br>`texte` (petit, or), `sous_texte` (grand) |
 
 D'autres types existent dans `moteur/film.js`, utilisés par les premiers épisodes (`courbes`, `courbe`, `moral`, `saisons`, `circuit`, `economie`…). Ils ont besoin de données propres à leur épisode : voir l'épisode 5 pour `courbes`.
