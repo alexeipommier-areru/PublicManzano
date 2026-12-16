@@ -1,4 +1,5 @@
 # Compile l'appli Android « Geste Photo » et range l'APK dans geste-photo/apk/GestePhoto.apk
+# (le journal de compilation est rangé dans geste-photo/build.log, même en cas d'échec)
 name: Geste Photo (APK)
 on:
   push:
@@ -12,26 +13,25 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: "17" }
-      - uses: android-actions/setup-android@v3
-      - name: Compiler
-        working-directory: geste-photo/GestePhoto
+      - name: Compiler et ranger l'APK
+        shell: bash
         run: |
+          set +e
+          LOG=geste-photo/build.log
+          echo "ANDROID_HOME=$ANDROID_HOME" > $LOG
+          cd geste-photo/GestePhoto
           chmod +x gradlew
-          ./gradlew --no-daemon assembleRelease 2>&1 | tee ../build.log
-          cp app/build/outputs/apk/release/app-release.apk ../apk/GestePhoto.apk
-      - name: Journal en cas d'échec
-        if: failure()
-        run: |
+          ./gradlew --no-daemon --stacktrace assembleRelease >> ../build.log 2>&1
+          RES=$?
+          cd ../..
+          echo "RESULTAT=$RES" >> $LOG
+          if [ $RES -eq 0 ]; then cp geste-photo/GestePhoto/app/build/outputs/apk/release/app-release.apk geste-photo/apk/GestePhoto.apk; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898+github-actions[bot]@users.noreply.github.com"
-          git add -f geste-photo/build.log || true
-          git commit -m "Geste Photo : journal de compilation (échec) [skip ci]" && git push || true
-      - name: Ranger l'APK
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
-          git add -f geste-photo/apk/GestePhoto.apk geste-photo/build.log
-          git commit -m "Geste Photo : APK compilé [skip ci]" && git push
+          git add -f $LOG geste-photo/apk/
+          git commit -m "Geste Photo : compilation (résultat $RES) [skip ci]"
+          git push
+          exit $RES
