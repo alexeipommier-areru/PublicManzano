@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.GestePhoto" parent="android:Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/fond</item>
+        <item name="android:statusBarColor">@color/fond</item>
+        <item name="android:navigationBarColor">@color/fond</item>
+    </style>
+    <color name="fond">#FF050B14</color>
+    <color name="icone_fond">#FF0A1A2E</color>
+</resources>
