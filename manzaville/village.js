@@ -45,7 +45,7 @@ var NIGHT=q.get("nuit")!==null?+q.get("nuit"):T.night;
 var SPOTS=[ // pin : point (monde) au-dessus duquel flotte l'étiquette
  {id:"garage",c:[6.5,21],name:"Le garage",sub:"208 GT Racing",page:"garage.html",pin:[6.5,21,2.6]},
  {id:"sport",c:[12.5,28],name:"La salle de sport",sub:"Ligne de Tir",page:"sport.html",pin:[11.5,28,3.6]},
- {id:"port",c:[33,24.5],name:"Le petit port",sub:"Cap sur Le Havre",page:"port.html",pin:[37.6,22.6,3]},
+ {id:"port",c:[33,24.5],name:"Le petit port",sub:"Cap sur Le Havre · Randos",page:"port.html",pin:[37.6,22.6,3]},
  {id:"remontee",c:[31.7,6.5],name:"La remontée mécanique",sub:"Ski Empire Idle",page:"remontee.html",pin:[31.5,6.5,3.2]},
  {id:"chateau",c:[5,8],name:"Le château",sub:"Chroniques de Val-Clair",page:"chateau.html",pin:[5.5,9,6.4]},
  {id:"mediatheque",c:[26.5,12],name:"La médiathèque",sub:"Tout télécharger",page:"mediatheque.html",pin:[26.5,12,3.6],soft:1},
