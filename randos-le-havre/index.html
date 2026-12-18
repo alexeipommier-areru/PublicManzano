@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Randos autour du Havre – carte des tracés</title>
+<meta name="claude:search" content="Carte interactive de 20 randonnées et boucles à pied autour du Havre : falaises d'Étretat et de Fécamp, Cap de la Hève, vallée de la Seine et forêts. On filtre par zone, on trie par distance ou dénivelé et on clique un tracé pour voir sa fiche. Fond de carte épuré avec tracés colorés par secteur.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--bg:#f6f4ef;--panel:#fff;--ink:#1d2a33;--mute:#62707a;--line:#e3e0d8;--sea:#dbe9f1;
+--havre:#0e8a6a;--cote:#d4580a;--seine:#6a5fb0}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+.app{display:grid;grid-template-columns:380px 1fr;height:100vh;height:100dvh}
+aside{display:flex;flex-direction:column;min-height:0;background:var(--panel);border-right:1px solid var(--line)}
+header{padding:16px 16px 10px}
+h1{font-size:18px;margin:0 0 4px;font-weight:650}
+header p{margin:0;font-size:12.5px;color:var(--mute);line-height:1.4}
+.ctrl{padding:0 16px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.sortrow{padding:0 16px 8px;font-size:12px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.sortrow button{border:0;background:none;font:inherit;color:var(--mute);cursor:pointer;padding:2px 6px;border-radius:6px}
+.sortrow button[aria-pressed=true]{background:#eef1f3;color:var(--ink);font-weight:600}
+#list{overflow:auto;flex:1;padding:0 10px 14px;min-height:0}
+.card{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:10px 12px;margin:0 0 8px;cursor:pointer;background:#fff}
+.card:hover{background:#fafaf8}
+.card[aria-selected=true]{box-shadow:0 0 0 2px var(--c) inset;background:#fcfbf8}
+.card h2{margin:0 0 3px;font-size:14px;font-weight:650}
+.meta{font-size:12.5px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px}
+.meta b{color:var(--ink);font-weight:650}
+.note{font-size:12px;color:var(--mute);margin-top:4px}
+.detail{display:none;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px}
+.card[aria-selected=true] .detail{display:block}
+.detail a{color:#0a5d93}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--mute)}
+.thru{border:2px solid #14202a;border-radius:12px;padding:11px 13px;margin:0 0 10px;background:#fff8e8;cursor:pointer}
+.thru[aria-selected=true]{box-shadow:0 0 0 2px #14202a inset}
+.thru h2{margin:0 0 3px;font-size:14.5px;font-weight:700}
+.thru .detail{display:block}
+.thru ul{margin:6px 0 0;padding-left:18px}
+.thru li{margin:2px 0}
+#map{height:100%;background:var(--bg);min-height:0}
+.leaflet-container{background:#eef0ea;font:inherit}
+.town{font-size:11.5px;color:#2b3943;font-weight:600;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 4px #fff;white-space:nowrap}
+.town.big{font-size:13px;font-weight:700;color:#1d2a33}
+.sealabel{font-size:12px;color:#7f9bad;font-style:italic;letter-spacing:.12em}
+.foot{padding:8px 16px 12px;font-size:11px;color:var(--mute);border-top:1px solid var(--line);line-height:1.4}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr;grid-template-rows:46vh 1fr}
+  #map{order:-1}
+  aside{border-right:0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <header>
+    <h1>Randos autour du Havre</h1>
+    <p>Un itinéraire Le Havre → Antifer → Étretat (trait noir) assemblé à partir de 26 tracés réels de 1,5 à 28 km.</p>
+  </header>
+  <div class="ctrl" id="filters"></div>
+  <div class="sortrow">Trier :
+    <button data-s="km" aria-pressed="true">Distance</button>
+    <button data-s="gain" aria-pressed="false">Dénivelé</button>
+    <button data-s="name" aria-pressed="false">Nom</button>
+  </div>
+  <div id="list"></div>
+  <div class="foot">Fond de carte : Plan IGN (Géoplateforme, Etalab). Tracés : contributeurs Decathlon Outdoor et Le Havre Seine Métropole. Distances et D+ recalculés depuis les tracés (approximatif). Trajets en voiture depuis Le Havre : estimations. Vérifier marées, balisage et accès avant de partir.</div>
+</aside>
+<div id="map"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const ZONES={havre:{n:"Le Havre",c:"#0e8a6a"},littoral:{n:"Littoral Havre–Étretat",c:"#1b6ca8"},cote:{n:"Côte d'Albâtre",c:"#d4580a"},seine:{n:"Seine et forêts",c:"#6a5fb0"}};
+const TOWNS=[["Le Havre",49.4944,0.1079],["Cap de la Hève",49.5086,0.0690],["Étretat",49.7068,0.2043],["Fécamp",49.7575,0.3743],["Honfleur",49.4189,0.2335],["Caudebec-en-Caux",49.5226,0.7324],["Jumièges",49.4303,0.8217],["Cap d'Antifer",49.6830,0.1650]];
+let routes=[],layers={},starts={},sel=null,zone="all",sort="km",through=null,thruLayers=[];
+const map=L.map("map",{zoomControl:true,preferCanvas:false}).setView([49.6,0.4],9);
+map.attributionControl.setPrefix(false);
+function draw(d){
+  routes=d.routes;through=d.through||null;
+  if(through){
+    through.segs.forEach(s=>{const l=L.polyline(s.pts,{color:s.dashed?"#c0392b":"#14202a",weight:s.dashed?4:5,opacity:.95,dashArray:s.dashed?"2 7":null,lineJoin:"round"}).addTo(map);l.bindTooltip(s.dashed?"Liaison calculée (OpenStreetMap piéton), à vérifier":"Itinéraire aller");l.on("click",()=>selectThru());thruLayers.push(l)});
+    if(through.back){const b=L.polyline(through.back.pts,{color:"#7d8a93",weight:3.5,opacity:.9,dashArray:"8 6",lineJoin:"round"}).addTo(map);b.bindTooltip("Retour le plus court à pied ("+String(through.back.km).replace(".",",")+" km, calculé OpenStreetMap)");b.on("click",()=>selectThru());thruLayers.push(b)}
+    L.circleMarker(through.start,{radius:7,color:"#14202a",weight:3,fillColor:"#fff",fillOpacity:1}).bindTooltip("Départ : Cap de la Hève").addTo(map);
+    L.circleMarker(through.via,{radius:6,color:"#14202a",weight:3,fillColor:"#fff",fillOpacity:1}).bindTooltip("Passage : Cap d'Antifer").addTo(map);
+    if(through.via2)L.circleMarker(through.via2,{radius:6,color:"#14202a",weight:3,fillColor:"#fff",fillOpacity:1}).bindTooltip("Passage : Heuqueville, impasse des Guildins").addTo(map);
+    L.circleMarker(through.end,{radius:7,color:"#14202a",weight:3,fillColor:"#14202a",fillOpacity:1}).bindTooltip("Arrivée : Étretat").addTo(map);
+  }
+  if(d.coast&&d.coast.length){d.coast.forEach(s=>L.polyline(s,{color:"#8fb1c6",weight:2,dashArray:"2 5",interactive:false}).addTo(map))}
+  routes.forEach(r=>{
+    const c=ZONES[r.zone].c;
+    const pl=L.polyline(r.pts,{color:c,weight:3.5,opacity:.7,lineJoin:"round"}).addTo(map);
+    pl.on("click",()=>select(r.id,false));
+    pl.on("mouseover",()=>{if(sel!==r.id)pl.setStyle({weight:5.5,opacity:1})});
+    pl.on("mouseout",()=>{if(sel!==r.id)pl.setStyle({weight:3.5,opacity:.7})});
+    pl.bindTooltip(r.name+" · "+r.km+" km",{sticky:true});
+    layers[r.id]=pl;
+    const m=L.circleMarker(r.start,{radius:5,color:"#fff",weight:2,fillColor:c,fillOpacity:1}).addTo(map);
+    m.on("click",()=>select(r.id,false));
+    starts[r.id]=m;
+  });
+  map.fitBounds(L.featureGroup(Object.values(layers)).getBounds().pad(.05));
+  buildFilters();render();
+}
+function buildFilters(){
+  const f=document.getElementById("filters");
+  const items=[["all","Toutes",null],...Object.entries(ZONES).map(([k,v])=>[k,v.n,v.c])];
+  f.innerHTML="";
+  items.forEach(([k,n,c])=>{
+    const b=document.createElement("button");b.className="chip";b.setAttribute("aria-pressed",k===zone);
+    b.innerHTML=(c?'<span class="dot" style="background:'+c+'"></span>':"")+n;
+    b.onclick=()=>{zone=k;buildFilters();render();fit()};
+    f.appendChild(b);
+  });
+}
+function fit(){
+  const v=routes.filter(r=>zone==="all"||r.zone===zone).map(r=>layers[r.id]);
+  if(v.length)map.fitBounds(L.featureGroup(v).getBounds().pad(.08));
+}
+function selectThru(){
+  sel="thru";render();
+  const b=L.featureGroup(thruLayers).getBounds();map.fitBounds(b.pad(.08));
+  const e=document.getElementById("thru");if(e)e.scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+function render(){
+  const list=document.getElementById("list");list.innerHTML="";
+  if(through){
+    const el=document.createElement("div");el.className="thru";el.id="thru";el.setAttribute("aria-selected",sel==="thru");
+    el.innerHTML='<h2>★ '+through.name+'</h2><div class="meta"><span><b>≈ '+String(through.km).replace(".",",")+' km</b></span><span class="tag">itinéraire assemblé</span></div>'+
+      '<div class="detail"><ul><li>Cap de la Hève → Octeville → Saint-Jouin-Bruneval → <b>Cap d\'Antifer</b> → Étretat, en enchaînant des tracés existants. Passe par le centre de <b>Heuqueville</b>, impasse des Guildins (par le chemin ouest, puis la branche nord de la boucle).</li>'+
+      '<li>Les pointillés rouges sont <b>2 liaisons calculées</b> avec le routeur piéton OpenStreetMap ('+through.links.map(g=>String(g).replace(".",",")+" km").join(" et ")+"), faute de tracé existant : à vérifier sur Maps/IGN.</li>"+
+      "<li><b>Aller-retour à pied :</b> aller ≈ "+String(through.km).replace(".",",")+" km, retour par le chemin le plus court ≈ "+String(through.back.km).replace(".",",")+" km (tirets gris, plutôt dans les terres), soit ≈ "+Math.round(through.km+through.back.km)+" km au total. Le retour par la même côte ferait ≈ "+Math.round(through.km*2)+" km.</li>"+
+      '<li>Le tronçon Hève → Antifer s\'éloigne de la falaise par endroits (jusqu\'à ~3 km) : aucun sentier continu au bord de la côte n\'a été trouvé.</li>'+
+      '<li>À valider sur IGN/Géoportail avant de partir. Marées et bord de falaise : prudence.</li></ul></div>';
+    el.onclick=()=>selectThru();
+    list.appendChild(el);
+  }
+  const v=routes.filter(r=>zone==="all"||r.zone===zone).sort((a,b)=>sort==="name"?a.name.localeCompare(b.name,"fr"):b[sort]-a[sort]);
+  routes.forEach(r=>{const on=zone==="all"||r.zone===zone;layers[r.id].setStyle({opacity:on?(sel===r.id?1:.7):.08,weight:sel===r.id?6:3.5});starts[r.id].setStyle({fillOpacity:on?1:.1,opacity:on?1:.1});if(sel===r.id)layers[r.id].bringToFront()});
+  thruLayers.forEach(l=>l.setStyle({opacity:sel==="thru"||sel===null?.95:.35}));
+  v.forEach(r=>{
+    const c=ZONES[r.zone].c;
+    const el=document.createElement("div");el.className="card";el.style.setProperty("--c",c);el.id="c-"+r.id;
+    el.setAttribute("aria-selected",sel===r.id);
+    el.innerHTML='<h2>'+r.name+'</h2><div class="meta"><span><b>'+r.km.toString().replace(".",",")+' km</b></span><span>D+ <b>'+r.gain+' m</b></span><span class="tag">'+(r.loop?"boucle":"aller simple")+'</span><span>🚗 '+r.drive+'</span></div><div class="note">'+r.note+'</div>'+
+      '<div class="detail">Départ : '+r.start[0].toFixed(4)+', '+r.start[1].toFixed(4)+'<br><a href="'+r.url+'" target="_blank" rel="noopener">Fiche et description (Decathlon Outdoor) →</a></div>';
+    el.onclick=()=>select(r.id,true);
+    list.appendChild(el);
+  });
+}
+function select(id,fromList){
+  sel=sel===id&&fromList?null:id;if(sel===null&&fromList){}
+  render();
+  if(sel){
+    map.fitBounds(layers[sel].getBounds().pad(.25),{maxZoom:14});
+    const e=document.getElementById("c-"+sel);if(e&&!fromList)e.scrollIntoView({block:"nearest",behavior:"smooth"});
+  }
+}
+document.querySelectorAll(".sortrow button").forEach(b=>b.onclick=()=>{
+  sort=b.dataset.s;document.querySelectorAll(".sortrow button").forEach(x=>x.setAttribute("aria-pressed",x===b));render();
+});
+const MINZ=[0,9,10,11];let townLayer=L.layerGroup().addTo(map),townData=[];
+function showTowns(){
+  townLayer.clearLayers();const z=map.getZoom();
+  townData.forEach(([n,la,lo,tier])=>{
+    const min=[8,9,10,11][tier];if(z<min)return;
+    const big=tier===0;
+    L.marker([la,lo],{interactive:false,keyboard:false,icon:L.divIcon({className:"",html:'<span class="town'+(big?' big':'')+'">'+n+'</span>',iconSize:[0,0],iconAnchor:[-3,8]})}).addTo(townLayer);
+  });
+}
+map.on("zoomend",showTowns);
+fetch("basemap.json").then(r=>r.json()).then(b=>{
+  const o1=L.imageOverlay(b.base.file,b.base.bounds,{zIndex:1,interactive:false}).addTo(map);
+  const o2=L.imageOverlay(b.coast.file,b.coast.bounds,{zIndex:2,interactive:false}).addTo(map);
+  o1.bringToBack();
+  townData=b.towns;showTowns();
+}).catch(()=>{});
+fetch("routes.json").then(r=>r.json()).then(draw);
+</script>
+</body>
+</html>
