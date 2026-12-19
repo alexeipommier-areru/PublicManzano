@@ -10,7 +10,7 @@
  *    donc la latence reste faible.
  *  - aim  = rotation cumulée autour de la verticale pendant le swing (balayage gauche / droite),
  *    sans dépendre de la façon dont on tient le téléphone.
- *  - lift = part de l'accélération qui monte (swing de bas en haut = lob).
+ *  - lift = part de l’accélération qui monte (bas vers haut = lifté, très haut = lob, haut vers bas = slicé).
  *  - réarmement : il faut que le score retombe sous 0.6, plus un délai (évite de compter le retour de bras).
  */
 (function (root) {

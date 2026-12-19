@@ -45,7 +45,8 @@
   const vib = n => { try { navigator.vibrate && navigator.vibrate(n); } catch (e) { } };
 
   /* ---------- messages ---------- */
-  let msg = '', msgT = 0, flashTxt = '', flashT = 0;
+  let msg = '', msgT = 0, flashTxt = '', flashSub = '', flashT = 0;
+  const pr = { on: false, n: 0, hit: 0, ok: 0, pending: false, last: null };
   function handleEvents() {
     for (const ev of E.drain()) {
       if (ev.t === 'msg') { msg = ev.text; msgT = ev.dur || 1.5; }
@@ -55,9 +56,18 @@
         msg = ev.text; msgT = 1.7;
         if (ev.winner === 'p') { beep(660, 0.12); setTimeout(() => beep(880, 0.16), 110); } else beep(200, 0.25, 'sawtooth', 0.08);
       }
-      else if (ev.t === 'hit') { beep(ev.who === 'p' ? 240 + ev.power * 200 : 300, 0.07, 'square', 0.08); if (ev.who === 'p') vib(20); }
+      else if (ev.t === 'hit') { if (ev.who === 'p' && E.practice) pr.hit++; beep(ev.who === 'p' ? 240 + ev.power * 200 : 300, 0.07, 'square', 0.08); if (ev.who === 'p') vib(20); }
       else if (ev.t === 'bounce') beep(150, 0.05, 'sine', 0.06);
-      else if (ev.t === 'flash') { flashTxt = ev.text; flashT = 1.1; }
+      else if (ev.t === 'flash') { flashTxt = ev.text; flashSub = ev.sub || ''; flashT = 1.4; }
+      else if (ev.t === 'machine') { pr.n++; pr.pending = true; $('pShot').textContent = 'Balle ' + pr.n + ' : frappe !'; $('pRes').textContent = ''; }
+      else if (ev.t === 'shot') { pr.last = ev; $('pShot').textContent = ev.text + ' · ' + ev.angTxt; $('pRes').textContent = 'puissance ' + Math.round(ev.power * 100) + ' % · timing ' + ev.qual; }
+      else if (ev.t === 'shotresult') {
+        pr.pending = false;
+        if (ev.ok) { pr.ok++; $('pRes').textContent += ' → dans le court, à ' + ev.depth.toFixed(1).replace('.', ',') + ' m de la ligne de fond'; }
+        else $('pRes').textContent += ' → ' + (ev.why === 'Filet' ? 'dans le filet' : 'dehors');
+        $('pCount').textContent = pr.ok + ' dans le court sur ' + pr.hit;
+      }
+      else if (ev.t === 'practiceEnd') { if (pr.pending && ev.missed) { pr.pending = false; $('pShot').textContent = 'Balle ' + pr.n + ' : ratée'; $('pRes').textContent = 'swingue plus tôt, quand l’anneau est vert'; } }
       else if (ev.t === 'over') showMenu(ev.winner === 'p' ? 'Victoire !' : 'Défaite…', 'Score final en jeux : ' + E.games[0] + ' – ' + E.games[1] + '. Une revanche ?');
     }
   }
@@ -96,7 +106,7 @@
       const d = Math.hypot(b.x - E.pl.x, b.z - E.pl.z), good = Math.abs(d - 0.9) < 0.6 && Math.abs(b.y - 1) < 0.9;
       ctx.strokeStyle = good ? '#4ade80' : '#fbbf24'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y, r * 2.4, 0, 7); ctx.stroke();
     }
-    ctx.fillStyle = '#d9ff3a'; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill();
+    ctx.fillStyle = b.spin > 0 ? '#ff9f43' : b.spin < 0 ? '#7dd3fc' : '#d9ff3a'; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = Math.max(1, r * 0.15); ctx.beginPath(); ctx.arc(p.x, p.y, r * 0.7, 0.6, 2.2); ctx.stroke();
   }
   function seg3(a, b, w, col) {
@@ -129,6 +139,19 @@
   function drawHUD() {
     ctx.textBaseline = 'middle';
     const x = 10, y = 40, w = Math.min(170, W * .5), h = 56;
+    if (E.practice) {
+      ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(x, y, 140, 34);
+      ctx.textAlign = 'left'; ctx.fillStyle = '#d9ff3a'; ctx.font = '700 14px system-ui,sans-serif'; ctx.fillText('Machine à balles', x + 10, y + 17);
+      ctx.textAlign = 'center';
+      if (flashT > 0) {
+        ctx.globalAlpha = Math.min(1, flashT * 3); ctx.font = '800 ' + Math.round(Math.min(W, 520) * .055) + 'px system-ui,sans-serif';
+        ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.fillStyle = '#d9ff3a';
+        ctx.strokeText(flashTxt, W / 2, H * .2); ctx.fillText(flashTxt, W / 2, H * .2);
+        if (flashSub) { ctx.font = '600 ' + Math.round(Math.min(W, 520) * .042) + 'px system-ui,sans-serif'; ctx.fillStyle = '#e2eef7'; ctx.fillText(flashSub, W / 2, H * .2 + Math.min(W, 520) * .07); }
+        ctx.globalAlpha = 1;
+      }
+      return;
+    }
     ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(x, y, w, h);
     const rows = [['TOI', 0, 'p'], ['IA', 1, 'a']];
     rows.forEach((r, i) => {
@@ -146,7 +169,9 @@
     }
     if (flashT > 0) {
       ctx.globalAlpha = Math.min(1, flashT * 3); ctx.font = '700 ' + Math.round(Math.min(W, 520) * .05) + 'px system-ui,sans-serif';
-      ctx.fillStyle = '#d9ff3a'; ctx.fillText(flashTxt, W / 2, H * .25); ctx.globalAlpha = 1;
+      ctx.fillStyle = '#d9ff3a'; ctx.fillText(flashTxt, W / 2, H * .25);
+      if (flashSub) { ctx.font = '600 ' + Math.round(Math.min(W, 520) * .04) + 'px system-ui,sans-serif'; ctx.fillStyle = '#e2eef7'; ctx.fillText(flashSub, W / 2, H * .25 + Math.min(W, 520) * .065); }
+      ctx.globalAlpha = 1;
     }
   }
   function drawTouch() {
@@ -193,7 +218,7 @@
     const a = smp[0], c = smp[smp.length - 1], dx = c.x - a.x, dy = c.y - a.y, dd = Math.hypot(dx, dy), dt = Math.max(16, c.t - a.t), sp = dd / dt * 1000;
     if (dd > 24 && sp > 600) {
       cd = 0.45; smp.length = 0; smp.push(c); sp0.done = true;
-      swingNow({ power: cl((sp - 600) / 2600, 0, 1), aim: dx / dd, lift: dy / dd, src: 'touch' });
+      swingNow({ power: cl((sp - 600) / 2600, 0, 1), aim: dx / dd, lift: -dy / dd, src: 'touch' });
     }
   });
   /* relâchement : un swipe lent ou un simple tap frappent quand même */
@@ -202,18 +227,23 @@
     const sp0 = swipes.get(e.pointerId); swipes.delete(e.pointerId);
     if (!sp0 || sp0.done || e.type === 'pointercancel') return;
     const dx = e.clientX - sp0.start.x, dy = e.clientY - sp0.start.y, dd = Math.hypot(dx, dy), dt = Math.max(30, e.timeStamp - sp0.start.t);
-    if (dd >= 30) swingNow({ power: cl(dd / dt * 1000 / 2500, 0.2, 1), aim: dx / dd, lift: dy / dd, src: 'slow' });
+    if (dd >= 30) swingNow({ power: cl(dd / dt * 1000 / 2500, 0.2, 1), aim: dx / dd, lift: -dy / dd, src: 'slow' });
     else if (dd < 18 && dt < 400) swingNow({ power: 0.55, aim: cl((e.clientX - W / 2) / (W / 2), -1, 1) * 0.8, lift: 0, src: 'tap' });
   };
   cv.addEventListener('pointerup', release); cv.addEventListener('pointercancel', release);
-  function swingNow(sw) { audio(); E.swing(sw); }
+  /* effet et lob : classés d'après la montée du geste (haut = lifté, tout en haut = lob, bas = slicé) */
+  function swingNow(sw) {
+    audio();
+    if (sw.spin === undefined) { const c = Engine.classify(sw.lift, det.o.spinT); sw.spin = c.spin; sw.lob = c.lob; }
+    E.swing(sw);
+  }
   /* clavier : flèches ou WASD pour bouger, espace pour frapper, L pour un lob */
   const keys = new Set();
   const kx = () => (keys.has('arrowright') || keys.has('d') ? 1 : 0) - (keys.has('arrowleft') || keys.has('a') || keys.has('q') ? 1 : 0);
   const kz = () => (keys.has('arrowup') || keys.has('w') || keys.has('z') ? 1 : 0) - (keys.has('arrowdown') || keys.has('s') ? 1 : 0);
   addEventListener('keydown', e => {
     const k = e.key.toLowerCase(); if (e.repeat) return;
-    if (k === ' ' || k === 'enter' || k === 'l') { e.preventDefault(); swingNow({ power: 0.6, aim: kx() * 0.9, lift: k === 'l' ? 1 : 0, src: 'key' }); }
+    if (k === ' ' || k === 'enter' || k === 'l' || k === 'j' || k === 'k') { e.preventDefault(); swingNow({ power: 0.6, aim: kx() * 0.9, lift: k === 'l' ? 1 : k === 'j' ? 0.5 : k === 'k' ? -0.5 : 0, src: 'key' }); }
     else keys.add(k);
   });
   addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
@@ -222,7 +252,7 @@
     if (joy) { mx = cl((joy.x - joy.sx) / 55, -1, 1); mz = -cl((joy.y - joy.sy) / 55, -1, 1); }
     return { assist, moveX: mx, moveZ: mz };
   }
-  if (!matchMedia('(pointer:coarse)').matches) $('hint').textContent = 'Clavier : flèches = bouger, Espace = frapper (flèche gauche ou droite en même temps pour viser), L = lob. Souris : clic dans la partie droite = frapper.';
+  if (!matchMedia('(pointer:coarse)').matches) $('hint').textContent = 'Clavier : flèches = bouger, Espace = frapper plat (flèche gauche ou droite en même temps pour l’angle), J = lifté, K = slicé, L = lob. Souris : clic dans la partie droite = frapper.';
 
   /* ---------- menu ---------- */
   const ui = $('ui');
@@ -235,21 +265,24 @@
 
   /* ---------- capteurs du téléphone ---------- */
   const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const VERSION = 'v4 · 19 déc. 16h25 · coup droit / revers dans le test des capteurs';
+  const VERSION = 'v5 · 19 déc. · angle, effet (lifté / slicé) et machine à balles';
   $('ver').textContent = 'Version ' + VERSION; $('labVer').textContent = 'Version ' + VERSION;
-  const det = new SwingDetector();
+  const det = new SwingDetector({ spinT: 0.28 });
   let motionOn = false, gotMotion = false, gotEvent = false, gEst = null, lastSw = null, lastA = 0, lastW = 0;
   const hist = [];
   try { const s = JSON.parse(localStorage.getItem('tennis-sensors') || '{}'); Object.assign(det.o, s); } catch (_) { }
-  function saveSensors() { try { localStorage.setItem('tennis-sensors', JSON.stringify({ sens: det.o.sens, invAim: det.o.invAim, invLift: det.o.invLift, left: det.o.left })); } catch (_) { } }
-  /* nom du coup d'après le balayage : pour un droitier, vers la gauche = coup droit, vers la droite = revers */
+  function saveSensors() { try { localStorage.setItem('tennis-sensors', JSON.stringify({ sens: det.o.sens, invAim: det.o.invAim, invLift: det.o.invLift, left: det.o.left, spinT: det.o.spinT })); } catch (_) { } }
+  /* nom du coup d'après le balayage : pour un droitier, vers la gauche = coup droit, vers la droite = revers.
+     L'effet vient de la montée du geste ; l'angle vient du balayage. */
   function shotName(sw) {
-    if (sw.lift > 0.55) return 'Lob';
-    if (Math.abs(sw.aim) < 0.2) return 'Swing droit (ni coup droit ni revers)';
+    const c = Engine.classify(sw.lift, det.o.spinT), deg = Math.round(Engine.angleDeg(sw.aim));
     const toLeft = sw.aim < 0, fore = det.o.left ? !toLeft : toLeft;
-    return (fore ? 'Coup droit' : 'Revers') + (toLeft ? ' (balayage vers la gauche)' : ' (balayage vers la droite)');
+    const base = Math.abs(sw.aim) < 0.2 ? 'Frappe de face' : fore ? 'Coup droit' : 'Revers';
+    const eff = c.lob ? 'lob' : c.spin > 0 ? 'lifté' : c.spin < 0 ? 'slicé' : 'plat';
+    const ang = Math.abs(deg) < 2 ? 'tout droit' : Math.abs(deg) + '° ' + (deg > 0 ? 'à droite' : 'à gauche');
+    return { main: base + ' ' + eff, sub: 'angle ' + ang + ' · puissance ' + Math.round(sw.power * 100) + ' %' };
   }
-  function labShow(sw) { $('labShot').textContent = shotName(sw) + ' · puissance ' + Math.round(sw.power * 100) + ' %'; }
+  function labShow(sw) { const n = shotName(sw); $('labShot').textContent = n.main; $('labShot2').textContent = n.sub; }
   function onMotion(e) {
     const inc = e.accelerationIncludingGravity, lin = e.acceleration, rr = e.rotationRate;
     gotEvent = true;
@@ -299,6 +332,24 @@
   $('invAim').addEventListener('change', e => { det.o.invAim = e.target.checked; saveSensors(); });
   $('invLift').addEventListener('change', e => { det.o.invLift = e.target.checked; saveSensors(); });
   $('labTest').addEventListener('click', () => { const sw = { power: .7, aim: 0, lift: 0, src: 'test' }; labShow(sw); swingNow(sw); });
+  $('spinT').value = det.o.spinT; $('spinT').addEventListener('input', e => { det.o.spinT = +e.target.value; saveSensors(); });
+
+  /* ---------- machine à balles ---------- */
+  let pside = 'fh';
+  function startPractice() {
+    audio(); E.reset(1); E.setupPractice(pside); pr.on = true; pr.n = 0; pr.hit = 0; pr.ok = 0; pr.pending = false;
+    ui.style.display = 'none'; $('lab').hidden = true; $('pbar').hidden = false; msg = ''; msgT = 0; flashT = 0;
+    $('pShot').textContent = 'La machine envoie la première balle…'; $('pRes').textContent = ''; $('pCount').textContent = '';
+    document.querySelectorAll('#pSide button').forEach(b => b.classList.toggle('on', b.dataset.s === pside));
+  }
+  function stopPractice() { pr.on = false; $('pbar').hidden = true; E.reset(1); showMenu('Tennis swipe', 'Un vrai match : tu te déplaces sur tout le terrain, tu sers en diagonale, et tu joues 15, 30, 40. Premier à 3 jeux.'); }
+  $('labMachine').addEventListener('click', startPractice);
+  $('pStop').addEventListener('click', stopPractice);
+  $('pLab').addEventListener('click', () => { $('lab').hidden = false; });
+  document.querySelectorAll('#pSide button').forEach(b => b.addEventListener('click', () => {
+    pside = b.dataset.s; E.setMachineSide(pside);
+    document.querySelectorAll('#pSide button').forEach(x => x.classList.toggle('on', x === b));
+  }));
   const sc = $('scope'), sx = sc.getContext('2d');
   function drawScope() {
     const w = sc.width, h = sc.height, now = performance.now();
@@ -310,7 +361,7 @@
     hist.forEach((p, i) => { const x = w - (now - p.t) / 3000 * w; i ? sx.lineTo(x, Y(p.s)) : sx.moveTo(x, Y(p.s)); }); sx.stroke();
     hist.forEach(p => { if (p.sw) { const x = w - (now - p.t) / 3000 * w; sx.fillStyle = '#4ade80'; sx.fillRect(x - 2, 0, 4, h); } });
     $('labRead').textContent = 'accélération ' + lastA.toFixed(1) + ' m/s²   rotation ' + lastW.toFixed(0) + ' °/s\n' +
-      (lastSw ? 'dernier swing : puissance ' + lastSw.power.toFixed(2) + ', visée ' + lastSw.aim.toFixed(2) + ', lob ' + lastSw.lift.toFixed(2) : 'aucun swing détecté');
+      (lastSw ? 'dernier swing : puissance ' + lastSw.power.toFixed(2) + ', balayage ' + lastSw.aim.toFixed(2) + ', montée ' + lastSw.lift.toFixed(2) : 'aucun swing détecté');
   }
 
   /* ---------- reprise après rechargement ---------- */

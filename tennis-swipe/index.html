@@ -23,6 +23,15 @@ canvas#c{display:block;width:100vw;height:100dvh;touch-action:none}
 #lab p{margin:0;max-width:340px;color:#cfe3f1;font-size:14px;line-height:1.45;text-align:center}
 #labStatus{color:#d9ff3a!important}
 #labShot{font:800 26px system-ui,sans-serif;color:#d9ff3a;text-align:center;min-height:34px}
+#labShot2{font:600 16px system-ui,sans-serif;color:#e2eef7;text-align:center;min-height:22px;margin-top:-6px}
+#pbar{z-index:8;position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(5,15,25,.92) 35%);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+#pbar[hidden]{display:none}
+#pShot{font:800 20px system-ui,sans-serif;color:#d9ff3a;min-height:26px}
+#pRes{font:600 14px system-ui,sans-serif;color:#e2eef7;min-height:18px}
+#pCount{font:600 13px system-ui,sans-serif;color:#9ec5e0}
+#pbar .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#pbar button{font:700 14px system-ui,sans-serif;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:9px 14px}
+#pbar button.on{background:#d9ff3a;color:#08131f;border-color:#d9ff3a}
 #labRead{font:13px ui-monospace,Menlo,monospace;white-space:pre-line;color:#9ec5e0;text-align:center;min-height:36px}
 #lab label{display:flex;align-items:center;gap:10px;font-size:14px;color:#e2eef7}
 #scope{width:min(320px,90vw);height:auto;border-radius:8px}
@@ -33,14 +42,15 @@ canvas#c{display:block;width:100vw;height:100dvh;touch-action:none}
 <body>
 <canvas id="c"></canvas>
 <div class="top"><button id="bLab">Capteurs</button><button id="bAuto">Course auto : oui</button></div>
-<div id="hint">Pouce gauche : te déplacer · Swipe à droite : frapper · Swipe vers le bas : lob</div>
+<div id="hint">Pouce gauche : te déplacer · Swipe : frapper (vers le haut = lifté, vers le bas = slicé, tout droit en haut = lob, côté = angle)</div>
+<div id="pbar" hidden><div id="pShot"></div><div id="pRes"></div><div id="pCount"></div><div class="row" id="pSide"><button data-s="fh" class="on">Coup droit</button><button data-s="bh">Revers</button><button data-s="mix">Alterné</button></div><div class="row"><button id="pLab">Capteurs</button><button id="pStop">Quitter</button></div></div>
 
 <div id="ui">
   <h1 id="t">Tennis swipe</h1>
   <p id="d">Un vrai match : tu te déplaces sur tout le terrain, tu sers en diagonale, et tu joues 15, 30, 40. Premier à 3 jeux.</p>
   <div id="btns"><button data-d="0">Facile</button><button data-d="1">Normal</button><button data-d="2">Fort</button></div>
   <small id="ver" style="opacity:.7"></small>
-  <small>Pouce gauche : bouger. Swipe rapide à droite : frapper, la direction du swipe oriente la balle, la vitesse donne la puissance. Anneau vert : bon moment pour frapper.</small>
+  <small>Pouce gauche : bouger. Swipe rapide à droite : frapper. La vitesse donne la puissance, le côté donne l’angle, vers le haut = lifté, vers le bas = slicé, tout droit en haut = lob. Anneau vert : bon moment pour frapper.</small>
 </div>
 
 <div id="lab" hidden>
@@ -48,19 +58,22 @@ canvas#c{display:block;width:100vw;height:100dvh;touch-action:none}
   <p>Active les capteurs, tiens le téléphone comme une raquette et swingue. La courbe bleue est l'intensité du mouvement : un swing valide dépasse la ligne du haut (barre verte = frappe détectée).</p>
   <p id="labVer" style="font-size:12px;opacity:.7"></p>
   <div id="labShot">Aucune frappe détectée</div>
+  <div id="labShot2"></div>
   <p id="labStatus">Les capteurs ne sont pas encore activés.</p>
   <div class="row"><button id="labEnable">Activer les capteurs</button><button id="labTest">Tester une frappe</button></div>
+  <div class="row"><button id="labMachine">Machine à balles</button></div>
   <canvas id="scope" width="320" height="90"></canvas>
   <div id="labRead"></div>
   <label>Sensibilité <input id="sens" type="range" min="0.6" max="1.6" step="0.05" value="1"></label>
+  <label>Seuil d’effet <input id="spinT" type="range" min="0.1" max="0.6" step="0.02" value="0.28"></label>
   <label><input type="checkbox" id="left"> Je suis gaucher</label>
   <label><input type="checkbox" id="invAim"> Inverser gauche et droite</label>
-  <label><input type="checkbox" id="invLift"> Inverser le lob (haut et bas)</label>
+  <label><input type="checkbox" id="invLift"> Inverser haut et bas (lifté / slicé / lob)</label>
   <button id="labClose">Fermer</button>
 </div>
 
-<script src="motion.js?v=4"></script>
-<script src="engine.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="motion.js?v=5"></script>
+<script src="engine.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
