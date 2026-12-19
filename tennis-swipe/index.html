@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Tennis swipe</title>
+<meta name="claude:search" content="Jeu de tennis en 3D simplifiée pour téléphone, dans l'esprit de Wii Sports Tennis mais avec de vrais déplacements sur tout le terrain (fond de court, filet), service en diagonale et décompte 15, 30, 40. On frappe en swipant ou en swinguant le téléphone, contre une IA. Comprend un panneau de réglage des capteurs de mouvement.">
+<style>
+html,body{margin:0;height:100%;background:#08131f;overflow:hidden;font-family:system-ui,-apple-system,sans-serif;color:#fff;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas#c{display:block;width:100vw;height:100dvh;touch-action:none}
+.top{z-index:10;position:fixed;top:40px;right:10px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.top button{font:600 13px system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 13px}
+#hint{position:fixed;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;font-size:14px;color:#cfe3f1;pointer-events:none;transition:opacity .8s;padding:0 20px;opacity:0}
+#ui{z-index:5;position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;background:rgba(5,15,25,.86)}
+#ui h1{margin:0;font-size:34px}
+#ui p{margin:0;max-width:330px;line-height:1.45;color:#cfe3f1;font-size:16px}
+#ui small{color:#8fb0c6;max-width:320px;line-height:1.4}
+#btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#btns button,#lab button{font:700 16px system-ui,sans-serif;color:#08131f;background:#d9ff3a;border:0;border-radius:999px;padding:12px 20px}
+#lab{z-index:20;position:fixed;inset:0;background:rgba(5,15,25,.95);display:flex;flex-direction:column;align-items:center;gap:12px;padding:56px 18px 18px;overflow:auto;touch-action:pan-y}
+#lab[hidden]{display:none}
+#lab h2{margin:0;font-size:22px}
+#lab p{margin:0;max-width:340px;color:#cfe3f1;font-size:14px;line-height:1.45;text-align:center}
+#labStatus{color:#d9ff3a!important}
+#labRead{font:13px ui-monospace,Menlo,monospace;white-space:pre-line;color:#9ec5e0;text-align:center;min-height:36px}
+#lab label{display:flex;align-items:center;gap:10px;font-size:14px;color:#e2eef7}
+#scope{width:min(320px,90vw);height:auto;border-radius:8px}
+#lab .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="top"><button id="bLab">Capteurs</button><button id="bAuto">Course auto : oui</button></div>
+<div id="hint">Pouce gauche : te déplacer · Swipe à droite : frapper · Swipe vers le bas : lob</div>
+
+<div id="ui">
+  <h1 id="t">Tennis swipe</h1>
+  <p id="d">Un vrai match : tu te déplaces sur tout le terrain, tu sers en diagonale, et tu joues 15, 30, 40. Premier à 3 jeux.</p>
+  <div id="btns"><button data-d="0">Facile</button><button data-d="1">Normal</button><button data-d="2">Fort</button></div>
+  <small>Pouce gauche : bouger. Swipe rapide à droite : frapper, la direction du swipe oriente la balle, la vitesse donne la puissance. Anneau vert : bon moment pour frapper.</small>
+</div>
+
+<div id="lab" hidden>
+  <h2>Capteurs du téléphone</h2>
+  <p>Active les capteurs, tiens le téléphone comme une raquette et swingue. La courbe bleue est l'intensité du mouvement : un swing valide dépasse la ligne du haut (barre verte = frappe détectée).</p>
+  <p id="labStatus">Les capteurs ne sont pas encore activés.</p>
+  <div class="row"><button id="labEnable">Activer les capteurs</button><button id="labTest">Tester une frappe</button></div>
+  <canvas id="scope" width="320" height="90"></canvas>
+  <div id="labRead"></div>
+  <label>Sensibilité <input id="sens" type="range" min="0.6" max="1.6" step="0.05" value="1"></label>
+  <label><input type="checkbox" id="invAim"> Inverser gauche et droite</label>
+  <label><input type="checkbox" id="invLift"> Inverser le lob (haut et bas)</label>
+  <button id="labClose">Fermer</button>
+</div>
+
+<script src="motion.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
