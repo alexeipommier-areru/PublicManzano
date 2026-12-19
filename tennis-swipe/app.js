@@ -248,7 +248,7 @@
   });
   addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
   function input() {
-    let mx = kx(), mz = kz();
+    let mx = cl(kx() + wmx, -1, 1), mz = cl(kz() + wmz, -1, 1);
     if (joy) { mx = cl((joy.x - joy.sx) / 55, -1, 1); mz = -cl((joy.y - joy.sy) / 55, -1, 1); }
     return { assist, moveX: mx, moveZ: mz };
   }
@@ -265,7 +265,7 @@
 
   /* ---------- capteurs du téléphone ---------- */
   const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const VERSION = 'v5 · 19 déc. · angle, effet (lifté / slicé) et machine à balles';
+  const VERSION = 'v6 · 19 déc. · Wiimote sur PC, angle, effet et machine à balles';
   $('ver').textContent = 'Version ' + VERSION; $('labVer').textContent = 'Version ' + VERSION;
   const det = new SwingDetector({ spinT: 0.28 });
   let motionOn = false, gotMotion = false, gotEvent = false, gEst = null, lastSw = null, lastA = 0, lastW = 0;
@@ -300,12 +300,26 @@
     const w = rr ? [rr.beta || 0, rr.gamma || 0, rr.alpha || 0] : [0, 0, 0];
     let up = [0, 0, 1];
     if (gEst) { const n = Math.hypot(gEst[0], gEst[1], gEst[2]) || 1; up = [gEst[0] / n, gEst[1] / n, gEst[2] / n]; }
-    const t = (e.timeStamp || performance.now()) / 1000;
+    feedSample((e.timeStamp || performance.now()) / 1000, a, w, up);
+  }
+  /* un échantillon de capteur (téléphone ou Wiimote) -> détecteur de swing -> frappe */
+  function feedSample(t, a, w, up) {
     lastA = Math.hypot(a[0], a[1], a[2]); lastW = Math.hypot(w[0], w[1], w[2]);
     const sw = det.feed(t, a, w, up);
     hist.push({ t: performance.now(), s: det.lastScore, sw: !!sw }); while (hist.length > 200) hist.shift();
-    if (sw) { lastSw = sw; sw.src = 'motion'; labShow(sw); swingNow(sw); vib(15); }
+    if (sw) { lastSw = sw; sw.src = 'motion'; labShow(sw); swingNow(sw); vib(15); wm.rumble(70); }
   }
+  /* ---------- Wiimote (PC, WebHID) ---------- */
+  const wm = new Wiimote(); let wmx = 0, wmz = 0;
+  wm.onSample = sm => feedSample(sm.t, sm.a, sm.w, sm.up);
+  wm.onButtons = (b, p) => {
+    wmx = (b.right ? 1 : 0) - (b.left ? 1 : 0); wmz = (b.up ? 1 : 0) - (b.down ? 1 : 0);
+    if (b.a && !p.a) swingNow({ power: 0.6, aim: wmx * 0.8, lift: 0, src: 'wiimote-a' });
+  };
+  $('wmConnect').addEventListener('click', async () => { audio(); await wm.connect(); $('wmStatus').textContent = wm.state(); });
+  if (!Wiimote.supported()) $('wmConnect').disabled = true;
+  $('wmStatus').textContent = wm.state();
+  wm.auto();
   async function enableMotion() {
     const st = $('labStatus'); st.textContent = 'Demande d’autorisation…';
     try {
@@ -383,7 +397,7 @@
     cd -= dt; if (msgT > 0 && !(E.state === 'serve' && E.server === 'p')) msgT -= dt; if (flashT > 0) flashT -= dt;
     if (ui.style.display === 'none') E.update(dt, input());
     handleEvents(); render();
-    if (!$('lab').hidden && now - lastLab > 90) { lastLab = now; drawScope(); }
+    if (!$('lab').hidden && now - lastLab > 90) { lastLab = now; drawScope(); $('wmStatus').textContent = wm.state(); }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
