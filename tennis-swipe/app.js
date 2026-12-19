@@ -57,7 +57,7 @@
       }
       else if (ev.t === 'hit') { beep(ev.who === 'p' ? 240 + ev.power * 200 : 300, 0.07, 'square', 0.08); if (ev.who === 'p') vib(20); }
       else if (ev.t === 'bounce') beep(150, 0.05, 'sine', 0.06);
-      else if (ev.t === 'flash') { flashTxt = ev.text; flashT = 0.8; }
+      else if (ev.t === 'flash') { flashTxt = ev.text; flashT = 1.1; }
       else if (ev.t === 'over') showMenu(ev.winner === 'p' ? 'Victoire !' : 'Défaite…', 'Score final en jeux : ' + E.games[0] + ' – ' + E.games[1] + '. Une revanche ?');
     }
   }

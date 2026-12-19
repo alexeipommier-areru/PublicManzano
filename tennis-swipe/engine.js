@@ -248,7 +248,9 @@
       b.y = cl(b.y, 0.3, 2.9);
       this.launch('p', tx, tz, t);
       this.emit('hit', { who: 'p', power: pw, q });
-      this.emit('flash', { text: lob ? 'Lob' : q > 0.8 ? 'Parfait !' : q > 0.5 ? 'Bien' : 'Limite' });
+      const side = b.x >= P.x ? 'coup droit' : 'revers';
+      const kind = lob ? 'Lob de ' + side : (b.bounces === 0 ? 'Volée de ' : '') + (b.bounces === 0 ? side : side.charAt(0).toUpperCase() + side.slice(1));
+      this.emit('flash', { text: kind + ' · ' + (q > 0.8 ? 'parfait !' : q > 0.5 ? 'bien' : 'limite'), side });
     }
 
     serveShot(who, lat01, pw, es) {
@@ -262,7 +264,7 @@
       const b = this.b, P = this.pl, pw = cl(sw.power, 0, 1);
       b.x = P.x + 0.3; b.z = P.z + 0.5; b.y = 2.6;
       this.serveShot('p', (cl(sw.aim, -1, 1) + 1) / 2, pw);
-      this.emit('clearmsg'); this.emit('hit', { who: 'p', power: pw, q: 1 });
+      this.emit('clearmsg'); this.emit('hit', { who: 'p', power: pw, q: 1 }); this.emit('flash', { text: 'Service' });
     }
     aiServe() {
       const A = this.ai, b = this.b, first = this.serveFaults === 0;
