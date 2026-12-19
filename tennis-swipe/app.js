@@ -235,11 +235,21 @@
 
   /* ---------- capteurs du téléphone ---------- */
   const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const VERSION = 'v4 · 19 déc. 16h25 · coup droit / revers dans le test des capteurs';
+  $('ver').textContent = 'Version ' + VERSION; $('labVer').textContent = 'Version ' + VERSION;
   const det = new SwingDetector();
   let motionOn = false, gotMotion = false, gotEvent = false, gEst = null, lastSw = null, lastA = 0, lastW = 0;
   const hist = [];
   try { const s = JSON.parse(localStorage.getItem('tennis-sensors') || '{}'); Object.assign(det.o, s); } catch (_) { }
-  function saveSensors() { try { localStorage.setItem('tennis-sensors', JSON.stringify({ sens: det.o.sens, invAim: det.o.invAim, invLift: det.o.invLift })); } catch (_) { } }
+  function saveSensors() { try { localStorage.setItem('tennis-sensors', JSON.stringify({ sens: det.o.sens, invAim: det.o.invAim, invLift: det.o.invLift, left: det.o.left })); } catch (_) { } }
+  /* nom du coup d'après le balayage : pour un droitier, vers la gauche = coup droit, vers la droite = revers */
+  function shotName(sw) {
+    if (sw.lift > 0.55) return 'Lob';
+    if (Math.abs(sw.aim) < 0.2) return 'Swing droit (ni coup droit ni revers)';
+    const toLeft = sw.aim < 0, fore = det.o.left ? !toLeft : toLeft;
+    return (fore ? 'Coup droit' : 'Revers') + (toLeft ? ' (balayage vers la gauche)' : ' (balayage vers la droite)');
+  }
+  function labShow(sw) { $('labShot').textContent = shotName(sw) + ' · puissance ' + Math.round(sw.power * 100) + ' %'; }
   function onMotion(e) {
     const inc = e.accelerationIncludingGravity, lin = e.acceleration, rr = e.rotationRate;
     gotEvent = true;
@@ -261,7 +271,7 @@
     lastA = Math.hypot(a[0], a[1], a[2]); lastW = Math.hypot(w[0], w[1], w[2]);
     const sw = det.feed(t, a, w, up);
     hist.push({ t: performance.now(), s: det.lastScore, sw: !!sw }); while (hist.length > 200) hist.shift();
-    if (sw) { lastSw = sw; sw.src = 'motion'; swingNow(sw); vib(15); }
+    if (sw) { lastSw = sw; sw.src = 'motion'; labShow(sw); swingNow(sw); vib(15); }
   }
   async function enableMotion() {
     const st = $('labStatus'); st.textContent = 'Demande d’autorisation…';
@@ -283,11 +293,12 @@
   $('bLab').addEventListener('click', () => { $('lab').hidden = false; });
   $('labClose').addEventListener('click', () => { $('lab').hidden = true; });
   $('labEnable').addEventListener('click', () => { audio(); enableMotion(); });
-  $('sens').value = det.o.sens; $('invAim').checked = det.o.invAim; $('invLift').checked = det.o.invLift;
+  $('sens').value = det.o.sens; $('invAim').checked = det.o.invAim; $('invLift').checked = det.o.invLift; $('left').checked = !!det.o.left;
   $('sens').addEventListener('input', e => { det.o.sens = +e.target.value; saveSensors(); });
+  $('left').addEventListener('change', e => { det.o.left = e.target.checked; saveSensors(); });
   $('invAim').addEventListener('change', e => { det.o.invAim = e.target.checked; saveSensors(); });
   $('invLift').addEventListener('change', e => { det.o.invLift = e.target.checked; saveSensors(); });
-  $('labTest').addEventListener('click', () => { swingNow({ power: .7, aim: 0, lift: 0, src: 'test' }); });
+  $('labTest').addEventListener('click', () => { const sw = { power: .7, aim: 0, lift: 0, src: 'test' }; labShow(sw); swingNow(sw); });
   const sc = $('scope'), sx = sc.getContext('2d');
   function drawScope() {
     const w = sc.width, h = sc.height, now = performance.now();
